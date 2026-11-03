@@ -308,6 +308,98 @@ public enum L10n {
   public static func reportCrewCurrent(_ p1: Any, _ p2: Any, _ p3: Any) -> String {
     return L10n.tr("Localizable", "report_crew_current", String(describing: p1), String(describing: p2), String(describing: p3), fallback: "현재: %@/%@명 신청 (%@%% 크루 성사!)")
   }
+  /// 아직 크루가 없어요
+  public static let reportCrewEmpty = L10n.tr("Localizable", "report_crew_empty", fallback: "아직 크루가 없어요")
+  /// 크루 보기
+  public static let reportCrewListApply = L10n.tr("Localizable", "report_crew_list_apply", fallback: "크루 보기")
+  /// %@개 크루 보기
+  public static func reportCrewListApplyCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_apply_count", String(describing: p1), fallback: "%@개 크루 보기")
+  }
+  /// 정원 %@명
+  public static func reportCrewListCapacity(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_capacity", String(describing: p1), fallback: "정원 %@명")
+  }
+  /// 마감 D-%@
+  public static func reportCrewListDeadline(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_deadline", String(describing: p1), fallback: "마감 D-%@")
+  }
+  /// 참가비
+  public static let reportCrewListFee = L10n.tr("Localizable", "report_crew_list_fee", fallback: "참가비")
+  /// %@ 이상
+  public static func reportCrewListFeeOver(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_fee_over", String(describing: p1), fallback: "%@ 이상")
+  }
+  /// %@ 이하
+  public static func reportCrewListFeeUnder(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_fee_under", String(describing: p1), fallback: "%@ 이하")
+  }
+  /// 무료
+  public static let reportCrewListFree = L10n.tr("Localizable", "report_crew_list_free", fallback: "무료")
+  /// 신규
+  public static let reportCrewListLeaderNew = L10n.tr("Localizable", "report_crew_list_leader_new", fallback: "신규")
+  /// 임장 D-%@
+  public static func reportCrewListMeeting(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_meeting", String(describing: p1), fallback: "임장 D-%@")
+  }
+  /// 다음 주
+  public static let reportCrewListNextWeek = L10n.tr("Localizable", "report_crew_list_next_week", fallback: "다음 주")
+  /// 오픈 D-%@
+  public static func reportCrewListOpen(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_open", String(describing: p1), fallback: "오픈 D-%@")
+  }
+  /// 물건 %@곳
+  public static func reportCrewListPropertyCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_property_count", String(describing: p1), fallback: "물건 %@곳")
+  }
+  /// %@ ~ %@
+  public static func reportCrewListRange(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_range", String(describing: p1), String(describing: p2), fallback: "%@ ~ %@")
+  }
+  /// ★ %@
+  public static func reportCrewListRating(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_rating", String(describing: p1), fallback: "★ %@")
+  }
+  /// 모집중 · 모집예정
+  public static let reportCrewListRecruitingUpcoming = L10n.tr("Localizable", "report_crew_list_recruiting_upcoming", fallback: "모집중 · 모집예정")
+  /// 지역
+  public static let reportCrewListRegion = L10n.tr("Localizable", "report_crew_list_region", fallback: "지역")
+  /// 전체
+  public static let reportCrewListRegionAll = L10n.tr("Localizable", "report_crew_list_region_all", fallback: "전체")
+  /// %@ 외 %@
+  public static func reportCrewListRegionMore(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_region_more", String(describing: p1), String(describing: p2), fallback: "%@ 외 %@")
+  }
+  /// 전국
+  public static let reportCrewListRegionNationwide = L10n.tr("Localizable", "report_crew_list_region_nationwide", fallback: "전국")
+  /// 남은 %@자리
+  public static func reportCrewListRemaining(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_remaining", String(describing: p1), fallback: "남은 %@자리")
+  }
+  /// %@/%@명
+  public static func reportCrewListSeat(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "report_crew_list_seat", String(describing: p1), String(describing: p2), fallback: "%@/%@명")
+  }
+  /// 마감 임박순
+  public static let reportCrewListSortDeadlineAsc = L10n.tr("Localizable", "report_crew_list_sort_deadline_asc", fallback: "마감 임박순")
+  /// 마감 늦은순
+  public static let reportCrewListSortDeadlineDesc = L10n.tr("Localizable", "report_crew_list_sort_deadline_desc", fallback: "마감 늦은순")
+  /// 참가비 낮은순
+  public static let reportCrewListSortFeeAsc = L10n.tr("Localizable", "report_crew_list_sort_fee_asc", fallback: "참가비 낮은순")
+  /// 참가비 높은순
+  public static let reportCrewListSortFeeDesc = L10n.tr("Localizable", "report_crew_list_sort_fee_desc", fallback: "참가비 높은순")
+  /// 남은 자리 적은순
+  public static let reportCrewListSortRemainingAsc = L10n.tr("Localizable", "report_crew_list_sort_remaining_asc", fallback: "남은 자리 적은순")
+  /// 남은 자리 많은순
+  public static let reportCrewListSortRemainingDesc = L10n.tr("Localizable", "report_crew_list_sort_remaining_desc", fallback: "남은 자리 많은순")
+  /// 이번 주
+  public static let reportCrewListThisWeek = L10n.tr("Localizable", "report_crew_list_this_week", fallback: "이번 주")
+  /// 이번 주말
+  public static let reportCrewListThisWeekend = L10n.tr("Localizable", "report_crew_list_this_weekend", fallback: "이번 주말")
+  /// 모집예정
+  public static let reportCrewListUpcoming = L10n.tr("Localizable", "report_crew_list_upcoming", fallback: "모집예정")
+  /// 임장일
+  public static let reportCrewListVisitDate = L10n.tr("Localizable", "report_crew_list_visit_date", fallback: "임장일")
   /// 이름: %@
   public static func reportCrewName(_ p1: Any) -> String {
     return L10n.tr("Localizable", "report_crew_name", String(describing: p1), fallback: "이름: %@")
@@ -320,19 +412,28 @@ public enum L10n {
   public static func reportCrewStatus(_ p1: Any) -> String {
     return L10n.tr("Localizable", "report_crew_status", String(describing: p1), fallback: "상태: [%@]")
   }
+  /// 크루 취소
+  public static let reportCrewStatusCancelled = L10n.tr("Localizable", "report_crew_status_cancelled", fallback: "크루 취소")
   /// 마감
   public static let reportCrewStatusClosed = L10n.tr("Localizable", "report_crew_status_closed", fallback: "마감")
+  /// 임장 완료
+  public static let reportCrewStatusCompleted = L10n.tr("Localizable", "report_crew_status_completed", fallback: "임장 완료")
+  /// 작성중
+  public static let reportCrewStatusDraft = L10n.tr("Localizable", "report_crew_status_draft", fallback: "작성중")
+  /// 미성사
+  public static let reportCrewStatusFailed = L10n.tr("Localizable", "report_crew_status_failed", fallback: "미성사")
   /// 진행중
   public static let reportCrewStatusOngoing = L10n.tr("Localizable", "report_crew_status_ongoing", fallback: "진행중")
   /// 모집중
   public static let reportCrewStatusRecruiting = L10n.tr("Localizable", "report_crew_status_recruiting", fallback: "모집중")
+  /// 성사
+  public static let reportCrewStatusSuccess = L10n.tr("Localizable", "report_crew_status_success", fallback: "성사")
   /// 전체
   public static let reportFilterAll = L10n.tr("Localizable", "report_filter_all", fallback: "전체")
   /// 신청하기
   public static let reportLeaderApplyButton = L10n.tr("Localizable", "report_leader_apply_button", fallback: "신청하기")
-  /// 민달팽이팀이 확인 후
-  /// 영업일 기준 5일 이내 승인 완료될 예정입니다.
-  public static let reportLeaderApplyCompleteDesc = L10n.tr("Localizable", "report_leader_apply_complete_desc", fallback: "민달팽이팀이 확인 후\n영업일 기준 5일 이내 승인 완료될 예정입니다.")
+  /// 영업일 기준 5일 이내 승인 완료될 예정이에요
+  public static let reportLeaderApplyCompleteDesc = L10n.tr("Localizable", "report_leader_apply_complete_desc", fallback: "영업일 기준 5일 이내 승인 완료될 예정이에요")
   /// 크루장 신청완료
   public static let reportLeaderApplyCompleteTitle = L10n.tr("Localizable", "report_leader_apply_complete_title", fallback: "크루장 신청완료")
   /// 지금 바로 모임을 만들어보세요.
@@ -348,12 +449,56 @@ public enum L10n {
   public static let reportLeaderBannerButton = L10n.tr("Localizable", "report_leader_banner_button", fallback: "크루 만들기")
   /// 크루장이 되셨어요!
   public static let reportLeaderBannerTitle = L10n.tr("Localizable", "report_leader_banner_title", fallback: "크루장이 되셨어요!")
+  /// 진행 크루 %@
+  public static func reportLeaderCenterActiveCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_leader_center_active_count", String(describing: p1), fallback: "진행 크루 %@")
+  }
+  /// 크루원
+  public static let reportLeaderCenterCrewMember = L10n.tr("Localizable", "report_leader_center_crew_member", fallback: "크루원")
+  /// 프로필 수정
+  public static let reportLeaderCenterEditProfile = L10n.tr("Localizable", "report_leader_center_edit_profile", fallback: "프로필 수정")
+  /// 해당하는 크루가 없어요.
+  public static let reportLeaderCenterEmpty = L10n.tr("Localizable", "report_leader_center_empty", fallback: "해당하는 크루가 없어요.")
+  /// 취소
+  public static let reportLeaderCenterFilterCancelled = L10n.tr("Localizable", "report_leader_center_filter_cancelled", fallback: "취소")
+  /// 성사/완료
+  public static let reportLeaderCenterFilterDone = L10n.tr("Localizable", "report_leader_center_filter_done", fallback: "성사/완료")
+  /// 작성 중
+  public static let reportLeaderCenterFilterDraft = L10n.tr("Localizable", "report_leader_center_filter_draft", fallback: "작성 중")
+  /// 내 크루
+  public static let reportLeaderCenterMyCrew = L10n.tr("Localizable", "report_leader_center_my_crew", fallback: "내 크루")
+  /// 리뷰 %@
+  public static func reportLeaderCenterReviewCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_leader_center_review_count", String(describing: p1), fallback: "리뷰 %@")
+  }
+  /// 받은 리뷰
+  public static let reportLeaderCenterReviews = L10n.tr("Localizable", "report_leader_center_reviews", fallback: "받은 리뷰")
+  /// 정산 내역
+  public static let reportLeaderCenterSettlement = L10n.tr("Localizable", "report_leader_center_settlement", fallback: "정산 내역")
+  /// %@월 예정 %@
+  public static func reportLeaderCenterSettlementExpected(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "report_leader_center_settlement_expected", String(describing: p1), String(describing: p2), fallback: "%@월 예정 %@")
+  }
+  /// 성사까지 %@명
+  public static func reportLeaderCenterSuccessRemaining(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_leader_center_success_remaining", String(describing: p1), fallback: "성사까지 %@명")
+  }
+  /// 소개 템플릿
+  public static let reportLeaderCenterTemplate = L10n.tr("Localizable", "report_leader_center_template", fallback: "소개 템플릿")
+  /// %@개
+  public static func reportLeaderCenterTemplateCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "report_leader_center_template_count", String(describing: p1), fallback: "%@개")
+  }
+  /// 크루장 센터
+  public static let reportLeaderCenterTitle = L10n.tr("Localizable", "report_leader_center_title", fallback: "크루장 센터")
   /// 경력
   public static let reportLeaderProfileCareer = L10n.tr("Localizable", "report_leader_profile_career", fallback: "경력")
   /// 약력으로 소개할만한 경력을 입력해주세요
   public static let reportLeaderProfileCareerDesc = L10n.tr("Localizable", "report_leader_profile_career_desc", fallback: "약력으로 소개할만한 경력을 입력해주세요")
   /// 경력을 입력해주세요
   public static let reportLeaderProfileCareerPlaceholder = L10n.tr("Localizable", "report_leader_profile_career_placeholder", fallback: "경력을 입력해주세요")
+  /// 투자 경력(년)을 숫자로 입력해주세요
+  public static let reportLeaderProfileCareerYearsPlaceholder = L10n.tr("Localizable", "report_leader_profile_career_years_placeholder", fallback: "투자 경력(년)을 숫자로 입력해주세요")
   /// 연락처
   public static let reportLeaderProfileContact = L10n.tr("Localizable", "report_leader_profile_contact", fallback: "연락처")
   /// 왜 연락처를 받는지
@@ -386,6 +531,24 @@ public enum L10n {
   public static let reportLeaderProfileSubmit = L10n.tr("Localizable", "report_leader_profile_submit", fallback: "제출")
   /// 크루장 프로필을 작성해주세요
   public static let reportLeaderProfileTitle = L10n.tr("Localizable", "report_leader_profile_title", fallback: "크루장 프로필을 작성해주세요")
+  /// 다시 신청하기
+  public static let reportLeaderReapplyButton = L10n.tr("Localizable", "report_leader_reapply_button", fallback: "다시 신청하기")
+  /// 활동 재개는 고객센터로 문의해주세요
+  public static let reportLeaderStatusInactiveDesc = L10n.tr("Localizable", "report_leader_status_inactive_desc", fallback: "활동 재개는 고객센터로 문의해주세요")
+  /// 크루장 활동이 휴면 상태예요
+  public static let reportLeaderStatusInactiveTitle = L10n.tr("Localizable", "report_leader_status_inactive_title", fallback: "크루장 활동이 휴면 상태예요")
+  /// 심사 결과는 알림으로 알려드릴게요
+  public static let reportLeaderStatusPendingDesc = L10n.tr("Localizable", "report_leader_status_pending_desc", fallback: "심사 결과는 알림으로 알려드릴게요")
+  /// 크루장 신청을 심사하고 있어요
+  public static let reportLeaderStatusPendingTitle = L10n.tr("Localizable", "report_leader_status_pending_title", fallback: "크루장 신청을 심사하고 있어요")
+  /// 신청 내용을 보완해 다시 신청해주세요
+  public static let reportLeaderStatusRejectedDesc = L10n.tr("Localizable", "report_leader_status_rejected_desc", fallback: "신청 내용을 보완해 다시 신청해주세요")
+  /// 크루장 신청이 거절됐어요
+  public static let reportLeaderStatusRejectedTitle = L10n.tr("Localizable", "report_leader_status_rejected_title", fallback: "크루장 신청이 거절됐어요")
+  /// 자세한 내용은 고객센터로 문의해주세요
+  public static let reportLeaderStatusSuspendedDesc = L10n.tr("Localizable", "report_leader_status_suspended_desc", fallback: "자세한 내용은 고객센터로 문의해주세요")
+  /// 크루장 활동이 정지됐어요
+  public static let reportLeaderStatusSuspendedTitle = L10n.tr("Localizable", "report_leader_status_suspended_title", fallback: "크루장 활동이 정지됐어요")
   /// 진행중인 크루
   public static let reportOngoingCrew = L10n.tr("Localizable", "report_ongoing_crew", fallback: "진행중인 크루")
   /// 지번
@@ -432,6 +595,8 @@ public enum L10n {
   public static let reportTitle = L10n.tr("Localizable", "report_title", fallback: "임장크루")
   /// 선택하기
   public static let reportVisitDateConfirm = L10n.tr("Localizable", "report_visit_date_confirm", fallback: "선택하기")
+  /// 종료 시간
+  public static let reportVisitDateEndTime = L10n.tr("Localizable", "report_visit_date_end_time", fallback: "종료 시간")
   /// 시
   public static let reportVisitDateHour = L10n.tr("Localizable", "report_visit_date_hour", fallback: "시")
   /// 분
@@ -440,6 +605,8 @@ public enum L10n {
   public static let reportVisitDateSelectDate = L10n.tr("Localizable", "report_visit_date_select_date", fallback: "날짜 선택")
   /// 시간 선택
   public static let reportVisitDateSelectTime = L10n.tr("Localizable", "report_visit_date_select_time", fallback: "시간 선택")
+  /// 시작 시간
+  public static let reportVisitDateStartTime = L10n.tr("Localizable", "report_visit_date_start_time", fallback: "시작 시간")
   /// 소재지
   public static let rightsAddress = L10n.tr("Localizable", "rights_address", fallback: "소재지")
   /// 확정일자
@@ -496,10 +663,14 @@ public enum L10n {
   public static let settingAlertLogout = L10n.tr("Localizable", "setting_alert_logout", fallback: "로그아웃 하시겠어요?")
   /// 1:1 문의
   public static let settingChat = L10n.tr("Localizable", "setting_chat", fallback: "1:1 문의")
+  /// 크루장 센터
+  public static let settingCrewLeaderCenter = L10n.tr("Localizable", "setting_crew_leader_center", fallback: "크루장 센터")
   /// 로그인
   public static let settingLogin = L10n.tr("Localizable", "setting_login", fallback: "로그인")
   /// 로그아웃
   public static let settingLogout = L10n.tr("Localizable", "setting_logout", fallback: "로그아웃")
+  /// 내 크루
+  public static let settingMyCrew = L10n.tr("Localizable", "setting_my_crew", fallback: "내 크루")
   /// 알림
   public static let settingNoti = L10n.tr("Localizable", "setting_noti", fallback: "알림")
   /// 알림 수신에 동의했어요.
@@ -518,6 +689,8 @@ public enum L10n {
   public static let settingRecentViewNone = L10n.tr("Localizable", "setting_recent_view_none", fallback: "최근 본 매물이 없어요.")
   /// 최근 본 매물
   public static let settingRecentViewSales = L10n.tr("Localizable", "setting_recent_view_sales", fallback: "최근 본 매물")
+  /// 보고서 구매 내역
+  public static let settingReportSalesHistory = L10n.tr("Localizable", "setting_report_sales_history", fallback: "보고서 구매 내역")
   /// 서비스 운영정책
   public static let settingServiceOperationPolicy = L10n.tr("Localizable", "setting_service_operation_policy", fallback: "서비스 운영정책")
   /// 탈퇴하기
