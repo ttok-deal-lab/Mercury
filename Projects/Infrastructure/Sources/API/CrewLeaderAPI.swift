@@ -15,6 +15,8 @@ import Networking
 enum CrewLeaderAPI {
   /// GET /v1/users/{userId}/crew-leaders (getMyCrewLeaderInfo)
   case myCrewLeaderInfo(userID: Int)
+  /// POST /v1/users/{userId}/crew-leaders (multipart: request JSON + portfolio 파일)
+  case apply(userID: Int, form: MultipartFormData)
 }
 
 extension CrewLeaderAPI: BaseAPI {
@@ -28,7 +30,7 @@ extension CrewLeaderAPI: BaseAPI {
   
   var path: String {
     switch self {
-    case let .myCrewLeaderInfo(userID):
+    case let .myCrewLeaderInfo(userID), let .apply(userID, _):
       "\(userID)/crew-leaders"
     }
   }
@@ -37,13 +39,27 @@ extension CrewLeaderAPI: BaseAPI {
     switch self {
     case .myCrewLeaderInfo:
       return .get
+    case .apply:
+      return .post
     }
   }
   
   var headers: [String: String]? {
+    let authorization = MercuryContainer.shared.resolve(SignInInformationReadable.self).accessToken?.value ?? ""
     switch self {
     case .myCrewLeaderInfo:
-      return ["Authorization": MercuryContainer.shared.resolve(SignInInformationReadable.self).accessToken?.value ?? ""]
+      return ["Authorization": authorization]
+    case let .apply(_, form):
+      return ["Authorization": authorization, "Content-Type": form.contentType]
+    }
+  }
+  
+  var bodyData: Data? {
+    switch self {
+    case .myCrewLeaderInfo:
+      return nil
+    case let .apply(_, form):
+      return form.finalized()
     }
   }
 }

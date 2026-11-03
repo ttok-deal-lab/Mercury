@@ -15,4 +15,5 @@ public enum CrewLeaderStatusType: String, Sendable, CaseIterable {
   case rejected = "REJECTED"
   case suspended = "SUSPENDED"
   case deleted = "DELETED"
+  
 }

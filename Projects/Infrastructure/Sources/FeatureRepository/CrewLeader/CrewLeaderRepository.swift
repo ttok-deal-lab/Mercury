@@ -29,4 +29,32 @@ public final class CrewLeaderRepository: CrewLeaderRepositoriable {
       return nil
     }
   }
+  
+  public func applyCrewLeader(_ request: CrewLeaderApplyRequest) async throws -> CrewLeaderInfo {
+    guard let userInfo = signInInformation.userInfo else {
+      throw MercuryError(.notFoundUser)
+    }
+    var body: [String: Any] = [
+      "leaderName": userInfo.name,
+      "snsLinks": request.snsLinks
+    ]
+    body["introduction"] = request.introduction
+    body["contact"] = request.contact
+    body["investmentYears"] = request.investmentYears
+    
+    var form = MultipartFormData()
+    try form.appendJSON(name: "request", object: body)
+    if let file = request.portfolioFile {
+      // HTML 스펙의 portfolioFile 이 아니라 서버 OpenAPI 의 파트 이름(portfolio) 을 따른다.
+      form.appendFile(name: "portfolio", fileName: file.fileName, mimeType: file.mimeType, data: file.data)
+    }
+    
+    do {
+      let dto = try await CrewLeaderAPI.apply(userID: userInfo.id, form: form)
+        .request(CrewLeaderInfoDTO.self)
+      return dto.toCrewLeaderInfo(fallbackUserId: userInfo.id)
+    } catch {
+      throw CrewHTTPErrorMapper.map(error, conflict: .crewLeaderAlreadyApplied)
+    }
+  }
 }

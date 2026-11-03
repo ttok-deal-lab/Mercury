@@ -18,6 +18,8 @@ public protocol BaseAPI {
   var additionalHeaders: [String: String]? { get }
   var requestBody: [String: Any]? { get }
   var queryParam: [String: Any]? { get }
+  /// JSON 이 아닌 본문(multipart 등). 있으면 requestBody 보다 우선한다.
+  var bodyData: Data? { get }
 
   func request<T: Decodable>(_ model: T.Type) async throws -> T
   where T: Decodable
@@ -36,6 +38,7 @@ extension BaseAPI {
   public var additionalHeaders: [String: String]? { nil }
   public var requestBody: [String: Any]? { nil }
   public var queryParam: [String: Any]? { nil }
+  public var bodyData: Data? { nil }
 
   private var session: URLSession { BaseAPISession.session }
 
@@ -268,7 +271,9 @@ extension BaseAPI {
 
     request.httpMethod = method.rawValue
 
-    if let requestBody {
+    if let bodyData {
+      request.httpBody = bodyData
+    } else if let requestBody {
       request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
     }
 

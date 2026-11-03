@@ -7,6 +7,8 @@
 
 import Foundation
 
+import AppFoundation
+
 public final class CrewLeaderUsecase: CrewLeaderUsecasable {
   
   private let repository: CrewLeaderRepositoriable
@@ -17,5 +19,12 @@ public final class CrewLeaderUsecase: CrewLeaderUsecasable {
   
   public func fetchMyCrewLeaderInfo() async throws -> CrewLeaderInfo? {
     try await repository.fetchMyCrewLeaderInfo()
+  }
+  
+  public func applyCrewLeader(_ request: CrewLeaderApplyRequest) async throws -> CrewLeaderInfo {
+    if let file = request.portfolioFile, file.data.count > CrewAttachmentFile.maxByteCount {
+      throw MercuryError(.crewFileTooLarge)
+    }
+    return try await repository.applyCrewLeader(request)
   }
 }
