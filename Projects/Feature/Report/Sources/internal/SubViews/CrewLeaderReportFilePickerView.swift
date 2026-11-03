@@ -15,6 +15,10 @@ struct CrewLeaderReportFilePickerView: View {
   @Binding var fileURL: URL?
   @State private var isImporterPresented: Bool = false
   
+  /// 서버가 받는 보고서 확장자 (pdf · doc · docx · ppt · pptx · xls · xlsx · txt)
+  private static let allowedTypes: [UTType] = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt"]
+    .compactMap { UTType(filenameExtension: $0) }
+  
   var body: some View {
     HStack(spacing: 8) {
       Text(fileURL?.lastPathComponent ?? L10n.reportLeaderProfileReportPlaceholder)
@@ -41,7 +45,7 @@ struct CrewLeaderReportFilePickerView: View {
           }
       }
     }
-    .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: [.item]) { result in
+    .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: Self.allowedTypes) { result in
       if case .success(let url) = result {
         fileURL = url
       }

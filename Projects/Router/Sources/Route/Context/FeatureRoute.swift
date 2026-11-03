@@ -18,4 +18,7 @@ public enum FeatureRoute: Hashable {
   case search(SearchRoute)
   case report(ReportRoute)
   case networkConsole
+  /// 보고서 구매 내역
+  
+  /// 내크루
 }

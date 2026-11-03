@@ -15,11 +15,17 @@ import Domain
 
 enum MyPageItemType: CaseIterable {
   case recentlySales
+  case myCrew
+  case reportSalesHistory
+  case crewLeaderCenter
   case chat
   
   var title: String {
     switch self {
     case .recentlySales: L10n.settingRecentViewSales
+    case .myCrew: L10n.settingMyCrew
+    case .reportSalesHistory: L10n.settingReportSalesHistory
+    case .crewLeaderCenter: L10n.settingCrewLeaderCenter
     case .chat: L10n.settingChat
     }
   }
@@ -28,8 +34,15 @@ enum MyPageItemType: CaseIterable {
     switch self {
     case .recentlySales:
       Asset.Images.home.image
+    case .reportSalesHistory:
+      Asset.Images.gnbReport.image
+    case .myCrew:
+      Asset.Images.gnbMypage.image
+    case .crewLeaderCenter:
+      Asset.Images.certified.image
     case .chat:
       Asset.Images.chat.image
+      
     }
   }
 }
@@ -42,6 +55,9 @@ public struct MyPageView: View {
   @Inject private var accessTokenManager: AccessTokenManagable
   private var items: [MyPageItemType] = [
     .recentlySales,
+    .myCrew,
+    .reportSalesHistory,
+    .crewLeaderCenter,
     .chat
   ]
   
@@ -97,8 +113,13 @@ public struct MyPageView: View {
       coordinator.push(.recentViewList(RecentViewRoute(route: .recentViewedList)))
     case .chat:
       Task {
-       await  self.modelData.openMail()
+        await  self.modelData.openMail()
       }
+    case .crewLeaderCenter:
+      coordinator.push(.report(ReportRoute(route: .crewLeaderCenter)))
+    case .myCrew, .reportSalesHistory:
+      // 내 크루(C2) · 보고서 구매 내역(C8-2) 화면이 아직 없다.
+      break
     }
   }
 }

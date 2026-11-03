@@ -13,10 +13,10 @@ import UIComponent
 struct VisitDateSelectView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var modelData: VisitDateModelData
-  private let onSelect: (Date) -> Void
+  private let onSelect: (_ start: Date, _ end: Date) -> Void
   
-  init(initialDate: Date?, onSelect: @escaping (Date) -> Void) {
-    self.modelData = VisitDateModelData(initialDate: initialDate)
+  init(initialDate: Date?, initialEndDate: Date?, onSelect: @escaping (_ start: Date, _ end: Date) -> Void) {
+    self.modelData = VisitDateModelData(initialDate: initialDate, initialEndDate: initialEndDate)
     self.onSelect = onSelect
   }
   
@@ -44,18 +44,8 @@ struct VisitDateSelectView: View {
             Text(L10n.reportVisitDateSelectTime)
               .fonts(.titleMediumBold)
               .foregroundStyle(Asset.Colors.neutral.color)
-            HStack(spacing: 8) {
-              VisitTimeDropdownView(
-                placeholder: L10n.reportVisitDateHour,
-                values: modelData.hours,
-                selected: $modelData.hour
-              )
-              VisitTimeDropdownView(
-                placeholder: L10n.reportVisitDateMinute,
-                values: modelData.minutes,
-                selected: $modelData.minute
-              )
-            }
+            timeRow(title: L10n.reportVisitDateStartTime, hour: $modelData.hour, minute: $modelData.minute)
+            timeRow(title: L10n.reportVisitDateEndTime, hour: $modelData.endHour, minute: $modelData.endMinute)
           }
           .padding(20)
         }
@@ -65,6 +55,25 @@ struct VisitDateSelectView: View {
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
+  }
+  
+  private func timeRow(title: String, hour: Binding<Int?>, minute: Binding<Int?>) -> some View {
+    HStack(spacing: 8) {
+      Text(title)
+        .fonts(.bodySmallMedium)
+        .foregroundStyle(Asset.Colors.neutralSubtle.color)
+        .frame(width: 56, alignment: .leading)
+      VisitTimeDropdownView(
+        placeholder: L10n.reportVisitDateHour,
+        values: modelData.hours,
+        selected: hour
+      )
+      VisitTimeDropdownView(
+        placeholder: L10n.reportVisitDateMinute,
+        values: modelData.minutes,
+        selected: minute
+      )
+    }
   }
   
   private func bottomBar() -> some View {
@@ -86,8 +95,8 @@ struct VisitDateSelectView: View {
       Spacer()
       
       Button {
-        guard let date = modelData.selectedDate else { return }
-        onSelect(date)
+        guard modelData.isSelectable, let start = modelData.selectedDate, let end = modelData.selectedEndDate else { return }
+        onSelect(start, end)
       } label: {
         Text(L10n.reportVisitDateConfirm)
           .fonts(.bodyMediumBold)

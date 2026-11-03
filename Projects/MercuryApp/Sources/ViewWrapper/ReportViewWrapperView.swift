@@ -18,7 +18,9 @@ public struct ReportViewWrapperView: View, ReportViewable {
   
   public init() {
     self.hostView = ReportView(
-      crewLeaderUsecase: CrewLeaderUsecase(repository: CrewLeaderRepository())
+      crewLeaderUsecase: CrewLeaderUsecase(repository: CrewLeaderRepository()),
+      crewScheduleUsecase: CrewScheduleUsecase(repository: CrewScheduleRepository()),
+      auctionSearchFilterUsecase: AuctionSearchFilterUsecase(repository: AuctionSearchFilterRepository())
     )
   }
   

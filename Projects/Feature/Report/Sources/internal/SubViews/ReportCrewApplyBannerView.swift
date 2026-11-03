@@ -9,44 +9,38 @@ import SwiftUI
 
 import UIComponent
 
-/// 상단 배너. 크루장이 아니면 신청 안내, 크루장이면 크루 만들기 안내를 보여준다.
+/// 상단 배너. 크루장 신청 상태에 따라 문구와 버튼이 바뀐다. 버튼이 없는 상태는 안내만 보여준다.
 struct ReportCrewApplyBannerView: View {
   
-  let isCrewLeader: Bool
+  let bannerType: ReportCrewLeaderBannerType
   let onTap: () -> Void
-  
-  private var title: String {
-    isCrewLeader ? L10n.reportLeaderBannerTitle : L10n.reportLeaderApplyTitle
-  }
-  
-  private var buttonTitle: String {
-    isCrewLeader ? L10n.reportLeaderBannerButton : L10n.reportLeaderApplyButton
-  }
   
   var body: some View {
     HStack(alignment: .center, spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(title)
-          .fonts(.bodyMediumBold)
+        Text(bannerType.title)
+          .fonts(.bodySmallBold)
           .foregroundStyle(Asset.Colors.neutral.color)
         
-        Text(L10n.reportLeaderApplyDesc)
+        Text(bannerType.description)
           .fonts(.bodySmallRegular)
-          .foregroundStyle(Asset.Colors.neutralSubtle.color)
+          .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
       
       Spacer()
       
-      Button {
-        onTap()
-      } label: {
-        Text(buttonTitle)
-          .fonts(.bodySmallBold)
-          .foregroundStyle(Asset.Colors.neutralWhite.color)
-          .padding(.horizontal, 16)
-          .padding(.vertical, 10)
-          .background(Asset.Colors.primary.color)
-          .clipShape(RoundedRectangle(cornerRadius: 8))
+      if let buttonTitle = bannerType.buttonTitle {
+        Button {
+          onTap()
+        } label: {
+          Text(buttonTitle)
+            .fonts(.bodySmallMedium)
+            .foregroundStyle(Asset.Colors.neutralWhite.color)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(Asset.Colors.primary.color)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
       }
     }
     .padding(.horizontal, 20)

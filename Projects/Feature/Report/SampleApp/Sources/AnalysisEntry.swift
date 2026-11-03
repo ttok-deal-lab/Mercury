@@ -12,12 +12,26 @@ struct ReportSampleApp: App {
   var body: some Scene {
     WindowGroup {
       NavigationStack(path: $coordinator.rootStack) {
-        ReportView(crewLeaderUsecase: SampleCrewLeaderUsecase())
+        ReportView(
+          crewLeaderUsecase: SampleCrewLeaderUsecase(),
+          crewScheduleUsecase: SampleCrewScheduleUsecase.shared,
+          auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase()
+        )
+          // 앱에서는 설정 탭 '크루장 센터' 로 들어간다. 샘플 앱에는 설정 탭이 없어 바로 가는 버튼을 둔다.
+          .overlay(alignment: .bottomTrailing) {
+            Button("크루장 센터") {
+              coordinator.push(.report(ReportRoute(route: .crewLeaderCenter)))
+            }
+            .buttonStyle(.borderedProminent)
+            .padding(20)
+          }
           .navigationDestination(for: FeatureRoute.self) { route in
             if case .report(let reportRoute) = route {
               ReportViewFactory<SampleLocationPickerView>(
                 auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase(),
-                addressSearchUsecase: SampleAddressSearchUsecase()
+                addressSearchUsecase: SampleAddressSearchUsecase(),
+                crewLeaderUsecase: SampleCrewLeaderUsecase(),
+                crewScheduleUsecase: SampleCrewScheduleUsecase.shared
               )
               .makeView(reportRoute)
             } else {

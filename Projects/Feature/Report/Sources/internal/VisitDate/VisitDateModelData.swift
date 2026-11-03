@@ -15,19 +15,29 @@ final class VisitDateModelData {
   var selectedDay: Date?
   var hour: Int?
   var minute: Int?
+  var endHour: Int?
+  var endMinute: Int?
   
   let calendar: Calendar
   let hours: [Int] = Array(0...23)
   let minutes: [Int] = stride(from: 0, to: 60, by: 10).map { $0 }
   
+  /// 종료 시간이 시작 시간보다 늦어야 고를 수 있다 (서버: endTime 은 시작 이후).
   var isSelectable: Bool {
-    selectedDay != nil && hour != nil && minute != nil
+    guard let selectedDate, let selectedEndDate else { return false }
+    return selectedEndDate > selectedDate
   }
   
-  /// 날짜 + 시간을 합친 결과
+  /// 날짜 + 시작 시간
   var selectedDate: Date? {
     guard let selectedDay, let hour, let minute else { return nil }
     return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: selectedDay)
+  }
+  
+  /// 날짜 + 종료 시간 (임장은 하루 안에 끝난다)
+  var selectedEndDate: Date? {
+    guard let selectedDay, let endHour, let endMinute else { return nil }
+    return calendar.date(bySettingHour: endHour, minute: endMinute, second: 0, of: selectedDay)
   }
   
   /// 하단 요약. 예) 23.10.21(월)
@@ -35,10 +45,10 @@ final class VisitDateModelData {
     selectedDay.map { Self.summaryFormatter.string(from: $0) }
   }
   
-  /// 하단 요약 시간. 예) 14:30
+  /// 하단 요약 시간. 예) 14:30~16:00
   var selectedTimeText: String? {
-    guard let hour, let minute else { return nil }
-    return String(format: "%02d:%02d", hour, minute)
+    guard let hour, let minute, let endHour, let endMinute else { return nil }
+    return String(format: "%02d:%02d~%02d:%02d", hour, minute, endHour, endMinute)
   }
   
   var monthTitle: String {
@@ -77,7 +87,7 @@ final class VisitDateModelData {
   }()
   
   // MARK: - life cycle
-  init(initialDate: Date?, calendar: Calendar = .current) {
+  init(initialDate: Date?, initialEndDate: Date?, calendar: Calendar = .current) {
     self.calendar = calendar
     let base = initialDate ?? Date()
     self.displayedMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: base)) ?? base
@@ -85,6 +95,10 @@ final class VisitDateModelData {
       self.selectedDay = calendar.startOfDay(for: initialDate)
       self.hour = calendar.component(.hour, from: initialDate)
       self.minute = calendar.component(.minute, from: initialDate) / 10 * 10
+    }
+    if let initialEndDate {
+      self.endHour = calendar.component(.hour, from: initialEndDate)
+      self.endMinute = calendar.component(.minute, from: initialEndDate) / 10 * 10
     }
   }
   

@@ -25,6 +25,8 @@ final class CrewRoomCreateModelData {
   var address: String = ""
   /// 임장 날짜 + 시작 시간
   var visitDate: Date?
+  /// 같은 날 종료 시간
+  var visitEndDate: Date?
   var recruitStartDate: Date?
   var recruitEndDate: Date?
   /// 숫자만 보관한다.
@@ -36,8 +38,10 @@ final class CrewRoomCreateModelData {
   var isLoading: Bool = false
   var error: Error?
   
+  /// 예) 2026.10.20 10:00~13:00
   var visitDateText: String? {
-    visitDate.map { Self.dateTimeFormatter.string(from: $0) }
+    guard let visitDate, let visitEndDate else { return nil }
+    return "\(Self.dateTimeFormatter.string(from: visitDate))~\(Self.timeFormatter.string(from: visitEndDate))"
   }
   
   /// 지역 칩 표시. 예) 서울특별시 종로구
@@ -76,6 +80,7 @@ final class CrewRoomCreateModelData {
       && selectedRegion != nil
       && place != nil
       && visitDate != nil
+      && visitEndDate != nil
       && recruitStartDate != nil
       && recruitEndDate != nil
       && !maxMembers.isEmpty
@@ -95,6 +100,12 @@ final class CrewRoomCreateModelData {
     return formatter
   }()
   
+  private static let timeFormatter: DateFormatter = {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "HH:mm"
+    return formatter
+  }()
+  
   private static let feeFormatter: NumberFormatter = {
     let formatter = NumberFormatter()
     formatter.numberStyle = .decimal
@@ -102,10 +113,12 @@ final class CrewRoomCreateModelData {
   }()
   
   private let auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+  private let crewScheduleUsecase: CrewScheduleUsecasable
   
   // MARK: - life cycle
-  init(auctionSearchFilterUsecase: AuctionSearchFilterUsecasable) {
+  init(auctionSearchFilterUsecase: AuctionSearchFilterUsecasable, crewScheduleUsecase: CrewScheduleUsecasable) {
     self.auctionSearchFilterUsecase = auctionSearchFilterUsecase
+    self.crewScheduleUsecase = crewScheduleUsecase
   }
   
   // MARK: - internal method
@@ -149,10 +162,65 @@ final class CrewRoomCreateModelData {
     recruitEndDate = max(start, end)
   }
   
-  /// 방 생성 성공 여부. API 가 확정되면 UseCase 호출 결과로 교체한다. 지금은 화면 흐름 확인을 위해 항상 성공.
+  func updateVisitDate(start: Date, end: Date) {
+    visitDate = start
+    visitEndDate = end
+  }
+  
+  /// 크루 만들기 (DRAFT 생성). 물건 지정 · 모집 시작은 물건 선택 UI 가 생기면 이어 붙인다.
   func submit() async -> Bool {
+    guard let request = makeCreateRequest() else { return false }
     isLoading = true
     defer { isLoading = false }
-    return true
+    do {
+      _ = try await crewScheduleUsecase.createSchedule(request)
+      return true
+    } catch {
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      return false
+    }
+  }
+  
+  // MARK: - private method
+  
+  private func makeCreateRequest() -> CrewScheduleCreateRequest? {
+    guard let visitDate, let visitEndDate, let place,
+          let maxParticipants = Int(maxMembers), let cost = Int(fee),
+          let title = title.trimmedOrNil else { return nil }
+    let meetingPlace = [place.displayAddress, address.trimmedOrNil]
+      .compactMap { $0 }
+      .joined(separator: " ")
+    return CrewScheduleCreateRequest(
+      title: title,
+      startAt: visitDate,
+      endAt: visitEndDate,
+      maxParticipants: maxParticipants,
+      cost: cost,
+      description: introduction.trimmedOrNil,
+      // 시·도는 카카오 주소가 "서울" 처럼 줄여 주므로 지역 시트의 정식 명칭(서울특별시) 을 우선한다.
+      // 동·읍·면은 지역 시트에 없어 모임장소 주소의 행정구역을 쓴다.
+      province: selectedRegion?.displayName ?? place.province ?? "",
+      city: place.city ?? selectedDistrict?.displayName ?? "",
+      district: place.district ?? "",
+      recruitEndAt: recruitEndAt(before: visitDate),
+      meetingPlace: meetingPlace.trimmedOrNil,
+      operationNotice: operationNotice
+    )
+  }
+  
+  /// 모집 종료일 23:59 에 마감. 서버 정책상 임장 시작 전이어야 해서 넘으면 시작 1분 전으로 당긴다.
+  private func recruitEndAt(before visitStart: Date) -> Date? {
+    guard let recruitEndDate else { return nil }
+    let calendar = Calendar.current
+    let endOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 0, of: recruitEndDate) ?? recruitEndDate
+    return min(endOfDay, visitStart.addingTimeInterval(-60))
+  }
+  
+  /// 분석 항목은 서버 필드가 없어 운영 안내에 "항목 제목 + 내용" 으로 담는다.
+  private var operationNotice: String? {
+    guard !selectedAnalysisTypes.isEmpty else { return nil }
+    return [analysisSectionTitle, analysisContent.trimmedOrNil]
+      .compactMap { $0 }
+      .joined(separator: "\n")
   }
 }

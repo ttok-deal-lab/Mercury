@@ -16,13 +16,19 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
   
   private let auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
   private let addressSearchUsecase: AddressSearchUsecasable
+  private let crewLeaderUsecase: CrewLeaderUsecasable
+  private let crewScheduleUsecase: CrewScheduleUsecasable
   
   public init(
     auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
-    addressSearchUsecase: AddressSearchUsecasable
+    addressSearchUsecase: AddressSearchUsecasable,
+    crewLeaderUsecase: CrewLeaderUsecasable,
+    crewScheduleUsecase: CrewScheduleUsecasable
   ) {
     self.auctionSearchFilterUsecase = auctionSearchFilterUsecase
     self.addressSearchUsecase = addressSearchUsecase
+    self.crewLeaderUsecase = crewLeaderUsecase
+    self.crewScheduleUsecase = crewScheduleUsecase
   }
   
   public func makeView(_ reportRouter: ReportRoute) -> some View {
@@ -30,14 +36,17 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
     case .crewLeaderApply:
       CrewLeaderApplyView()
     case .crewLeaderApplyDetail:
-      CrewLeaderApplyDetailView()
+      CrewLeaderApplyDetailView(crewLeaderUsecase: crewLeaderUsecase)
     case .crewLeaderApplyComplete:
       CrewLeaderApplyCompleteView()
     case .createCrewRoom:
       CreateCrewFormView<LocationPicker>(
         auctionSearchFilterUsecase: auctionSearchFilterUsecase,
-        addressSearchUsecase: addressSearchUsecase
+        addressSearchUsecase: addressSearchUsecase,
+        crewScheduleUsecase: crewScheduleUsecase
       )
+    case .crewLeaderCenter:
+      CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewScheduleUsecase: crewScheduleUsecase)
     }
   }
 }

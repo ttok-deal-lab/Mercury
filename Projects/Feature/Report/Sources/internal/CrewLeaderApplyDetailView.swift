@@ -8,14 +8,18 @@
 import SwiftUI
 
 import AppFoundation
+import Domain
 import UIComponent
 import Router
 
 struct CrewLeaderApplyDetailView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
-  @State private var modelData = CrewLeaderApplyDetailModelData()
+  @State private var modelData: CrewLeaderApplyDetailModelData
+  @FocusState private var focusedField: CrewLeaderApplyFieldType?
   
-  init() { }
+  init(crewLeaderUsecase: CrewLeaderUsecasable) {
+    self.modelData = CrewLeaderApplyDetailModelData(crewLeaderUsecase: crewLeaderUsecase)
+  }
   
   var body: some View {
     VStack(spacing: .zero) {
@@ -50,6 +54,7 @@ struct CrewLeaderApplyDetailView: View {
               text: $modelData.introduction,
               placeholder: L10n.reportLeaderProfileIntroPlaceholder
             )
+            .formFocusField($focusedField, equals: .introduction)
           }
           
           CrewLeaderFormSectionView(
@@ -57,9 +62,16 @@ struct CrewLeaderApplyDetailView: View {
             isRequired: true,
             description: L10n.reportLeaderProfileLinkDesc
           ) {
-            CrewLeaderLinkListView(links: $modelData.links) {
-              modelData.addLink()
-            }
+            CrewLeaderLinkListView(
+              links: $modelData.links,
+              focusedField: $focusedField,
+              onAdd: { modelData.addLink() },
+              onRemove: { id in
+                // 지운 칸에 포커스가 남아 있으면 키보드 툴바 이동 기준이 사라지므로 먼저 내린다.
+                if focusedField == .link(id) { focusedField = nil }
+                modelData.removeLink(id: id)
+              }
+            )
           }
           
           CrewLeaderFormSectionView(
@@ -72,6 +84,7 @@ struct CrewLeaderApplyDetailView: View {
               placeholder: L10n.reportLeaderProfileContactPlaceholder,
               isPhoneNumber: true
             )
+            .formFocusField($focusedField, equals: .contact)
           }
           
           CrewLeaderFormSectionView(
@@ -79,9 +92,11 @@ struct CrewLeaderApplyDetailView: View {
             description: L10n.reportLeaderProfileCareerDesc
           ) {
             CrewLeaderTextFieldView(
-              text: $modelData.career,
-              placeholder: L10n.reportLeaderProfileCareerPlaceholder
+              text: Binding(get: { modelData.career }, set: { modelData.updateCareer($0) }),
+              placeholder: L10n.reportLeaderProfileCareerYearsPlaceholder,
+              isNumeric: true
             )
+            .formFocusField($focusedField, equals: .career)
           }
         }
         .padding(.horizontal, 20)
@@ -89,6 +104,7 @@ struct CrewLeaderApplyDetailView: View {
         .padding(.bottom, 24)
       }
       .scrollDismissesKeyboard(.interactively)
+      .formFocusNavigation($focusedField, order: focusOrder)
       
       MercuryButton(L10n.reportLeaderProfileSubmit) {
         Task {
@@ -106,5 +122,11 @@ struct CrewLeaderApplyDetailView: View {
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
     .navigationBarBackButtonHidden()
+  }
+  
+  // MARK: - private property
+  
+  private var focusOrder: [CrewLeaderApplyFieldType] {
+    [.introduction] + modelData.links.map { .link($0.id) } + [.contact, .career]
   }
 }

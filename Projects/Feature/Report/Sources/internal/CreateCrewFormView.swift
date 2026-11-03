@@ -19,13 +19,18 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
   @State private var isPlaceSearchPresented: Bool = false
   @State private var isVisitDatePresented: Bool = false
   @State private var isPeriodPickerPresented: Bool = false
+  @FocusState private var focusedField: CrewRoomCreateFieldType?
   private let addressSearchUsecase: AddressSearchUsecasable
   
   init(
     auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
-    addressSearchUsecase: AddressSearchUsecasable
+    addressSearchUsecase: AddressSearchUsecasable,
+    crewScheduleUsecase: CrewScheduleUsecasable
   ) {
-    self.modelData = CrewRoomCreateModelData(auctionSearchFilterUsecase: auctionSearchFilterUsecase)
+    self.modelData = CrewRoomCreateModelData(
+      auctionSearchFilterUsecase: auctionSearchFilterUsecase,
+      crewScheduleUsecase: crewScheduleUsecase
+    )
     self.addressSearchUsecase = addressSearchUsecase
   }
   
@@ -43,6 +48,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
         VStack(alignment: .leading, spacing: 28) {
           CrewLeaderFormSectionView(title: L10n.reportCrewCreateTitleLabel) {
             CrewLeaderTextFieldView(text: $modelData.title, placeholder: L10n.reportCrewCreateTitlePlaceholder)
+              .formFocusField($focusedField, equals: .title)
           }
           
           CrewLeaderFormSectionView(title: L10n.reportCrewCreateIntroLabel) {
@@ -50,6 +56,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
               text: $modelData.introduction,
               placeholder: L10n.reportLeaderProfileIntroPlaceholder
             )
+            .formFocusField($focusedField, equals: .introduction)
           }
           
           CrewLeaderFormSectionView(title: L10n.reportCrewCreateRegionLabel, isRequired: true) {
@@ -65,6 +72,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
               }
               
               CrewLeaderTextFieldView(text: $modelData.address, placeholder: L10n.reportCrewCreateAddressPlaceholder)
+                .formFocusField($focusedField, equals: .address)
             }
           }
           
@@ -87,6 +95,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
               isNumeric: true,
               showsClearButton: true
             )
+            .formFocusField($focusedField, equals: .maxMembers)
           }
           
           CrewLeaderFormSectionView(title: L10n.reportCrewCreateFeeLabel, isRequired: true) {
@@ -96,6 +105,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
               isNumeric: true,
               showsClearButton: true
             )
+            .formFocusField($focusedField, equals: .fee)
           }
           
           CrewLeaderFormSectionView(title: L10n.reportCrewCreateAnalysisLabel) {
@@ -110,6 +120,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
                 text: $modelData.analysisContent,
                 placeholder: L10n.reportCrewCreateAnalysisPlaceholder
               )
+              .formFocusField($focusedField, equals: .analysisContent)
             }
           }
         }
@@ -118,6 +129,7 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
         .padding(.bottom, 24)
       }
       .scrollDismissesKeyboard(.interactively)
+      .formFocusNavigation($focusedField, order: focusOrder)
       
       MercuryButton(L10n.reportCrewCreateSubmit) {
         Task {
@@ -159,8 +171,8 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
       }
     }
     .navigationDestination(isPresented: $isVisitDatePresented) {
-      VisitDateSelectView(initialDate: modelData.visitDate) { date in
-        modelData.visitDate = date
+      VisitDateSelectView(initialDate: modelData.visitDate, initialEndDate: modelData.visitEndDate) { start, end in
+        modelData.updateVisitDate(start: start, end: end)
         isVisitDatePresented = false
       }
     }
@@ -174,5 +186,12 @@ struct CreateCrewFormView<LocationPicker: LocationPickerMapViewable>: View {
       }
       .dynamicSheet()
     }
+  }
+  
+  // MARK: - private property
+  
+  private var focusOrder: [CrewRoomCreateFieldType] {
+    let fields: [CrewRoomCreateFieldType] = [.title, .introduction, .address, .maxMembers, .fee]
+    return modelData.selectedAnalysisTypes.isEmpty ? fields : fields + [.analysisContent]
   }
 }

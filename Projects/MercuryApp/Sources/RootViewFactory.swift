@@ -75,7 +75,9 @@ struct RootViewFactory: ViewFactory {
     case .report(let reportStep):
       ReportViewFactory<LocationPickerMapWrapperView>(
         auctionSearchFilterUsecase: AuctionSearchFilterUsecase(repository: AuctionSearchFilterRepository()),
-        addressSearchUsecase: AddressSearchUsecase(repository: AddressSearchRepository())
+        addressSearchUsecase: AddressSearchUsecase(repository: AddressSearchRepository()),
+        crewLeaderUsecase: CrewLeaderUsecase(repository: CrewLeaderRepository()),
+        crewScheduleUsecase: CrewScheduleUsecase(repository: CrewScheduleRepository())
       )
         .makeView(reportStep)
     }

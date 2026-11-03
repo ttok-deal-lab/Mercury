@@ -12,15 +12,30 @@ public struct PriceRangeSlider: View {
   private let bounds: ClosedRange<Double>
   private let step: Double
   
-  private let trackHeight: CGFloat = 8
-  private let thumbSize: CGFloat = 30
+  private let trackHeight: CGFloat
+  private let thumbSize: CGFloat
+  private let thumbBorderWidth: CGFloat
+  /// 오른쪽 끝 라벨. nil 이면 상한 금액 (예: 임장크루 참가비 '10만원 이상')
+  private let upperBoundLabel: String?
   private let activeColor: Color = Asset.Colors.primary.color
   private let inactiveColor: Color = Asset.Colors.neutralWeak.color
   
-  public init(range: Binding<ClosedRange<Double>>, bounds: ClosedRange<Double>, step: Double = 1_000_000) {
+  public init(
+    range: Binding<ClosedRange<Double>>,
+    bounds: ClosedRange<Double>,
+    step: Double = 1_000_000,
+    trackHeight: CGFloat = 8,
+    thumbSize: CGFloat = 30,
+    thumbBorderWidth: CGFloat = 4,
+    upperBoundLabel: String? = nil
+  ) {
     self._range = range
     self.bounds = bounds
     self.step = step
+    self.trackHeight = trackHeight
+    self.thumbSize = thumbSize
+    self.thumbBorderWidth = thumbBorderWidth
+    self.upperBoundLabel = upperBoundLabel
   }
   
   public var body: some View {
@@ -42,7 +57,7 @@ public struct PriceRangeSlider: View {
             .offset(x: leftThumbOffset(in: geometry.size.width))
             .frame(width: activeTrackWidth(in: geometry.size.width))
           
-          SliderThumb(size: thumbSize, color: activeColor)
+          SliderThumb(size: thumbSize, color: activeColor, lineWidth: thumbBorderWidth)
             .offset(x: leftThumbOffset(in: geometry.size.width))
             .gesture(
               DragGesture()
@@ -51,7 +66,7 @@ public struct PriceRangeSlider: View {
                 }
             )
           
-          SliderThumb(size: thumbSize, color: activeColor)
+          SliderThumb(size: thumbSize, color: activeColor, lineWidth: thumbBorderWidth)
             .offset(x: rightThumbOffset(in: geometry.size.width))
             .gesture(
               DragGesture()
@@ -67,7 +82,7 @@ public struct PriceRangeSlider: View {
       HStack {
         Text(Int(bounds.lowerBound).toKoreanFullWon)
         Spacer()
-        Text(Int(bounds.upperBound).toKoreanFullWon)
+        Text(upperBoundLabel ?? Int(bounds.upperBound).toKoreanFullWon)
       }
       .fonts(.bodyMicroMedium)
       .foregroundStyle(Asset.Colors.neutralSubtler.color)
@@ -129,6 +144,7 @@ public struct PriceRangeSlider: View {
 struct SliderThumb: View {
   let size: CGFloat
   let color: Color
+  var lineWidth: CGFloat = 4
   
   var body: some View {
     ZStack {
@@ -138,7 +154,7 @@ struct SliderThumb: View {
         .shadow(color: .black.opacity(0.15), radius: 3, x: 0, y: 2)
       
       Circle()
-        .strokeBorder(color, lineWidth: 4) // 파란색 테두리
+        .strokeBorder(color, lineWidth: lineWidth) // 파란색 테두리
         .frame(width: size, height: size)
     }
   }

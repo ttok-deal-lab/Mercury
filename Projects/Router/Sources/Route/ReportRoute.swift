@@ -23,6 +23,8 @@ public struct ReportRoute: Hashable {
     case crewLeaderApplyComplete
     ///
     case createCrewRoom
+    /// 크루장 센터 (D4)
+    case crewLeaderCenter
   }
   
   public func hash(into hasher: inout Hasher) {
