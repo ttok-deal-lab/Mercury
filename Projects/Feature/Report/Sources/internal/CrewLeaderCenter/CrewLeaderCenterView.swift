@@ -173,9 +173,12 @@ struct CrewLeaderCenterView: View {
           Button {
             if item.status == .completed {
               Task {
-                // 보고서를 이미 올렸으면 크루의 보고서 탭, 아직이면 등록(E7)
-                let hasReport = await modelData.hasLeaderReport(scheduleID: item.id)
-                push(hasReport ? .crewDetailReport(scheduleID: item.id) : .crewLeaderReportRegister(scheduleID: item.id))
+                // 보고서를 이미 올렸으면 판매 현황(C7-2), 아직이면 등록(E7)
+                if let reportID = await modelData.leaderReportID(scheduleID: item.id) {
+                  push(.crewLeaderReport(scheduleID: item.id, reportID: reportID))
+                } else {
+                  push(.crewLeaderReportRegister(scheduleID: item.id))
+                }
               }
             } else {
               push(.crewManage(scheduleID: item.id))
