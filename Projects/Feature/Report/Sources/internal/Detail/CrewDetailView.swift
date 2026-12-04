@@ -241,9 +241,13 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     CrewDetailReportSectionView(
       schedule: schedule,
       reportTab: modelData.reportTab,
-      // 크루장 보고서(C7, C7-1)와 크루원 보고서 보기(C8-3)는 US-016 화면의 라우트로 연결한다 (합칠 때).
-      onOpenLeaderReport: { _ in },
-      onOpenMemberReport: { _ in }
+      // 크루장 보고서(C7, C7-1, C7-2, C8)와 크루원 보고서 보기(C8-3)는 US-016 화면이다.
+      onOpenLeaderReport: { report in
+        coordinator.push(.report(ReportRoute(route: .crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))))
+      },
+      onOpenMemberReport: { reportID in
+        coordinator.push(.report(ReportRoute(route: .crewMemberReport(scheduleID: modelData.scheduleID, reportID: reportID))))
+      }
     )
 
     CrewDetailDividerView()

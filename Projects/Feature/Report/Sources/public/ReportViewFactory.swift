@@ -125,9 +125,9 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         completionRoute: showsMyCrewAfter ? .myCrewCancelRecords : nil
       )
     case .myCrew:
-      MyCrewView(initialChip: .inProgress, crewMatchUsecase: crewUsecases.match)
+      MyCrewView(initialChip: .inProgress, crewMatchUsecase: crewUsecases.match, crewReportUsecase: crewUsecases.report)
     case .myCrewCancelRecords:
-      MyCrewView(initialChip: .cancelled, crewMatchUsecase: crewUsecases.match)
+      MyCrewView(initialChip: .cancelled, crewMatchUsecase: crewUsecases.match, crewReportUsecase: crewUsecases.report)
     case .crewComments(let scheduleID, let focusesInput):
       CrewCommentListView(
         scheduleID: scheduleID,
@@ -185,6 +185,12 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         auctionSearchFilterUsecase: auctionSearchFilterUsecase,
         addressSearchUsecase: addressSearchUsecase
       )
+    case .crewLeaderReport:
+      // 연결 대기: 크루장 보고서 화면(C7, C7-1, C7-2, C8)은 crew/community 의 US-016 화면으로 채운다.
+      EmptyView()
+    case .crewMemberReport:
+      // 연결 대기: 크루원 보고서 보기(C8-3)는 crew/community 의 US-016 화면으로 채운다.
+      EmptyView()
     }
   }
 }
