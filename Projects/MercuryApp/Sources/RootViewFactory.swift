@@ -95,6 +95,14 @@ struct RootViewFactory: ViewFactory {
         )
       )
         .makeView(reportStep)
+    case .myPage(let myPageRoute):
+      MyPageViewFactory(
+        mypageUsecase: MyPageUsecase(
+          repository: MyPageRepository(),
+          mailManager: MailManager()
+        )
+      )
+      .makeView(myPageRoute)
     }
   }
 }

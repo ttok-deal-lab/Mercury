@@ -11,13 +11,15 @@ public class MyPageUsecase: MyPageUsecasable {
 
   private let fetcher: UerProfileFetcher
   private let mailManager: MailManagerable
-  
+  private let repository: MyPageRepositoriable
+
   public init(
     repository: MyPageRepositoriable,
     mailManager: MailManagerable
   ) {
     self.fetcher = UerProfileFetcher(repository: repository)
     self.mailManager = mailManager
+    self.repository = repository
   }
   
   public func fetchUserProfile() async throws -> UserProfileInfo {
@@ -30,6 +32,10 @@ public class MyPageUsecase: MyPageUsecasable {
       title: title,
       body: body
     )
+  }
+
+  public func changeNickname(_ nickname: String) async throws -> UserProfileInfo {
+    try await self.repository.changeNickname(nickname)
   }
 }
 

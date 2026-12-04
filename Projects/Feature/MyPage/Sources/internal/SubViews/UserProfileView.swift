@@ -10,66 +10,80 @@ import SwiftUI
 import Domain
 import UIComponent
 
+/// 설정 탭 위쪽 프로필: 닉네임(연필 → 닉네임 변경), 이메일, 로그인 방식
 struct UserProfileView: View {
-  
-  @Binding var modelData: MyPageModelData
-  
-    var body: some View {
-      VStack(spacing: 0){
-        HStack {
-          Text(modelData.userProfile?.name ?? "")
-            .fonts(.titleLargeBold)
-          Spacer()
+  let profile: UserProfileInfo?
+  let onTapEditNickname: () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 0) {
+        Text(profile?.displayName ?? "")
+          .fonts(.titleLargeBold)
+          .foregroundStyle(Asset.Colors.neutral.color)
+          .lineLimit(1)
+
+        Button(action: onTapEditNickname) {
+          Asset.Images.edit1.image
+            .resizable()
+            .renderingMode(.template)
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
+            .frame(width: 14, height: 14)
+            // 아이콘이 작아 누르기 쉽게 터치 영역을 넓힌다.
+            .padding(10)
+            .contentShape(Rectangle())
         }
-        .padding(.bottom, 6)
-        
-        HStack {
-          Text(modelData.userProfile?.email ?? "")
-            .fonts(.bodyMiniMedium)
-          Spacer()
-        }
-        .padding(.bottom, 6)
-        
-        HStack(spacing: 0) {
-          modelData.userProfile?.provider.toImage()
+        .buttonStyle(.plain)
+        .padding(.leading, 2)
+        .disabled(profile == nil)
+
+        Spacer(minLength: 0)
+      }
+      .frame(height: 26)
+
+      Text(profile?.email ?? "")
+        .fonts(.bodyMiniMedium)
+        .foregroundStyle(Asset.Colors.neutralSubtler.color)
+        .padding(.top, 9)
+
+      if let provider = profile?.provider {
+        HStack(spacing: 6) {
+          provider.logoImage
             .resizable()
             .aspectRatio(contentMode: .fit)
-            .frame(width: 18, height: 18)
-            .padding(.trailing, 6)
-          Text("\(modelData.userProfile?.provider.toText() ?? "")로 \(L10n.settingLogin)")
-          Spacer()
+            .frame(width: 12, height: 12)
+          Text(provider.loginText)
+            .fonts(.bodyMiniMedium)
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
+        .padding(.top, 8)
       }
-      .padding(.horizontal, 20)
-      .contentShape(Rectangle())
-      .background(.white)
     }
+    .padding(.top, 15)
+    .padding(.bottom, 20)
+    .padding(.horizontal, 20)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(.white)
+  }
 }
 
 extension OauthProvider {
-  func toText() -> String {
+  /// 예) 카카오로 로그인
+  var loginText: String {
     switch self {
-    case .google:
-      return "구글"
-    case .apple:
-      return "애플"
-    case .kakao:
-      return "카카오"
-    case .naver:
-      return "네이버"
+    case .google: L10n.mypageLoginGoogle
+    case .apple: L10n.mypageLoginApple
+    case .kakao: L10n.mypageLoginKakao
+    case .naver: L10n.mypageLoginNaver
     }
   }
-  
-  func toImage() -> Image {
+
+  var logoImage: Image {
     switch self {
-    case .google:
-      Asset.Images.googleLogo.image
-    case .apple:
-      Asset.Images.appleLogo.image
-    case .kakao:
-      Asset.Images.kakaoLogo.image
-    case .naver:
-      Asset.Images.naverLogo.image
+    case .google: Asset.Images.googleLogo.image
+    case .apple: Asset.Images.appleLogo.image
+    case .kakao: Asset.Images.kakaoLogo.image
+    case .naver: Asset.Images.naverLogo.image
     }
   }
 }
