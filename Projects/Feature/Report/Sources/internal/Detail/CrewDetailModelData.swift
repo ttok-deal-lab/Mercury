@@ -137,6 +137,23 @@ final class CrewDetailModelData {
     }
   }
 
+  /// 결제 대기 신청을 취소한다. 취소한 뒤 상세를 다시 받아 하단 버튼을 '참가 신청하기' 로 돌린다.
+  func cancelApply() async -> CrewCancelJoinEventType? {
+    guard let matchID = schedule?.viewer?.match?.matchId, !isLoading else { return nil }
+    isLoading = true
+    defer { isLoading = false }
+    do {
+      _ = try await crewUsecases.match.cancelMatch(matchId: matchID, reason: nil, note: nil)
+      await load(showsLoading: false)
+      return .cancelled
+    } catch let serverError as CrewServerError where serverError.code == .crewMatchNotCancellable {
+      return .notCancellable
+    } catch {
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      return nil
+    }
+  }
+
   // MARK: - private method
 
   private func load(showsLoading: Bool) async {

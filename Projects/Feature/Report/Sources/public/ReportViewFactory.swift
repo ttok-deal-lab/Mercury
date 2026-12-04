@@ -87,6 +87,15 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         crewScheduleUsecase: crewScheduleUsecase,
         crewOrderUsecase: crewUsecases.order
       )
+    case .crewCancelJoin(let matchID, let scheduleID, _):
+      // 내 크루(C2-3) 화면이 생기면 showsMyCrewAfter 일 때 그리로 보낸다.
+      CrewCancelJoinView(
+        matchID: matchID,
+        scheduleID: scheduleID,
+        crewMatchUsecase: crewUsecases.match,
+        crewScheduleUsecase: crewScheduleUsecase,
+        completionRoute: nil
+      )
     }
   }
 }

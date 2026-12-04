@@ -35,6 +35,8 @@ public struct ReportRoute: Hashable {
     case crewPayment(matchID: Int, scheduleID: Int)
     /// 참가 확정 (B5). 무료 크루는 주문이 없어 orderID 가 nil
     case crewJoinComplete(scheduleID: Int, orderID: Int?)
+    /// 참가 취소 (C4-1). showsMyCrewAfter: 취소 뒤 내 크루 취소/환불로 보낼지 (내 크루에서 왔으면 false)
+    case crewCancelJoin(matchID: Int, scheduleID: Int, showsMyCrewAfter: Bool)
   }
   
   public func hash(into hasher: inout Hasher) {

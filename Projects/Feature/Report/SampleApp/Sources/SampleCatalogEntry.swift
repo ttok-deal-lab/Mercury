@@ -94,8 +94,29 @@ extension SampleCatalogEntry {
         joinComplete("point", "B5 참가 확정 (포인트로 전액)", 101, SampleCrewJoinFixture.pointOrderID),
         joinComplete("free", "B5 참가 확정 (무료 크루)", 105, nil)
       ]
+    ),
+    (
+      "참가 취소 (C4-1, C4-2)",
+      [
+        cancelJoin("join", "C4-1 참가 취소 (50% 환불)", 1),
+        cancelJoin("pointOnly", "C4-1 참가 취소 (포인트로 낸 참가)", SampleCrewCancelFixture.pointOnlyMatchID),
+        cancelJoin("unable", "C4-2 취소할 수 없어요 (들어올 때)", SampleCrewCancelFixture.notCancellableMatchID),
+        cancelJoin("closedWhileCancelling", "C4-2 취소할 수 없어요 (취소하는 사이 마감)", SampleCrewCancelFixture.closedWhileCancellingMatchID)
+      ]
     )
   ]
+
+  private static func cancelJoin(_ id: String, _ title: String, _ matchID: Int) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "cancelJoin.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewCancelJoin(
+        matchID: matchID,
+        scheduleID: SampleCrewDetailFixture.confirmedID,
+        showsMyCrewAfter: true
+      ))))
+    )
+  }
 
   private static func joinDetail(_ id: String, _ title: String, _ scheduleID: Int) -> SampleCatalogEntry {
     SampleCatalogEntry(

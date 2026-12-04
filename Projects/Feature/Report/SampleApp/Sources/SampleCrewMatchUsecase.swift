@@ -79,11 +79,16 @@ final class SampleCrewMatchUsecase: CrewMatchUsecasable, @unchecked Sendable {
   }
 
   func fetchRefundPreview(matchId: Int) async throws -> CrewRefundPreview {
-    throw SampleUnavailableError(function: "fetchRefundPreview")
+    try await Task.sleep(for: .milliseconds(300))
+    return SampleCrewCancelFixture.refundPreview(matchID: matchId)
   }
 
   func cancelMatch(matchId: Int, reason: CrewCancelReasonType?, note: String?) async throws -> CrewMatch {
-    throw SampleUnavailableError(function: "cancelMatch")
+    try await Task.sleep(for: .milliseconds(400))
+    if matchId == SampleCrewCancelFixture.closedWhileCancellingMatchID {
+      throw CrewServerError(code: .crewMatchNotCancellable, statusCode: 400)
+    }
+    return CrewMatch(id: matchId, crewScheduleId: 0, crewLeaderUserId: 0, participantCount: 1, status: .cancelledByUser, cancelReasonCode: .user)
   }
 
   func preparePayment(matchId: Int, usePoint: Int) async throws -> CrewPaymentPreparation {

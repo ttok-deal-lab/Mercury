@@ -284,8 +284,7 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     case .payOrCancelApply:
       openPayment()
     case .cancelJoin:
-      // 참가 취소(C4-1) 화면이 생기면 연결한다.
-      break
+      openCancelJoin()
     case .submitReport, .writeReview, .editReview:
       // 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
       break
@@ -323,7 +322,35 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     coordinator.push(.report(ReportRoute(route: route)))
   }
 
+  /// 결제 대기의 '신청 취소' (C4-2): 결제 전이라 환불이 없고 사유도 받지 않는다.
   private func handleSecondaryAction() {
-    // 결제 대기의 신청 취소(C4-2) 화면이 생기면 연결한다.
+    guard modelData.bottomAction == .payOrCancelApply else { return }
+    CrewAlert.choose(
+      title: L10n.crewCancelApplyTitle,
+      description: L10n.crewCancelApplyDesc,
+      confirmTitle: L10n.crewActionCancelApply
+    ) {
+      Task { await cancelApply() }
+    }
+  }
+
+  private func cancelApply() async {
+    switch await modelData.cancelApply() {
+    case .cancelled:
+      MercuryToast.shared.present(title: L10n.crewCancelApplyDoneToast, toastType: .common)
+      NotificationCenter.default.post(name: .crewMatchDidCancel, object: nil)
+    case .notCancellable:
+      CrewAlert.confirm(title: L10n.crewCancelUnableTitle, description: L10n.crewCancelUnableDesc) {
+        Task { await modelData.refresh() }
+      }
+    case .none:
+      break
+    }
+  }
+
+  /// 참가 확정의 '참가 취소' (C4-1)
+  private func openCancelJoin() {
+    guard let matchID = modelData.schedule?.viewer?.match?.matchId else { return }
+    coordinator.push(.report(ReportRoute(route: .crewCancelJoin(matchID: matchID, scheduleID: modelData.scheduleID, showsMyCrewAfter: true))))
   }
 }
