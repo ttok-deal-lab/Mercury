@@ -13,6 +13,8 @@ import Domain
 import UIComponent
 
 /// 크루장 신청 (D2) 과 프로필 수정 (D7). 피그마 v10, API 5판
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewLeaderApplyDetailModelData {
   // MARK: - internal property

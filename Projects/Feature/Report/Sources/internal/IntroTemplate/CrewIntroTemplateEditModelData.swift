@@ -12,6 +12,8 @@ import Domain
 import UIComponent
 
 /// 소개 템플릿 만들기, 편집 (D6)
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewIntroTemplateEditModelData {
   let templateID: Int?

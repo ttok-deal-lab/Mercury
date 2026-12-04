@@ -12,6 +12,8 @@ import Domain
 import UIComponent
 
 /// 찜한 물건 불러오기 (E2). 찜한 물건을 모두 받아 지역 칩으로 나누고, 고른 순서대로 번호를 붙인다.
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewInterestPickerModelData {
   private(set) var items: [CrewCreatePropertyItem] = []

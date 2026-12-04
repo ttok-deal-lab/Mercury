@@ -13,6 +13,8 @@ import UIComponent
 
 /// 크루 만들기 1/3(대상 물건), 2/3(모집 정보), 3/3(소개 작성)이 함께 쓰는 입력 상태.
 /// 화면을 오가도 값이 남도록 첫 화면이 만들어 다음 화면에 넘긴다.
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewCreateModelData {
   // MARK: - 1/3 대상 물건

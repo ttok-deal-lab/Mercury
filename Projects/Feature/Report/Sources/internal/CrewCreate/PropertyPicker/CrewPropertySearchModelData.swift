@@ -12,6 +12,8 @@ import Domain
 import UIComponent
 
 /// 물건 검색 (E2-1). 경매 물건을 이름이나 주소로 찾아 고른다.
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewPropertySearchModelData {
   var query: String = ""

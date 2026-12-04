@@ -11,6 +11,8 @@ import AppFoundation
 import Domain
 
 /// 소개 불러오기 (E5). 소개 템플릿(대표가 먼저)과 소개를 쓴 내 이전 크루(최신순) 중 하나를 고른다.
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewIntroPickerModelData {
   var tab: CrewIntroPickerTabType = .template
