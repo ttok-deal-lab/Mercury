@@ -31,6 +31,20 @@ public final class MyPageRepository: MyPageRepositoriable {
     
   }
   
+  public func changeNickname(_ nickname: String) async throws -> UserProfileInfo {
+    guard let userID = signininformationManager.userInfo?.id else {
+      throw MercuryError(.notFoundUser)
+    }
+    do {
+      return try await UserProfileAPI.changeNickname(userID: userID, nickname: nickname)
+        .request(UserProfileInfoDTO.self)
+        .toUserProfileInfo()
+    } catch {
+      // 형식(NICKNAME_INVALID), 중복(NICKNAME_DUPLICATED)을 화면이 코드로 나눌 수 있게 바꾼다.
+      throw CrewErrorMapper.map(error)
+    }
+  }
+
   public func userProfile(userId: Int) async throws {
     let userProfileInfoDTO = try await UserProfileAPI.userProfile(
       userID: userId

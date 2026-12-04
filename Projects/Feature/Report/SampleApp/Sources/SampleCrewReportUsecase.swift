@@ -34,7 +34,7 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func fetchLeaderReports(salesId: Int) async throws -> [CrewLeaderReport] {
-    throw SampleUnavailableError(function: "fetchLeaderReports")
+    SamplePropertyCrewFixture.leaderReports(salesID: salesId)
   }
 
   func fetchMyMemberReports(cursor: Int?) async throws -> CrewCursorPage<CrewReport> {

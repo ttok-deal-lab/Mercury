@@ -35,7 +35,8 @@ public final class AuctionDetailModelData {
   
   // MARK: - private properties
   
-  private let auctionID: Int
+  /// 매물 id. 아래 임장크루 섹션(A11)이 같은 id 로 크루와 보고서를 찾는다.
+  let auctionID: Int
   private let fetchAuctionDetail: (Int) async throws -> AuctionDetail
   private let loadAuctionInterestState: (Int) async throws -> Bool
   private let addUserInterestAuction: (Int) async throws -> Void

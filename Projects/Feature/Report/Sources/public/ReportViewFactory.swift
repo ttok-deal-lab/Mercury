@@ -79,6 +79,15 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         auctionSearchFilterUsecase: auctionSearchFilterUsecase,
         localStorageUsecase: localStorageUsecase
       )
+    case .myCrew:
+      // US-013 에서 연결
+      EmptyView()
+    case .pointHistory:
+      PointHistoryView(pointUsecase: crewUsecases.point)
+    case .reportPurchaseHistory:
+      ReportPurchaseHistoryView(orderUsecase: crewUsecases.order)
+    case .notificationList:
+      NotificationListView(notificationUsecase: crewUsecases.notification)
     }
   }
 }

@@ -62,6 +62,22 @@ extension SampleCatalogEntry {
         SampleCatalogEntry(id: "crew.create", title: "E1 크루 만들기 (새 크루)", destination: .route(.report(ReportRoute(route: .crewCreate(scheduleID: nil))))),
         SampleCatalogEntry(id: "crew.createDraft", title: "E1 크루 만들기 (작성 중 이어서)", destination: .route(.report(ReportRoute(route: .crewCreate(scheduleID: 9101)))))
       ]
+    ),
+    (
+      "계정, 알림 (D0-2, C8-2, C10)",
+      [
+        SampleCatalogEntry(id: "account.points", title: "D0-2 포인트 내역", destination: .route(.report(ReportRoute(route: .pointHistory)))),
+        SampleCatalogEntry(id: "account.purchases", title: "C8-2 보고서 구매 내역", destination: .route(.report(ReportRoute(route: .reportPurchaseHistory)))),
+        SampleCatalogEntry(id: "notifications", title: "C10 알림", destination: .route(.report(ReportRoute(route: .notificationList))))
+      ]
+    ),
+    (
+      "매물 상세 (A11)",
+      [
+        SampleCatalogEntry(id: "a11", title: "A11 이 물건 임장크루와 크루장 보고서", destination: .root(.propertyDetail(salesID: SamplePropertyCrewFixture.bothSalesID))),
+        SampleCatalogEntry(id: "a11.reportOnly", title: "A11 크루장 보고서만", destination: .root(.propertyDetail(salesID: SamplePropertyCrewFixture.reportOnlySalesID))),
+        SampleCatalogEntry(id: "a11.empty", title: "A11 둘 다 없음 (섹션 없음)", destination: .root(.propertyDetail(salesID: SamplePropertyCrewFixture.emptySalesID)))
+      ]
     )
   ]
 

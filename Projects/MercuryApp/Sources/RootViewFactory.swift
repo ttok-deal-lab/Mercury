@@ -35,7 +35,7 @@ struct RootViewFactory: ViewFactory {
       )
       .makeView(signInStep)
     case .auctionDetail(let auctionStep):
-      AuctionDetailViewFactory<MapViewWrapperView>(
+      AuctionDetailViewFactory<MapViewWrapperView, AuctionRelatedCrewSectionWrapperView>(
         auctionDetailUsecase: AuctionDetailUsecase(auctionDetailRepositorable: AuctionDetailRepository()),
         auctionInterestUsecase: AuctionInterestUsecase(repository: AuctionInterestRepository())
       )
@@ -44,7 +44,8 @@ struct RootViewFactory: ViewFactory {
       ConsoleView()
     case .setting(let settingStep):
       SettingViewFactory(
-        settingUsecase: SettingUsecase(repository: SettingRepository())
+        settingUsecase: SettingUsecase(repository: SettingRepository()),
+        crewCommunityUsecase: CrewCommunityUsecase(repository: CrewCommunityRepository())
       )
       .makeView(settingStep)
       
@@ -82,6 +83,14 @@ struct RootViewFactory: ViewFactory {
         crewUsecases: .live()
       )
         .makeView(reportStep)
+    case .myPage(let myPageRoute):
+      MyPageViewFactory(
+        mypageUsecase: MyPageUsecase(
+          repository: MyPageRepository(),
+          mailManager: MailManager()
+        )
+      )
+      .makeView(myPageRoute)
     }
   }
 }

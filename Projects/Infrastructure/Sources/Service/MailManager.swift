@@ -13,7 +13,8 @@ import UIComponent
 @MainActor
 public struct MailManager: MailManagerable {
   
-  public init() { }
+  // 저장 프로퍼티가 없어 어디서 만들어도 안전하다. 메인 액터가 아닌 화면 팩토리(RootViewFactory)에서도 조립할 수 있게 연다.
+  nonisolated public init() { }
   
   public func openMail(recipient: String, title: String, body: String) {
     var components = URLComponents()

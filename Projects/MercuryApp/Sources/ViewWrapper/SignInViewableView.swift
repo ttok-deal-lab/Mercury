@@ -21,7 +21,8 @@ public struct SignInViewWrapperView: View, SignInViewable {
     self.hostView = SignInView(
       onComplete: onComplete,
       serviceSignInUsecasable: ServiceSignInUsecase(repository: ServiceSignInRepository()),
-      locationUsecasable: LocationUsecase()
+      locationUsecasable: LocationUsecase(),
+      mailManager: MailManager()
     )
   }
   

@@ -14,7 +14,8 @@ final class SampleCrewOrderUsecase: CrewOrderUsecasable, @unchecked Sendable {
   static let shared = SampleCrewOrderUsecase()
 
   func fetchOrders(productType: CrewProductType?, cursor: Int?) async throws -> CrewCursorPage<CrewOrder> {
-    throw SampleUnavailableError(function: "fetchOrders")
+    let orders = SampleAccountFixture.reportOrders.filter { productType == nil || $0.productType == productType }
+    return SampleAccountFixture.page(orders, cursor: cursor)
   }
 
   func fetchOrder(id: Int) async throws -> CrewOrder {

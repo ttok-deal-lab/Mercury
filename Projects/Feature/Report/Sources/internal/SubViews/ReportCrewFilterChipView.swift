@@ -17,6 +17,8 @@ struct ReportCrewFilterChipView: View {
   /// 토글 칩은 선택 시 앞에 체크, 시트를 여는 칩은 뒤에 화살표를 붙인다.
   var showsCheck: Bool = false
   var showsChevron: Bool = true
+  /// 포인트 내역, 알림의 구분 칩은 Regular 14 (피그마 D0-2, C10)
+  var titleFont: MercuryFont = .bodyMiniMedium
   let onTap: () -> Void
 
   private var contentColor: Color {
@@ -33,7 +35,7 @@ struct ReportCrewFilterChipView: View {
         }
 
         Text(title)
-          .fonts(.bodyMiniMedium)
+          .fonts(titleFont)
           .foregroundStyle(contentColor)
           .lineLimit(1)
 

@@ -13,7 +13,8 @@ import UIComponent
 import Domain
 import Router
 
-public struct AuctionDetailView<MapView: MapViewable>: View {
+/// CrewSection: 아래 임장크루 섹션 (앱에서는 임장크루 모듈 구현을 주입)
+public struct AuctionDetailView<MapView: MapViewable, CrewSection: AuctionRelatedCrewSectionViewable>: View {
   @State private var modelData: AuctionDetailModelData
   
   public init(
@@ -29,6 +30,6 @@ public struct AuctionDetailView<MapView: MapViewable>: View {
   }
   
   public var body: some View {
-    AuctionDetailMainContentView<MapView>(modelData: $modelData)
+    AuctionDetailMainContentView<MapView, CrewSection>(modelData: $modelData)
   }
 }

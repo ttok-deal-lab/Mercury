@@ -22,6 +22,13 @@ public final class ServiceSignInUsecase: ServiceSignInUsecasable {
       oauthSignInToken: oauthSignInToken
     )
   }
+
+  public func reactivate(oauthProvider: OauthProvider, oauthSignInToken: OauthSignInToken) async throws {
+    try await repository.reactivate(
+      oauthProvider: oauthProvider,
+      oauthSignInToken: oauthSignInToken
+    )
+  }
 }
 
 

@@ -14,10 +14,10 @@ final class SampleUserNotificationUsecase: UserNotificationUsecasable, @unchecke
   static let shared = SampleUserNotificationUsecase()
 
   func fetchNotifications() async throws -> [UserNotification] {
-    throw SampleUnavailableError(function: "fetchNotifications")
+    SampleNotificationFixture.notifications
   }
 
   func fetchUnreadCount() async throws -> Int {
-    throw SampleUnavailableError(function: "fetchUnreadCount")
+    SampleNotificationFixture.notifications.filter { !$0.isRead }.count
   }
 }
