@@ -31,30 +31,35 @@ public final class CrewLeaderRepository: CrewLeaderRepositoriable {
   }
   
   public func applyCrewLeader(_ request: CrewLeaderApplyRequest) async throws -> CrewLeaderInfo {
-    guard let userInfo = signInInformation.userInfo else {
+    guard let userID = signInInformation.userInfo?.id else {
       throw MercuryError(.notFoundUser)
     }
+    // API 5판: request 파트(JSON) + portfolio(PDF), profileImage(JPEG/PNG/WEBP) 파일 파트
     var body: [String: Any] = [
-      "leaderName": userInfo.name,
-      "snsLinks": request.snsLinks
+      "leaderName": request.leaderName,
+      "activityRegion": request.activityRegions.joined(separator: ", "),
+      "snsLinks": request.snsLinks.map { ["name": $0.name, "url": $0.url] },
+      "contact": request.contact
     ]
     body["introduction"] = request.introduction
-    body["contact"] = request.contact
     body["investmentYears"] = request.investmentYears
+    body["certifications"] = request.certifications
     
     var form = MultipartFormData()
     try form.appendJSON(name: "request", object: body)
     if let file = request.portfolioFile {
-      // HTML 스펙의 portfolioFile 이 아니라 서버 OpenAPI 의 파트 이름(portfolio) 을 따른다.
       form.appendFile(name: "portfolio", fileName: file.fileName, mimeType: file.mimeType, data: file.data)
+    }
+    if let file = request.profileImageFile {
+      form.appendFile(name: "profileImage", fileName: file.fileName, mimeType: file.mimeType, data: file.data)
     }
     
     do {
-      let dto = try await CrewLeaderAPI.apply(userID: userInfo.id, form: form)
+      let dto = try await CrewLeaderAPI.apply(userID: userID, form: form)
         .request(CrewLeaderInfoDTO.self)
-      return dto.toCrewLeaderInfo(fallbackUserId: userInfo.id)
+      return dto.toCrewLeaderInfo(fallbackUserId: userID)
     } catch {
-      throw CrewHTTPErrorMapper.map(error, conflict: .crewLeaderAlreadyApplied)
+      throw CrewErrorMapper.map(error)
     }
   }
   

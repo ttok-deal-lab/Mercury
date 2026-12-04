@@ -43,7 +43,7 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
     case .crewLeaderApply:
       CrewLeaderApplyView()
     case .crewLeaderApplyDetail:
-      CrewLeaderApplyDetailView(crewLeaderUsecase: crewLeaderUsecase)
+      CrewLeaderApplyDetailView(crewLeaderUsecase: crewLeaderUsecase, auctionSearchFilterUsecase: auctionSearchFilterUsecase)
     case .crewLeaderApplyComplete:
       CrewLeaderApplyCompleteView()
     case .createCrewRoom:

@@ -10,14 +10,11 @@ import UniformTypeIdentifiers
 
 import UIComponent
 
+/// 포트폴리오 파일 고르기 (PDF 만, 서버 API 5판)
 struct CrewLeaderReportFilePickerView: View {
   
   @Binding var fileURL: URL?
   @State private var isImporterPresented: Bool = false
-  
-  /// 서버가 받는 보고서 확장자 (pdf · doc · docx · ppt · pptx · xls · xlsx · txt)
-  private static let allowedTypes: [UTType] = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt"]
-    .compactMap { UTType(filenameExtension: $0) }
   
   var body: some View {
     HStack(spacing: 8) {
@@ -34,18 +31,16 @@ struct CrewLeaderReportFilePickerView: View {
       Button {
         isImporterPresented = true
       } label: {
-        Text(L10n.reportLeaderProfileReportSelect)
-          .fonts(.bodySmallBold)
-          .foregroundStyle(Asset.Colors.primary.color)
+        Text(L10n.crewLeaderApplyFileSelect)
+          .fonts(.bodySmallMedium)
+          .foregroundStyle(Asset.Colors.neutral.color)
           .padding(.horizontal, 16)
           .frame(height: 48)
-          .overlay {
-            RoundedRectangle(cornerRadius: 8)
-              .stroke(Asset.Colors.primary.color, lineWidth: 1)
-          }
+          .background(Asset.Colors.neutralWeak.color)
+          .clipShape(RoundedRectangle(cornerRadius: 8))
       }
     }
-    .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: Self.allowedTypes) { result in
+    .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: [.pdf]) { result in
       if case .success(let url) = result {
         fileURL = url
       }

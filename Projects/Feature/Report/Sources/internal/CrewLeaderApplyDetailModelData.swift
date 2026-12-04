@@ -10,89 +10,206 @@ import UniformTypeIdentifiers
 
 import AppFoundation
 import Domain
+import UIComponent
 
+/// 크루장 신청 (D2, 피그마 v10, API 5판)
 @Observable
 final class CrewLeaderApplyDetailModelData {
   // MARK: - internal property
   var profileImageData: Data?
-  var reportFileURL: URL?
+  var leaderName: String = ""
+  /// 활동 지역 (시·도 전체 또는 시·군·구)
+  var regionSelections: [ReportCrewRegionSelection] = []
   var introduction: String = ""
   var links: [CrewLeaderLinkInput] = [CrewLeaderLinkInput()]
   var contact: String = ""
   /// 투자 경력(년). 숫자만 보관한다.
   var career: String = ""
+  var certification: String = ""
+  var portfolioURL: URL?
   var isLoading: Bool = false
   var error: Error?
-  
-  /// 디자인상 필수(*) 항목: 프로필 이미지 · 링크 1개 이상 · 연락처
+
+  // 지역 시트
+  var isRegionSheetPresented = false
+  var regions: [Region] = []
+  var regionDraft: [ReportCrewRegionSelection] = []
+  var focusedRegionID: String?
+
+  static let introMaxLength = 1_000
+
+  /// 필수: 크루장 이름, 활동 지역, SNS 링크 1개 이상(형식이 맞는), 연락처
   var isSubmittable: Bool {
-    profileImageData != nil
-      && !snsLinks.isEmpty
-      && !contact.trimmingCharacters(in: .whitespaces).isEmpty
+    !leaderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      && !regionSelections.isEmpty
+      && !filledLinks.isEmpty
+      && invalidLinkIDs.isEmpty
+      && !contact.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
-  
+
+  /// 주소를 적었는데 형식이 틀린 줄. 비어 있는 줄은 보내지 않을 뿐 틀린 것은 아니다.
+  var invalidLinkIDs: Set<CrewLeaderLinkInput.ID> {
+    Set(links.filter { !$0.trimmedURL.isEmpty && !CrewLeaderUsecase.isValidLink(snsLink($0)) }.map(\.id))
+  }
+
   // MARK: - private property
   private let crewLeaderUsecase: CrewLeaderUsecasable
-  
-  private var snsLinks: [String] {
-    links
-      .map { $0.url.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .filter { !$0.isEmpty }
+  private let auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+
+  private var filledLinks: [CrewLeaderLinkInput] {
+    links.filter { !$0.trimmedURL.isEmpty }
   }
-  
+
   // MARK: - life cycle
-  init(crewLeaderUsecase: CrewLeaderUsecasable) {
+  init(crewLeaderUsecase: CrewLeaderUsecasable, auctionSearchFilterUsecase: AuctionSearchFilterUsecasable) {
     self.crewLeaderUsecase = crewLeaderUsecase
+    self.auctionSearchFilterUsecase = auctionSearchFilterUsecase
   }
-  
+
   // MARK: - internal method
+
+  /// 칩과 서버에 보내는 지역 이름. 예) 서울 관악구, 시·도 전체는 서울
+  static func regionName(_ selection: ReportCrewRegionSelection) -> String {
+    [CrewFormat.shortProvinceName(selection.provinceName), selection.districtName]
+      .compactMap { $0 }
+      .joined(separator: " ")
+  }
+
   func addLink() {
+    guard links.count < CrewLeaderLinkListView.maxCount else { return }
     links.append(CrewLeaderLinkInput())
   }
-  
+
   func removeLink(id: CrewLeaderLinkInput.ID) {
     guard links.count > 1 else { return }
     links.removeAll { $0.id == id }
   }
-  
+
   func updateCareer(_ raw: String) {
-    career = raw.filter(\.isNumber)
+    career = String(raw.filter(\.isNumber).prefix(2))
   }
-  
-  /// 신청 성공 여부. 실패하면 error 를 채워 alert 로 보여준다.
-  /// 프로필 이미지는 서버 스펙에 필드가 없어 보내지 않는다.
+
+  func removeRegion(_ selection: ReportCrewRegionSelection) {
+    regionSelections.removeAll { $0 == selection }
+  }
+
+  /// 지역 시트를 연다. 지역 목록은 처음 열 때 받는다.
+  func beginRegionEdit() async {
+    regionDraft = regionSelections
+    if regions.isEmpty {
+      do {
+        regions = try await auctionSearchFilterUsecase.fetchAuctionSearchFilters().regions
+      } catch {
+        self.error = error.toMercuryError() ?? MercuryError(.unknown)
+        return
+      }
+    }
+    focusedRegionID = regionSelections.first?.provinceID ?? regions.first?.id
+    isRegionSheetPresented = true
+  }
+
+  func focusRegion(id: String?) {
+    focusedRegionID = id
+  }
+
+  /// 시·도 전체와 그 시·도의 시·군·구는 함께 고를 수 없다 (목록 필터와 같은 규칙).
+  func toggleRegion(_ selection: ReportCrewRegionSelection) {
+    if let index = regionDraft.firstIndex(of: selection) {
+      regionDraft.remove(at: index)
+    } else {
+      regionDraft.removeAll { other in
+        guard other.provinceID == selection.provinceID else { return false }
+        return selection.districtID == nil || other.districtID == nil
+      }
+      regionDraft.append(selection)
+    }
+  }
+
+  func resetRegionDraft() {
+    regionDraft = []
+  }
+
+  func applyRegion() {
+    regionSelections = regionDraft
+    isRegionSheetPresented = false
+  }
+
+  /// 신청 성공 여부. 실패하면 이유에 맞는 팝업을 띄운다.
   func submit() async -> Bool {
+    guard isSubmittable, !isLoading else { return false }
     isLoading = true
     defer { isLoading = false }
     do {
       let request = CrewLeaderApplyRequest(
+        leaderName: leaderName.trimmingCharacters(in: .whitespacesAndNewlines),
+        activityRegions: regionSelections.map(Self.regionName),
+        snsLinks: filledLinks.map(snsLink),
+        contact: contact.trimmingCharacters(in: .whitespacesAndNewlines),
         introduction: introduction.trimmedOrNil,
-        snsLinks: snsLinks,
-        contact: contact.trimmedOrNil,
         investmentYears: Int(career),
-        portfolioFile: try reportFileURL.map(Self.loadAttachment)
+        certifications: certification.trimmedOrNil,
+        portfolioFile: try portfolioURL.map(Self.loadPortfolio),
+        profileImageFile: profileImageData.map {
+          CrewAttachmentFile(fileName: "profile.jpg", mimeType: "image/jpeg", data: $0)
+        }
       )
       _ = try await crewLeaderUsecase.applyCrewLeader(request)
       return true
     } catch {
-      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      presentFailure(error)
       return false
     }
   }
-  
+
   // MARK: - private method
-  
+
+  private func snsLink(_ input: CrewLeaderLinkInput) -> CrewSnsLink {
+    CrewSnsLink(name: input.name.title, url: input.trimmedURL)
+  }
+
+  private func presentFailure(_ error: Error) {
+    let message: String
+    switch error {
+    case let error as CrewServerError where error.statusCode == 409:
+      message = L10n.crewLeaderApplyFailDuplicated
+    case let error as CrewServerError:
+      switch error.code {
+      case .fileTooLarge: message = L10n.crewLeaderApplyFailFileSize
+      case .fileNotPDF: message = L10n.crewLeaderApplyFailNotPdf
+      case .fileNotImage: message = L10n.crewLeaderApplyFailNotImage
+      default: message = error.statusCode == 400 ? L10n.crewLeaderApplyFailInvalid : L10n.crewLeaderApplyFailUnknown
+      }
+    case let error as MercuryError where error.define == .crewFileTooLarge:
+      message = L10n.crewLeaderApplyFailFileSize
+    case let error as MercuryError where error.define == .crewInvalidRequest:
+      message = L10n.crewLeaderApplyFailInvalid
+    default:
+      // 네트워크 끊김 등은 앱 공통 오류 팝업으로 보여준다.
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      return
+    }
+    MercuryAlert.shared.present(
+      type: .confirmable(
+        information: AlertConfirmInformation(
+          title: L10n.crewLeaderApplyFailTitle,
+          description: message,
+          confirmButtonTitle: L10n.commonConfirm,
+          onConfirm: { }
+        )
+      )
+    )
+  }
+
   /// fileImporter 가 준 URL 은 앱 밖 파일이라 접근 권한을 잠시 열고 읽는다.
-  private static func loadAttachment(from url: URL) throws -> CrewAttachmentFile {
+  private static func loadPortfolio(from url: URL) throws -> CrewAttachmentFile {
     let isAccessing = url.startAccessingSecurityScopedResource()
     defer {
       if isAccessing { url.stopAccessingSecurityScopedResource() }
     }
     let data = try Data(contentsOf: url)
     guard data.count <= CrewAttachmentFile.maxByteCount else {
-      throw MercuryError(.crewFileTooLarge)
+      throw CrewServerError(code: .fileTooLarge, statusCode: 413)
     }
-    let mimeType = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
-    return CrewAttachmentFile(fileName: url.lastPathComponent, mimeType: mimeType, data: data)
+    return CrewAttachmentFile(fileName: url.lastPathComponent, mimeType: "application/pdf", data: data)
   }
 }

@@ -26,18 +26,19 @@ struct SampleCrewLeaderUsecase: CrewLeaderUsecasable {
     try await Task.sleep(for: .milliseconds(300))
     return CrewLeaderInfo(
       userId: 0,
-      name: "샘플 크루장",
+      name: request.leaderName,
       introduction: request.introduction,
       status: .pending,
       statusReason: nil,
       averageRating: nil,
       reviewCount: nil,
-      snsLinks: request.snsLinks,
-      activityRegion: nil,
-      certifications: nil,
+      snsLinks: request.snsLinks.map(\.url),
+      activityRegion: request.activityRegions.joined(separator: ", "),
+      certifications: request.certifications,
       contact: request.contact,
       investmentAssets: nil,
-      investmentYears: request.investmentYears
+      investmentYears: request.investmentYears,
+      links: request.snsLinks
     )
   }
   
