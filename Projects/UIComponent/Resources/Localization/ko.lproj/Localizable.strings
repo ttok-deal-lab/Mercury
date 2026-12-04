@@ -652,3 +652,5 @@
 "crew_purchase_price_member" = "크루원 할인가";
 "crew_purchase_price_list" = "정가";
 "crew_purchase_empty" = "구매한 보고서가 없어요.";
+"crew_notification_filter_interest" = "관심 매물";
+"crew_notification_empty" = "받은 알림이 없어요.";

@@ -651,3 +651,5 @@
 "crew_purchase_price_member" = "Crew member price";
 "crew_purchase_price_list" = "Regular price";
 "crew_purchase_empty" = "No purchased reports.";
+"crew_notification_filter_interest" = "Saved properties";
+"crew_notification_empty" = "No notifications yet.";

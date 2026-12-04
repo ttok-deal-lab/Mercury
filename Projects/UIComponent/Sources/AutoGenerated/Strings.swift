@@ -699,6 +699,10 @@ public enum L10n {
   public static let crewNoticeForbiddenTitle = L10n.tr("Localizable", "crew_notice_forbidden_title", fallback: "공지를 볼 수 없어요")
   /// 크루장 공지
   public static let crewNoticeTitle = L10n.tr("Localizable", "crew_notice_title", fallback: "크루장 공지")
+  /// 받은 알림이 없어요.
+  public static let crewNotificationEmpty = L10n.tr("Localizable", "crew_notification_empty", fallback: "받은 알림이 없어요.")
+  /// 관심 매물
+  public static let crewNotificationFilterInterest = L10n.tr("Localizable", "crew_notification_filter_interest", fallback: "관심 매물")
   /// 아래 내용에 전체 동의해요.
   public static let crewPayAgreeAll = L10n.tr("Localizable", "crew_pay_agree_all", fallback: "아래 내용에 전체 동의해요.")
   /// 개인정보 수집 및 이용 동의
