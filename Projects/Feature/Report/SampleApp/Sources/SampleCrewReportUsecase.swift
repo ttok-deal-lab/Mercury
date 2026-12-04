@@ -50,7 +50,7 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func uploadLeaderReport(_ request: CrewLeaderReportUploadRequest) async throws -> CrewReport {
-    throw SampleUnavailableError(function: "uploadLeaderReport")
+    try await SampleLeaderReportUpload.upload(request)
   }
 
   func setLike(scheduleId: Int, reportId: Int, isOn: Bool) async throws -> CrewReport {
