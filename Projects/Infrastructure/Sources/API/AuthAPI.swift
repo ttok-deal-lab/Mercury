@@ -15,6 +15,8 @@ enum AuthAPI {
   case signIn(provider: String, idToken: String)
   case signOut(userID: Int)
   case logout(deviceID: String)
+  /// POST /v1/auth/{provider}/reactivate (휴면 해제 후 로그인, C12)
+  case reactivate(provider: String, idToken: String)
 }
 
 extension AuthAPI: BaseAPI {
@@ -24,7 +26,7 @@ extension AuthAPI: BaseAPI {
   
   var domain: String? {
     switch self {
-    case .signIn, .logout:
+    case .signIn, .logout, .reactivate:
       return "v1/auth/"
     case .signOut:
       return "v1/users/"
@@ -39,13 +41,15 @@ extension AuthAPI: BaseAPI {
       "\(userID)"
     case .logout:
       "logout"
+    case let .reactivate(provider, _):
+      "\(provider)/reactivate"
     }
     
   }
   
   var method: Networking.HTTPMethod {
     switch self {
-    case .signIn:
+    case .signIn, .reactivate:
       return .post
     case .logout:
       return .post
@@ -56,7 +60,7 @@ extension AuthAPI: BaseAPI {
   
   var requestBody: [String : Any]? {
     switch self {
-    case let .signIn(_, idToken):
+    case let .signIn(_, idToken), let .reactivate(_, idToken):
       return [
         "idToken": idToken
       ]

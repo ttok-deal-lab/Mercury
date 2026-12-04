@@ -30,7 +30,21 @@ struct UserInfoDTO: Codable, Sendable {
       id: self.user.id,
       email: self.user.email,
       name: self.user.name,
-      status: UserStatus(rawValue: self.user.status) 
+      status: UserStatus(rawValue: self.user.status)
+    )
+  }
+
+  /// 정지 계정이면 정지 안내 (C12)
+  var isSuspended: Bool {
+    user.status == "SUSPENDED"
+  }
+
+  func toUserSuspension() -> UserSuspension {
+    UserSuspension(
+      reason: user.statusReason,
+      suspendedAt: CrewDateFormat.parseDateTime(user.suspension?.suspendedAt),
+      cancelledScheduleCount: user.suspension?.cancelledScheduleCount ?? 0,
+      cancelledMatchCount: user.suspension?.cancelledMatchCount ?? 0
     )
   }
 }
@@ -41,7 +55,11 @@ struct SignInUserInfoDTO: Codable, Sendable {
   let name: String
   let provider: String
   let status: String
-  
+  /// 정지 사유 (정지일 때만)
+  let statusReason: String?
+  /// 정지 안내 (정지 계정의 로그인에만)
+  let suspension: UserSuspensionDTO?
+
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.id = try container.decode(Int.self, forKey: .id)
@@ -50,6 +68,8 @@ struct SignInUserInfoDTO: Codable, Sendable {
     self.name = try container.decode(String.self, forKey: .name)
     self.provider = try container.decode(String.self, forKey: .provider)
     self.status = try container.decode(String.self, forKey: .status)
+    self.statusReason = try container.decodeIfPresent(String.self, forKey: .statusReason)
+    self.suspension = try container.decodeIfPresent(UserSuspensionDTO.self, forKey: .suspension)
   }
 }
 

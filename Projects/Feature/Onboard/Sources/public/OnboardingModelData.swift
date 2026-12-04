@@ -20,6 +20,8 @@ public final class OnboardingModelData {
   private let serviceSignInUsecasable: ServiceSignInUsecasable
   private let locationUsecasable: LocationUsecasable
   private let oauthSignInProviderFactory: SignInProviderFactory
+  /// 휴면 계정 로그인에서 받은 provider 와 id_token (휴면 해제에 다시 쓴다)
+  @ObservationIgnored private var pendingReactivation: (provider: OauthProvider, token: OauthSignInToken)?
   
   public init(
     serviceSignInUsecasable: ServiceSignInUsecasable,
@@ -53,7 +55,35 @@ public final class OnboardingModelData {
   func oauthSignIn(_ oauthProvider: OauthProvider) async throws {
     let oauthSignInProvider = oauthSignInProviderFactory.createProvider(provider: oauthProvider)
     let oauthSignInToken = try await oauthSignInProvider.signIn()
-    try await serviceSignIn(provider: oauthProvider, oauthSignInToken: oauthSignInToken)
+    do {
+      try await serviceSignIn(provider: oauthProvider, oauthSignInToken: oauthSignInToken)
+    } catch let error as CrewServerError where error.code == .userDormant {
+      // 휴면 해제는 로그인 때와 같은 id_token 으로 하므로 팝업에서 고를 때까지 들고 있는다.
+      pendingReactivation = (oauthProvider, oauthSignInToken)
+      throw error
+    }
+  }
+
+  /// 휴면 해제 후 로그인 (C12 '휴면 해제')
+  func reactivate() async throws {
+    guard let pending = pendingReactivation else { return }
+    pendingReactivation = nil
+    await setLoading(true)
+    do {
+      try await serviceSignInUsecasable.reactivate(
+        oauthProvider: pending.provider,
+        oauthSignInToken: pending.token
+      )
+    } catch {
+      await setLoading(false)
+      throw error
+    }
+    await setLoading(false)
+  }
+
+  /// 휴면 팝업에서 취소하면 받아 둔 id_token 을 버린다.
+  func cancelReactivation() {
+    pendingReactivation = nil
   }
   
   func requestUserPermission() {
