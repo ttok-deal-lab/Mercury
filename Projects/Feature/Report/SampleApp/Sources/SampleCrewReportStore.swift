@@ -20,6 +20,16 @@ final class SampleCrewReportStore: @unchecked Sendable {
   private var orders: [Int: CrewOrder] = [:]
   /// 결제 준비 때 고른 포인트. 결제창을 거치는 승인에는 포인트가 오지 않아 기억해 둔다.
   private var preparedPoints: [Int: Int] = [:]
+  /// E7 로 올린 크루장 보고서 (크루 ID → 보고서 ID). 크루장 센터 임장 완료 카드가 판매 현황(C7-2)으로 가는지 보려고 기억한다.
+  private var uploadedLeaderReportIDs: [Int: [Int]] = [:]
+
+  /// 실행 인자 `-sampleUploadedReportSchedule <크루 ID>`: 그 크루에 크루장 보고서(901)를 올린 상태로 시작한다 (크루장 센터 임장 완료 카드 → C7-2 확인용).
+  private init() {
+    let scheduleID = UserDefaults.standard.integer(forKey: "sampleUploadedReportSchedule")
+    if scheduleID > 0 {
+      uploadedLeaderReportIDs[scheduleID] = [901]
+    }
+  }
 
   // MARK: - 보고서
 
@@ -110,6 +120,23 @@ final class SampleCrewReportStore: @unchecked Sendable {
       visibility: .public,
       createdAt: report.createdAt,
       scheduleTitle: report.scheduleTitle
+    )
+  }
+
+  // MARK: - 등록
+
+  func recordUpload(scheduleID: Int, reportID: Int) {
+    uploadedLeaderReportIDs[scheduleID, default: []].append(reportID)
+  }
+
+  /// 상세 보고서 섹션 샘플이 없는 크루라도 E7 로 올렸으면 그 보고서가 든 보고서 탭을 준다.
+  func uploadedReportTab(scheduleID: Int) -> CrewReportTab? {
+    guard let ids = uploadedLeaderReportIDs[scheduleID], !ids.isEmpty else { return nil }
+    return CrewReportTab(
+      leaderReports: ids.compactMap { try? leaderReport(scheduleID: scheduleID, id: $0) },
+      memberReports: [],
+      lockedMemberReportCount: 0,
+      myReports: []
     )
   }
 
