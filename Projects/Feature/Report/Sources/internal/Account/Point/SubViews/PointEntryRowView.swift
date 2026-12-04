@@ -22,15 +22,15 @@ struct PointEntryRowView: View {
     HStack(alignment: .center, spacing: 8) {
       VStack(alignment: .leading, spacing: 6) {
         Text(entry.title)
-          .fonts(.bodyMediumMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .lineLimit(1)
 
-        // 정보 구분: 기호 없이 첫 항목(날짜)을 한 단계 진하게, 사이 간격으로 나눈다.
+        // 정보 구분: 기호 없이 첫 항목(날짜)을 한 단계 진한 색으로, 사이 간격으로 나눈다.
         HStack(spacing: 8) {
           if let createdAt = entry.createdAt {
             Text(CrewFormat.shortDate(createdAt))
-              .fonts(.bodyMiniMedium)
+              .fonts(.bodyMiniRegular)
               .foregroundStyle(Asset.Colors.neutral.color)
           }
           if let scheduleTitle = entry.relatedScheduleTitle, !scheduleTitle.isEmpty {

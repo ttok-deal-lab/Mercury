@@ -27,14 +27,14 @@ struct BlockedUserRowView: View {
         .background(Asset.Colors.neutralMuted.color)
         .clipShape(Circle())
 
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: 0) {
         Text(user.nickname ?? L10n.crewBlockedUnknown)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .lineLimit(1)
         if let blockedAt = user.blockedAt {
           Text(L10n.crewBlockedDate(BlockedUserDateFormat.shortDate(blockedAt)))
-            .fonts(.bodyMicroRegular)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
       }
@@ -43,7 +43,7 @@ struct BlockedUserRowView: View {
 
       Button(action: onUnblock) {
         Text(L10n.crewBlockedUnblock)
-          .fonts(.bodyMiniMedium)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .padding(.horizontal, 14)
           .frame(height: 36)

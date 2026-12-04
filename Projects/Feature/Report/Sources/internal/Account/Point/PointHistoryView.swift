@@ -75,7 +75,8 @@ struct PointHistoryView: View {
         ReportCrewFilterChipView(
           title: filter.title,
           isSelected: modelData.filter == filter,
-          showsChevron: false
+          showsChevron: false,
+          titleFont: .bodyMiniRegular
         ) {
           Task { await modelData.select(filter) }
         }

@@ -27,8 +27,8 @@ struct UserProfileView: View {
           Asset.Images.edit1.image
             .resizable()
             .renderingMode(.template)
-            .foregroundStyle(Asset.Colors.neutralSubtler.color)
-            .frame(width: 14, height: 14)
+            .foregroundStyle(Asset.Colors.neutralSubtle.color)
+            .frame(width: 16, height: 16)
             // 아이콘이 작아 누르기 쉽게 터치 영역을 넓힌다.
             .padding(10)
             .contentShape(Rectangle())
@@ -42,7 +42,7 @@ struct UserProfileView: View {
       .frame(height: 26)
 
       Text(profile?.email ?? "")
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .padding(.top, 9)
 
@@ -53,7 +53,7 @@ struct UserProfileView: View {
             .aspectRatio(contentMode: .fit)
             .frame(width: 12, height: 12)
           Text(provider.loginText)
-            .fonts(.bodyMiniMedium)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
         .padding(.top, 8)

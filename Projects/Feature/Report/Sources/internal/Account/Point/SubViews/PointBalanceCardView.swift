@@ -17,12 +17,12 @@ struct PointBalanceCardView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(L10n.crewPointBalance)
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
       Text(CrewFormat.point(balance?.balance ?? 0))
         .fonts(.headingSmallBold)
-        .foregroundStyle(Asset.Colors.neutral.color)
+        .foregroundStyle(Asset.Colors.neutralContrast.color)
         .padding(.top, 4)
         // 받기 전에는 0P 가 잠깐 보이지 않게 자리만 둔다.
         .opacity(balance == nil ? 0 : 1)

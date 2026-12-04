@@ -41,9 +41,9 @@ public struct SignOutView: View {
 
       VStack(alignment: .leading, spacing: 8) {
         Text(L10n.crewSignoutTitle)
-          .fonts(.titleLargeBold)
-          .foregroundStyle(Asset.Colors.neutral.color)
-          .padding(.top, 19)
+          .fonts(.headingSmallBold)
+          .foregroundStyle(Asset.Colors.neutralContrast.color)
+          .padding(.top, 24)
           .padding(.bottom, 16)
 
         SignOutNoticeRowView(text: L10n.crewSignoutPrivacy)
@@ -63,7 +63,7 @@ public struct SignOutView: View {
       VStack(alignment: .leading) {
         Label {
           Text(L10n.crewSignoutCheck)
-            .fonts(.bodyMediumMedium)
+            .fonts(.bodyLargeRegular)
             .foregroundStyle(Asset.Colors.neutral.color)
         } icon: {
           ZStack {

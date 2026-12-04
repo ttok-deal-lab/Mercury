@@ -32,7 +32,7 @@ struct ReportPurchaseCardView: View {
               .fonts(.captionLargeMedium)
               .foregroundStyle(Asset.Colors.neutralSubtler.color)
               .lineLimit(1)
-              .padding(.horizontal, 8)
+              .padding(.horizontal, 10)
               .padding(.vertical, 3)
               .background(Asset.Colors.neutralWeak.color)
               .clipShape(RoundedRectangle(cornerRadius: 4))
@@ -40,21 +40,23 @@ struct ReportPurchaseCardView: View {
           Spacer(minLength: 0)
           Asset.Images.arrowRightNoShaftGray.image
             .resizable()
+            .renderingMode(.template)
+            .foregroundStyle(Asset.Colors.neutralSubtle.color)
             .frame(width: 16, height: 16)
         }
 
         Text(order.report?.title ?? "")
-          .fonts(.bodyLargeBold)
+          .fonts(.bodyMediumBold)
           .foregroundStyle(Asset.Colors.neutral.color)
           .multilineTextAlignment(.leading)
           .lineLimit(2)
-          .padding(.top, 10)
+          .padding(.top, 12)
 
         // 정보 구분: 기호 없이 첫 항목(크루장)을 한 단계 진하게, 사이 간격으로 나눈다.
         HStack(spacing: 8) {
           if let leaderName = order.report?.leaderName, !leaderName.isEmpty {
             Text(leaderName)
-              .fonts(.bodyMiniMedium)
+              .fonts(.bodyMiniRegular)
               .foregroundStyle(Asset.Colors.neutral.color)
           }
           if let purchasedAt = order.paidAt ?? order.createdAt {
@@ -73,7 +75,7 @@ struct ReportPurchaseCardView: View {
           }
           Spacer(minLength: 0)
           Text(CrewFormat.won(order.amount))
-            .fonts(.bodyMediumBold)
+            .fonts(.bodySmallBold)
             .foregroundStyle(Asset.Colors.neutral.color)
         }
         .padding(.top, 14)
@@ -84,7 +86,7 @@ struct ReportPurchaseCardView: View {
       .clipShape(RoundedRectangle(cornerRadius: 12))
       .overlay {
         RoundedRectangle(cornerRadius: 12)
-          .stroke(Asset.Colors.gray100BorderDefault.color, lineWidth: 1)
+          .stroke(Asset.Colors.gray150.color, lineWidth: 1)
       }
       .contentShape(Rectangle())
     }

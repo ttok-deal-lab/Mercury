@@ -34,10 +34,10 @@ struct BlockedUserListView: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
           Text(L10n.crewBlockedGuide)
-            .fonts(.bodyMicroRegular)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .padding(.top, 16)
-            .padding(.bottom, 12)
+            .padding(.bottom, 16)
 
           if modelData.hasLoaded && modelData.users.isEmpty {
             Text(L10n.crewBlockedEmpty)

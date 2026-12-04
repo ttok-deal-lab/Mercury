@@ -83,7 +83,7 @@ struct NicknameEditView: View {
   private func inputField() -> some View {
     HStack(spacing: 8) {
       TextField("", text: $modelData.nickname)
-        .fonts(.bodyMediumMedium)
+        .fonts(.bodyMediumRegular)
         .foregroundStyle(Asset.Colors.neutral.color)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
@@ -108,11 +108,11 @@ struct NicknameEditView: View {
     .padding(.trailing, 14)
     .frame(height: 46)
     .background(Asset.Colors.neutralWeak.color)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
+    .clipShape(RoundedRectangle(cornerRadius: 10))
     .overlay {
       // 오류가 있으면 입력 칸 테두리도 critical 로 바꿔 어디가 문제인지 보이게 한다.
       if modelData.inputError != nil {
-        RoundedRectangle(cornerRadius: 8)
+        RoundedRectangle(cornerRadius: 10)
           .stroke(Asset.Colors.critical.color, lineWidth: 1)
       }
     }
@@ -126,7 +126,7 @@ struct NicknameEditView: View {
       Text(NicknameEditCopy.usage)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
     }
-    .fonts(.bodyMicroMedium)
+    .fonts(.bodyMicroRegular)
   }
 
   private func noticeBox() -> some View {
@@ -135,13 +135,12 @@ struct NicknameEditView: View {
         .resizable()
         .renderingMode(.template)
         .foregroundStyle(Asset.Colors.neutralSubtle.color)
-        .frame(width: 16, height: 16)
-        .padding(.top, 1)
+        .frame(width: 17, height: 17)
       VStack(alignment: .leading, spacing: 4) {
         Text(L10n.crewMypageNicknameAuto)
         Text(L10n.crewMypageNicknameExample)
       }
-      .fonts(.bodyMiniMedium)
+      .fonts(.bodyMiniRegular)
       .foregroundStyle(Asset.Colors.neutralSubtler.color)
       Spacer(minLength: 0)
     }

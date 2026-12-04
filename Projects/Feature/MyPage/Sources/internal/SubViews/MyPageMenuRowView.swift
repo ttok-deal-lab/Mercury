@@ -24,20 +24,22 @@ struct MyPageMenuRowView: View {
           .padding(.trailing, 12)
 
         Text(item.title)
-          .fonts(.bodyMediumMedium)
+          .fonts(.bodyLargeRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
 
         Spacer(minLength: 8)
 
         if let trailingText {
           Text(trailingText)
-            .fonts(.bodyMiniMedium)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.primary.color)
             .padding(.trailing, 8)
         }
 
         Asset.Images.arrowRightNoShaftGray.image
           .resizable()
+          .renderingMode(.template)
+          .foregroundStyle(Asset.Colors.neutralSubtle.color)
           .frame(width: 16, height: 16)
       }
       .padding(.horizontal, 20)

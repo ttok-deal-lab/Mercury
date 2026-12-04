@@ -22,7 +22,7 @@ struct SignOutNoticeRowView: View {
         // 첫 줄 글자 가운데에 맞춘다.
         .alignmentGuide(.firstTextBaseline) { dimension in dimension[VerticalAlignment.center] + 5 }
       Text(text)
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(color)
         .fixedSize(horizontal: false, vertical: true)
     }
