@@ -26,40 +26,6 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   /// 목록이 짧아도 다음 페이지 로드를 확인할 수 있게 작게 잡는다.
   private let pageSize = 5
   
-  func createSchedule(_ request: CrewScheduleCreateRequest) async throws -> CrewSchedule {
-    try await Task.sleep(for: .milliseconds(300))
-    let schedule = CrewSchedule(
-      id: 100 + mySchedules.count,
-      crewLeaderUserId: 0,
-      title: request.title,
-      description: request.description,
-      status: .draft,
-      province: request.province,
-      city: request.city,
-      district: request.district,
-      meetingStartAt: request.startAt,
-      meetingEndAt: request.endAt,
-      maxParticipants: request.maxParticipants,
-      currentParticipants: 0,
-      requiredParticipants: (request.maxParticipants + 1) / 2,
-      cost: request.cost,
-      recruitEndAt: request.recruitEndAt,
-      propertyIds: request.propertyIds,
-      meetingPlace: request.meetingPlace,
-      operationNotice: request.operationNotice
-    )
-    mySchedules.insert(schedule, at: 0)
-    return schedule
-  }
-  
-  func updateProperties(scheduleId: Int, propertyIds: [Int]) async throws -> CrewSchedule {
-    try await fetchSchedule(id: scheduleId)
-  }
-  
-  func publish(scheduleId: Int) async throws -> CrewSchedule {
-    try await fetchSchedule(id: scheduleId)
-  }
-  
   func searchSchedules(condition: CrewScheduleSearchCondition, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
     let matched = sorted(filtered(condition), by: condition.order ?? (condition.keyword == nil ? .recruitEndAsc : .relevance))
     let offset = cursor ?? 0
@@ -71,10 +37,6 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
       cursor: nextOffset < matched.count ? nextOffset : nil,
       totalCount: cursor == nil ? matched.count : nil
     )
-  }
-  
-  func fetchMySchedules(cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
-    CrewCursorPage(items: mySchedules, hasNext: false, cursor: nil)
   }
   
   func fetchMyMatches(cursor: Int?) async throws -> CrewCursorPage<CrewMatch> {

@@ -22,30 +22,8 @@ public final class CrewScheduleUsecase: CrewScheduleUsecasable {
     self.repository = repository
   }
   
-  public func createSchedule(_ request: CrewScheduleCreateRequest) async throws -> CrewSchedule {
-    guard request.endAt > request.startAt, request.propertyIds.count <= 10 else {
-      throw MercuryError(.crewInvalidRequest)
-    }
-    return try await repository.createSchedule(request)
-  }
-  
-  public func updateProperties(scheduleId: Int, propertyIds: [Int]) async throws -> CrewSchedule {
-    guard (1...10).contains(propertyIds.count), Set(propertyIds).count == propertyIds.count else {
-      throw MercuryError(.crewInvalidRequest)
-    }
-    return try await repository.updateProperties(scheduleId: scheduleId, propertyIds: propertyIds)
-  }
-  
-  public func publish(scheduleId: Int) async throws -> CrewSchedule {
-    try await repository.publish(scheduleId: scheduleId)
-  }
-  
   public func searchSchedules(condition: CrewScheduleSearchCondition, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
     try await repository.searchSchedules(condition: condition, cursor: cursor, size: pageSize)
-  }
-  
-  public func fetchMySchedules(cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
-    try await repository.fetchMySchedules(cursor: cursor, size: pageSize)
   }
   
   public func fetchMyMatches(cursor: Int?) async throws -> CrewCursorPage<CrewMatch> {

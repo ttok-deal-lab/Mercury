@@ -16,41 +16,6 @@ public final class CrewScheduleRepository: CrewScheduleRepositoriable {
   
   public init() { }
   
-  public func createSchedule(_ request: CrewScheduleCreateRequest) async throws -> CrewSchedule {
-    var body: [String: Any] = [
-      "title": request.title,
-      "scheduleDate": CrewDateFormat.date.string(from: request.startAt),
-      "startTime": CrewDateFormat.time.string(from: request.startAt),
-      "endTime": CrewDateFormat.time.string(from: request.endAt),
-      "maxParticipants": request.maxParticipants,
-      "cost": request.cost,
-      "province": request.province,
-      "city": request.city,
-      "district": request.district,
-      "propertyIds": request.propertyIds
-    ]
-    body["description"] = request.description
-    body["recruitEndAt"] = request.recruitEndAt.map { CrewDateFormat.dateTimeMinute.string(from: $0) }
-    body["meetingPlace"] = request.meetingPlace
-    body["operationNotice"] = request.operationNotice
-    
-    let userID = try currentUserID()
-    return try await requestSchedule(.create(userID: userID, body: body), conflict: .crewScheduleTimeConflict)
-  }
-  
-  public func updateProperties(scheduleId: Int, propertyIds: [Int]) async throws -> CrewSchedule {
-    let userID = try currentUserID()
-    return try await requestSchedule(
-      .updateProperties(userID: userID, scheduleID: scheduleId, propertyIds: propertyIds),
-      conflict: .crewInvalidRequest
-    )
-  }
-  
-  public func publish(scheduleId: Int) async throws -> CrewSchedule {
-    let userID = try currentUserID()
-    return try await requestSchedule(.publish(userID: userID, scheduleID: scheduleId), conflict: .crewInvalidRequest)
-  }
-  
   public func searchSchedules(condition: CrewScheduleSearchCondition, cursor: Int?, size: Int) async throws -> CrewCursorPage<CrewSchedule> {
     var query = filterQuery(condition)
     query["order"] = condition.order?.rawValue
@@ -102,13 +67,6 @@ public final class CrewScheduleRepository: CrewScheduleRepositoriable {
     } catch {
       throw CrewErrorMapper.map(error)
     }
-  }
-  
-  public func fetchMySchedules(cursor: Int?, size: Int) async throws -> CrewCursorPage<CrewSchedule> {
-    let userID = try currentUserID()
-    return try await CrewScheduleAPI.mySchedules(userID: userID, cursor: cursor, size: size)
-      .request(CrewCursorPageDTO<CrewScheduleDTO>.self)
-      .toPage { $0.toCrewSchedule() }
   }
   
   public func fetchMyMatches(cursor: Int?, size: Int) async throws -> CrewCursorPage<CrewMatch> {
@@ -166,14 +124,4 @@ public final class CrewScheduleRepository: CrewScheduleRepositoriable {
     return userID
   }
   
-  private func requestSchedule(_ api: CrewScheduleAPI, conflict: MercuryErrorDefine) async throws -> CrewSchedule {
-    do {
-      guard let schedule = try await api.request(CrewScheduleDTO.self).toCrewSchedule() else {
-        throw MercuryError(.failToDeserializedDataToJSON)
-      }
-      return schedule
-    } catch {
-      throw CrewHTTPErrorMapper.map(error, conflict: conflict)
-    }
-  }
 }
