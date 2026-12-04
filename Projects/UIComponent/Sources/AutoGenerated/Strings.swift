@@ -182,6 +182,8 @@ public enum L10n {
   public static let crewActionLeaderReport = L10n.tr("Localizable", "crew_action_leader_report", fallback: "크루장 보고서")
   /// 오픈 알림 받기
   public static let crewActionOpenAlarm = L10n.tr("Localizable", "crew_action_open_alarm", fallback: "오픈 알림 받기")
+  /// 오픈 알림 취소
+  public static let crewActionOpenAlarmCancel = L10n.tr("Localizable", "crew_action_open_alarm_cancel", fallback: "오픈 알림 취소")
   /// 결제하기
   public static let crewActionPay = L10n.tr("Localizable", "crew_action_pay", fallback: "결제하기")
   /// 모집이 마감됐어요
@@ -204,6 +206,50 @@ public enum L10n {
   public static func crewCountdownPayment(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_countdown_payment", String(describing: p1), fallback: "%@ 남음")
   }
+  /// 참가 확정 후 공개
+  public static let crewDetailAfterConfirm = L10n.tr("Localizable", "crew_detail_after_confirm", fallback: "참가 확정 후 공개")
+  /// 분석할 내용
+  public static let crewDetailAnalysis = L10n.tr("Localizable", "crew_detail_analysis", fallback: "분석할 내용")
+  /// 댓글을 작성해주세요
+  public static let crewDetailCommentPlaceholder = L10n.tr("Localizable", "crew_detail_comment_placeholder", fallback: "댓글을 작성해주세요")
+  /// 크루장
+  public static let crewDetailLeader = L10n.tr("Localizable", "crew_detail_leader", fallback: "크루장")
+  /// 신건
+  public static let crewDetailNewSale = L10n.tr("Localizable", "crew_detail_new_sale", fallback: "신건")
+  /// 오픈 알림을 취소했어요.
+  public static let crewDetailOpenAlarmOff = L10n.tr("Localizable", "crew_detail_open_alarm_off", fallback: "오픈 알림을 취소했어요.")
+  /// 모집이 시작되면 알려드릴게요.
+  public static let crewDetailOpenAlarmOn = L10n.tr("Localizable", "crew_detail_open_alarm_on", fallback: "모집이 시작되면 알려드릴게요.")
+  /// 모임 장소
+  public static let crewDetailPlace = L10n.tr("Localizable", "crew_detail_place", fallback: "모임 장소")
+  /// 준비사항
+  public static let crewDetailPreparation = L10n.tr("Localizable", "crew_detail_preparation", fallback: "준비사항")
+  /// 대상 물건 %@곳 (방문 순서)
+  public static func crewDetailPropertySummary(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_detail_property_summary", String(describing: p1), fallback: "대상 물건 %@곳 (방문 순서)")
+  }
+  /// 모집 기간
+  public static let crewDetailRecruitPeriod = L10n.tr("Localizable", "crew_detail_recruit_period", fallback: "모집 기간")
+  /// 임장이 끝나면 보고서가 등록돼요.
+  public static let crewDetailReportEmpty = L10n.tr("Localizable", "crew_detail_report_empty", fallback: "임장이 끝나면 보고서가 등록돼요.")
+  /// 성사 기준
+  public static let crewDetailRequired = L10n.tr("Localizable", "crew_detail_required", fallback: "성사 기준")
+  /// 매각 %@
+  public static func crewDetailSaleDate(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_detail_sale_date", String(describing: p1), fallback: "매각 %@")
+  }
+  /// 댓글
+  public static let crewDetailTabComment = L10n.tr("Localizable", "crew_detail_tab_comment", fallback: "댓글")
+  /// 크루 소개
+  public static let crewDetailTabIntro = L10n.tr("Localizable", "crew_detail_tab_intro", fallback: "크루 소개")
+  /// 대상 물건
+  public static let crewDetailTabProperty = L10n.tr("Localizable", "crew_detail_tab_property", fallback: "대상 물건")
+  /// 보고서
+  public static let crewDetailTabReport = L10n.tr("Localizable", "crew_detail_tab_report", fallback: "보고서")
+  /// 그 밖의 임장 대상
+  public static let crewDetailTargetNote = L10n.tr("Localizable", "crew_detail_target_note", fallback: "그 밖의 임장 대상")
+  /// 방문 순서대로
+  public static let crewDetailVisitOrder = L10n.tr("Localizable", "crew_detail_visit_order", fallback: "방문 순서대로")
   /// 크루원 %@/%@명
   public static func crewFormatCrewMember(_ p1: Any, _ p2: Any) -> String {
     return L10n.tr("Localizable", "crew_format_crew_member", String(describing: p1), String(describing: p2), fallback: "크루원 %@/%@명")
@@ -221,6 +267,10 @@ public enum L10n {
   /// %@명 참여
   public static func crewFormatParticipated(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_format_participated", String(describing: p1), fallback: "%@명 참여")
+  }
+  /// %@명
+  public static func crewFormatPeople(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_people", String(describing: p1), fallback: "%@명")
   }
   /// %@P
   public static func crewFormatPoint(_ p1: Any) -> String {
