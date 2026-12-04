@@ -1076,6 +1076,42 @@ public enum L10n {
   public static func crewRefundPointDone(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_refund_point_done", String(describing: p1), fallback: "%@가 환불됐어요.")
   }
+  /// %@ 임장을 완료했어요.
+  public static func crewReportRegisterCompleted(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_report_register_completed", String(describing: p1), fallback: "%@ 임장을 완료했어요.")
+  }
+  /// 크루장 보고서를 등록했어요.
+  public static let crewReportRegisterDone = L10n.tr("Localizable", "crew_report_register_done", fallback: "크루장 보고서를 등록했어요.")
+  /// 이 대상의 크루장 보고서는 이미 등록했어요.
+  public static let crewReportRegisterErrorExists = L10n.tr("Localizable", "crew_report_register_error_exists", fallback: "이 대상의 크루장 보고서는 이미 등록했어요.")
+  /// 이미 등록한 보고서가 있어요
+  public static let crewReportRegisterErrorExistsTitle = L10n.tr("Localizable", "crew_report_register_error_exists_title", fallback: "이미 등록한 보고서가 있어요")
+  /// PDF 파일만 올릴 수 있어요.
+  public static let crewReportRegisterErrorPdf = L10n.tr("Localizable", "crew_report_register_error_pdf", fallback: "PDF 파일만 올릴 수 있어요.")
+  /// 보고서 대상을 다시 골라주세요.
+  public static let crewReportRegisterErrorTarget = L10n.tr("Localizable", "crew_report_register_error_target", fallback: "보고서 대상을 다시 골라주세요.")
+  /// 파일
+  public static let crewReportRegisterFile = L10n.tr("Localizable", "crew_report_register_file", fallback: "파일")
+  /// PDF 파일을 선택해주세요
+  public static let crewReportRegisterFilePlaceholder = L10n.tr("Localizable", "crew_report_register_file_placeholder", fallback: "PDF 파일을 선택해주세요")
+  /// 소개는 구매 전에도 누구나 볼 수 있어요.
+  public static let crewReportRegisterIntroHelp = L10n.tr("Localizable", "crew_report_register_intro_help", fallback: "소개는 구매 전에도 누구나 볼 수 있어요.")
+  /// 구매 전에 보여줄 소개를 입력해주세요
+  public static let crewReportRegisterIntroPlaceholder = L10n.tr("Localizable", "crew_report_register_intro_placeholder", fallback: "구매 전에 보여줄 소개를 입력해주세요")
+  /// 크루장 보고서 등록
+  public static let crewReportRegisterNav = L10n.tr("Localizable", "crew_report_register_nav", fallback: "크루장 보고서 등록")
+  /// 판매 가격
+  public static let crewReportRegisterPrice = L10n.tr("Localizable", "crew_report_register_price", fallback: "판매 가격")
+  /// 크루장 정산
+  public static let crewReportRegisterSettlement = L10n.tr("Localizable", "crew_report_register_settlement", fallback: "크루장 정산")
+  /// 판매 금액의 90%%
+  public static let crewReportRegisterSettlementRate = L10n.tr("Localizable", "crew_report_register_settlement_rate", fallback: "판매 금액의 90%%")
+  /// 등록하기
+  public static let crewReportRegisterSubmit = L10n.tr("Localizable", "crew_report_register_submit", fallback: "등록하기")
+  /// 보고서 대상
+  public static let crewReportRegisterTarget = L10n.tr("Localizable", "crew_report_register_target", fallback: "보고서 대상")
+  /// 제목을 입력해주세요
+  public static let crewReportRegisterTitlePlaceholder = L10n.tr("Localizable", "crew_report_register_title_placeholder", fallback: "제목을 입력해주세요")
   /// 리뷰를 등록했어요.
   public static let crewReviewFormDone = L10n.tr("Localizable", "crew_review_form_done", fallback: "리뷰를 등록했어요.")
   /// 신고로 숨겨진 리뷰는 고칠 수 없어요.
