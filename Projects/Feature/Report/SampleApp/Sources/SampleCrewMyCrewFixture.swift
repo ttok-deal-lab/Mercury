@@ -11,18 +11,27 @@ import Domain
 
 /// 내 크루(C1, C2-1~C2-3)의 샘플. 와이어프레임의 카드를 그대로 옮겼다.
 /// 카드의 신청 ID 는 결제, 참가 취소, 취소된 크루 상세 샘플과 이어지게 맞췄다.
+/// 실행 인자 `-myCrewEmpty YES` 면 참여한 크루가 없다 (임장크루 탭 참여 전 A1).
 enum SampleCrewMyCrewFixture {
+  private static var isEmpty: Bool {
+    UserDefaults.standard.bool(forKey: "myCrewEmpty")
+  }
+
   static func matches(tab: CrewMatchTabType?) -> [CrewMatch] {
+    guard !isEmpty else { return [] }
     switch tab {
-    case .inProgress: inProgress
-    case .completed: completed
-    case .cancelled: cancelled
-    case .none: inProgress + completed + cancelled
+    case .inProgress: return inProgress
+    case .completed: return completed
+    case .cancelled: return cancelled
+    case .none: return inProgress + completed + cancelled
     }
   }
 
   static var summary: CrewMatchSummary {
-    CrewMatchSummary(
+    guard !isEmpty else {
+      return CrewMatchSummary(inProgressCount: 0, first: nil, completedCount: 0, myReportCount: 0, leaderReportCount: 0)
+    }
+    return CrewMatchSummary(
       inProgressCount: inProgress.count,
       first: inProgress.first,
       completedCount: completed.count,
