@@ -30,7 +30,9 @@ enum CrewDateFormat {
     formatter("yyyy-MM-dd'T'HH:mm:ss.SSSSSS"),
     formatter("yyyy-MM-dd'T'HH:mm:ss.SSS"),
     formatter("yyyy-MM-dd'T'HH:mm:ss"),
-    formatter("yyyy-MM-dd'T'HH:mm")
+    formatter("yyyy-MM-dd'T'HH:mm"),
+    // 대상 물건 카드의 매각기일 (홈 매물 목록과 같은 형식)
+    formatter("yyyy-MM-dd HH:mm:ss")
   ]
   
   /// 응답 DateTime (예: 2026-10-18T23:00:00). 해석 못 하면 nil.

@@ -21,4 +21,8 @@ public protocol CrewScheduleRepositoriable {
   /// 내 참가 신청
   func fetchMyMatches(cursor: Int?, size: Int) async throws -> CrewCursorPage<CrewMatch>
   func fetchSchedule(id: Int) async throws -> CrewSchedule
+  func countSchedules(condition: CrewScheduleSearchCondition) async throws -> Int
+  func fetchSuggestions(keyword: String, size: Int) async throws -> CrewSearchSuggestions
+  func fetchSchedules(salesId: Int) async throws -> [CrewSchedule]
+  func setOpenAlarm(scheduleId: Int, isOn: Bool) async throws -> Bool
 }

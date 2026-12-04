@@ -5,7 +5,7 @@
 //  Created by 송하민 on 11/2/25.
 //
 
-public enum AuctionSalesCategory: String, CaseIterable {
+public enum AuctionSalesCategory: String, CaseIterable, Sendable {
   case apartment = "APARTMENT"
   case detached_house = "DETACHED_HOUSE"
   case multi_household = "MULTI_HOUSEHOLD"

@@ -113,23 +113,15 @@ final class ReportModelData {
   /// 마지막으로 시작한 목록 요청. 필터를 빨리 바꾸거나 화면 진입 로드와 겹치면 늦게 온 이전 응답을 버린다.
   private var latestRequestID = UUID()
 
-  /// 서버는 지역을 하나만 받는다. 여러 개를 고르면 같은 시·도일 때만 시·도로 좁히고, 아니면 지역 조건을 뺀다.
   private var searchCondition: CrewScheduleSearchCondition {
-    var condition = CrewScheduleSearchCondition(
+    CrewScheduleSearchCondition(
+      regions: regionSelections.map { CrewScheduleRegion(province: $0.provinceName, city: $0.districtName) },
       fromDate: visitDateRange?.start,
       toDate: visitDateRange?.end,
       minPrice: feeRange?.minPrice,
       maxPrice: feeRange?.maxPrice,
       order: selectedSort.serverOrder
     )
-    if regionSelections.count == 1, let selection = regionSelections.first {
-      condition.province = selection.provinceName
-      condition.city = selection.districtName
-    } else if let provinceName = regionSelections.first?.provinceName,
-              regionSelections.allSatisfy({ $0.provinceName == provinceName }) {
-      condition.province = provinceName
-    }
-    return condition
   }
 
   // MARK: - life cycle

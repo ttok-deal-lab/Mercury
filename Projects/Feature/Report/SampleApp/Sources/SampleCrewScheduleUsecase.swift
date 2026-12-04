@@ -44,8 +44,8 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
       currentParticipants: 0,
       requiredParticipants: (request.maxParticipants + 1) / 2,
       cost: request.cost,
-      propertyIds: request.propertyIds,
       recruitEndAt: request.recruitEndAt,
+      propertyIds: request.propertyIds,
       meetingPlace: request.meetingPlace,
       operationNotice: request.operationNotice
     )
@@ -85,6 +85,22 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     return schedule
   }
   
+  func countSchedules(condition: CrewScheduleSearchCondition) async throws -> Int {
+    publicSchedules.count
+  }
+  
+  func fetchSuggestions(keyword: String) async throws -> CrewSearchSuggestions {
+    CrewSearchSuggestions(regions: [], schedules: [], leaders: [])
+  }
+  
+  func fetchSchedules(salesId: Int) async throws -> [CrewSchedule] {
+    []
+  }
+  
+  func setOpenAlarm(scheduleId: Int, isOn: Bool) async throws -> Bool {
+    isOn
+  }
+  
   private static func makeSchedule(
     id: Int,
     title: String,
@@ -108,8 +124,8 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
       currentParticipants: current,
       requiredParticipants: (max + 1) / 2,
       cost: 10000,
-      propertyIds: [],
       recruitEndAt: Calendar.current.date(byAdding: .day, value: recruitDays, to: Date()),
+      propertyIds: [],
       meetingPlace: nil,
       operationNotice: nil
     )

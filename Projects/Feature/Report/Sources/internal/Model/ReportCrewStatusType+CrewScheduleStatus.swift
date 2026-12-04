@@ -14,6 +14,7 @@ extension ReportCrewStatusType {
   init(_ status: CrewScheduleStatusType?) {
     switch status {
     case .draft: self = .draft
+    case .upcoming: self = .upcoming
     case .recruiting, .none: self = .recruiting
     case .closed: self = .success
     case .completed: self = .completed

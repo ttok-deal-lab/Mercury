@@ -29,15 +29,14 @@ enum ReportCrewSortType: CaseIterable {
     }
   }
 
-  /// 서버 ScheduleOrder 에 마감순이 없어, 추가되기 전까지 마감순은 최근 등록순으로 요청한다.
-  /// 남은 자리순은 서버의 확정 인원순(PARTICIPANTS_*) 을 반대로 쓴다.
   var serverOrder: CrewScheduleOrderType {
     switch self {
-    case .deadlineAsc, .deadlineDesc: .recent
+    case .deadlineAsc: .recruitEndAsc
+    case .deadlineDesc: .recruitEndDesc
     case .feeAsc: .priceAsc
     case .feeDesc: .priceDesc
-    case .remainingDesc: .participantsAsc
-    case .remainingAsc: .participantsDesc
+    case .remainingDesc: .remainingDesc
+    case .remainingAsc: .remainingAsc
     }
   }
 }
