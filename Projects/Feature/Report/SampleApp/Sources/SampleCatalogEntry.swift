@@ -105,6 +105,39 @@ extension SampleCatalogEntry {
           destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.noryangjinNewbie.crewLeaderUserId))))
         )
       ]
+    ),
+    (
+      "임장 리뷰 (C9, C9-1)",
+      [
+        SampleCatalogEntry(
+          id: "review.detailWrite",
+          title: "상세 하단 '리뷰 작성' (임장 완료, 보고서 제출)",
+          destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewCompletedFixture.reviewWriteID))))
+        ),
+        SampleCatalogEntry(
+          id: "review.write",
+          title: "C9 임장 리뷰 작성",
+          destination: .route(.report(ReportRoute(route: .crewReviewWrite(
+            scheduleID: SampleCrewCompletedFixture.reviewWriteID,
+            matchID: SampleCrewCompletedFixture.reviewWriteID
+          ))))
+        ),
+        SampleCatalogEntry(
+          id: "review.detailEdit",
+          title: "상세 하단 '리뷰 수정'",
+          destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewCompletedFixture.reviewEditID))))
+        ),
+        SampleCatalogEntry(
+          id: "review.edit",
+          title: "C9-1 임장 리뷰 수정 (쓴 값으로 채움)",
+          destination: .route(.report(ReportRoute(route: .crewReviewEdit(scheduleID: SampleCrewCompletedFixture.reviewEditID, reviewID: 8_412))))
+        ),
+        SampleCatalogEntry(
+          id: "review.hidden",
+          title: "C9-1 신고로 숨겨진 리뷰 (수정 불가 안내)",
+          destination: .route(.report(ReportRoute(route: .crewReviewEdit(scheduleID: SampleCrewCompletedFixture.reviewHiddenID, reviewID: 8_413))))
+        )
+      ]
     )
   ]
 

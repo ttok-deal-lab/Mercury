@@ -35,6 +35,10 @@ public struct ReportRoute: Hashable {
     case crewLeaderProfile(leaderUserID: Int, opensReviews: Bool = false)
     /// 크루 상세를 보고서 탭 위치로 연다 (크루장 프로필의 완료된 임장 카드, B2-1)
     case crewDetailReport(scheduleID: Int)
+    /// 임장 리뷰 작성 (C9). 참가(match) 하나에 리뷰 하나
+    case crewReviewWrite(scheduleID: Int, matchID: Int)
+    /// 임장 리뷰 수정 (C9-1). 쓴 값으로 채워 연다
+    case crewReviewEdit(scheduleID: Int, reviewID: Int)
   }
   
   public func hash(into hasher: inout Hasher) {

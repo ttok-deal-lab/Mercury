@@ -256,11 +256,23 @@ struct CrewDetailView: View {
     switch modelData.bottomAction {
     case .openAlarm, .openAlarmOn:
       Task { await modelData.toggleOpenAlarm() }
-    case .apply, .payOrCancelApply, .cancelJoin, .submitReport, .writeReview, .editReview:
-      // 참가 신청(B3), 결제(B4), 참가 취소(C4-1), 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
+    case .writeReview, .editReview:
+      openReview()
+    case .apply, .payOrCancelApply, .cancelJoin, .submitReport:
+      // 참가 신청(B3), 결제(B4), 참가 취소(C4-1), 보고서 제출(C6) 화면이 생기면 연결한다.
       break
     case .none, .seatFull, .recruitClosed, .blocked:
       break
+    }
+  }
+
+  /// 리뷰를 아직 안 썼으면 작성(C9), 썼으면 쓴 리뷰 수정(C9-1). 돌아오면 상세를 다시 받아 버튼이 바뀐다.
+  private func openReview() {
+    guard let schedule = modelData.schedule, let viewer = schedule.viewer else { return }
+    if viewer.isReviewWritten, let reviewID = viewer.reviewId {
+      coordinator.push(.report(ReportRoute(route: .crewReviewEdit(scheduleID: schedule.id, reviewID: reviewID))))
+    } else if let matchID = viewer.match?.matchId {
+      coordinator.push(.report(ReportRoute(route: .crewReviewWrite(scheduleID: schedule.id, matchID: matchID))))
     }
   }
 

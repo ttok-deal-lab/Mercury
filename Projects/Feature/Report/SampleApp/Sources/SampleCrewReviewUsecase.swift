@@ -9,13 +9,50 @@ import Foundation
 
 import Domain
 
-/// 리뷰 샘플. 크루장이 받은 리뷰(B2-2)를 메모리에 두어 크루장 답글이 바로 보인다.
+/// 리뷰 샘플. 크루장이 받은 리뷰(B2-2)와 내가 쓴 리뷰(C9, C9-1)를 메모리에 두어 답글, 작성, 수정이 바로 보인다.
 final class SampleCrewReviewUsecase: CrewReviewUsecasable, @unchecked Sendable {
   static let shared = SampleCrewReviewUsecase()
 
   private let pageSize = 10
   /// 크루장별 받은 리뷰 (최신순)
   private var leaderReviews: [Int: [CrewReview]] = [:]
+  /// 내가 쓴 리뷰. C9-1 수정 샘플(7412)과 신고로 숨겨진 리뷰 샘플(7413)로 시작한다.
+  private var myReviews: [CrewReview] = [
+    CrewReview(
+      id: 8_412,
+      crewMatchId: SampleCrewCompletedFixture.reviewedMatchID,
+      crewLeaderUserId: SampleCrewFixture.sillimRunner.crewLeaderUserId,
+      userId: SampleSignInInformation.myUserID,
+      nickname: SampleSignInInformation.myNickname,
+      rating: 4.0,
+      content: "재개발 구역 이야기를 자세히 들을 수 있어 좋았어요. 빌라는 둘러볼 시간이 조금 부족했어요.",
+      leaderReply: nil,
+      repliedAt: nil,
+      visibility: .public,
+      createdAt: SampleCrewDate.kst("2026-09-28 20:00"),
+      updatedAt: SampleCrewDate.kst("2026-09-28 20:00")
+    ),
+    CrewReview(
+      id: 8_413,
+      crewMatchId: SampleCrewCompletedFixture.hiddenReviewMatchID,
+      crewLeaderUserId: SampleCrewFixture.bongcheonKing.crewLeaderUserId,
+      userId: SampleSignInInformation.myUserID,
+      nickname: SampleSignInInformation.myNickname,
+      rating: 1.0,
+      content: "신고로 숨겨진 리뷰예요.",
+      leaderReply: nil,
+      repliedAt: nil,
+      visibility: .blocked,
+      createdAt: SampleCrewDate.kst("2026-10-12 20:00"),
+      updatedAt: SampleCrewDate.kst("2026-10-12 20:00")
+    )
+  ]
+  private var nextReviewID = 8_500
+
+  /// 크루 상세 샘플이 '리뷰 작성' 과 '리뷰 수정' 을 가를 때 쓴다.
+  func myReview(matchID: Int) -> CrewReview? {
+    myReviews.first { $0.crewMatchId == matchID }
+  }
 
   /// 공개 리뷰만, 내가 차단한 사람의 리뷰는 빼고 돌려준다.
   func fetchReviews(leaderUserId: Int, cursor: Int?) async throws -> CrewCursorPage<CrewReview> {
@@ -35,15 +72,50 @@ final class SampleCrewReviewUsecase: CrewReviewUsecasable, @unchecked Sendable {
   }
 
   func fetchMyReview(id: Int) async throws -> CrewReview {
-    throw SampleUnavailableError(function: "fetchMyReview")
+    try await Task.sleep(for: .milliseconds(200))
+    guard let review = myReviews.first(where: { $0.id == id }) else {
+      throw CrewServerError(code: .unknown, statusCode: 404)
+    }
+    return review
   }
 
+  /// 참가 하나에 리뷰 하나 (이미 썼으면 409)
   func createReview(matchId: Int, rating: Double, content: String, visibility: CrewReviewVisibilityType) async throws -> CrewReview {
-    throw SampleUnavailableError(function: "createReview")
+    try await Task.sleep(for: .milliseconds(300))
+    guard myReview(matchID: matchId) == nil else {
+      throw CrewServerError(code: .unknown, statusCode: 409)
+    }
+    nextReviewID += 1
+    let review = CrewReview(
+      id: nextReviewID,
+      crewMatchId: matchId,
+      crewLeaderUserId: SampleCrewFixture.bongcheonKing.crewLeaderUserId,
+      userId: SampleSignInInformation.myUserID,
+      nickname: SampleSignInInformation.myNickname,
+      rating: rating,
+      content: content,
+      leaderReply: nil,
+      repliedAt: nil,
+      visibility: visibility,
+      createdAt: Date(),
+      updatedAt: Date()
+    )
+    myReviews.append(review)
+    return review
   }
 
+  /// 신고로 숨겨진 리뷰는 고칠 수 없다 (403)
   func updateReview(id: Int, rating: Double, content: String, visibility: CrewReviewVisibilityType) async throws -> CrewReview {
-    throw SampleUnavailableError(function: "updateReview")
+    try await Task.sleep(for: .milliseconds(300))
+    guard let index = myReviews.firstIndex(where: { $0.id == id }) else {
+      throw CrewServerError(code: .unknown, statusCode: 404)
+    }
+    guard myReviews[index].visibility != .blocked else {
+      throw CrewServerError(code: .unknown, statusCode: 403)
+    }
+    let updated = Self.copy(myReviews[index], rating: rating, content: content, visibility: visibility)
+    myReviews[index] = updated
+    return updated
   }
 
   /// 리뷰 하나에 답글은 한 번 (이미 있으면 409)

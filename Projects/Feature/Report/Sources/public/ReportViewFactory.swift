@@ -84,6 +84,20 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         crewUsecases: crewUsecases,
         initialSection: .report
       )
+    case .crewReviewWrite(let scheduleID, let matchID):
+      CrewReviewFormView(
+        scheduleID: scheduleID,
+        mode: .write(matchID: matchID),
+        crewScheduleUsecase: crewScheduleUsecase,
+        reviewUsecase: crewUsecases.review
+      )
+    case .crewReviewEdit(let scheduleID, let reviewID):
+      CrewReviewFormView(
+        scheduleID: scheduleID,
+        mode: .edit(reviewID: reviewID),
+        crewScheduleUsecase: crewScheduleUsecase,
+        reviewUsecase: crewUsecases.review
+      )
     }
   }
 }

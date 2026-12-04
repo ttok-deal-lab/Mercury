@@ -9,16 +9,28 @@ import Foundation
 
 import Domain
 
-/// 임장이 끝난 크루 샘플. 크루장 프로필의 완료된 임장 탭(B2-1)과 그 카드로 여는 크루 상세가 쓴다.
+/// 임장이 끝난 크루 샘플. 크루장 프로필의 완료된 임장 탭(B2-1)과 그 카드로 여는 크루 상세,
+/// 참가한 크루원이 보는 상세의 '리뷰 작성' / '리뷰 수정' (C9, C9-1)이 쓴다.
 enum SampleCrewCompletedFixture {
   static let doosanID = 7401
   static let snuStationID = 7402
+  /// 참가해 보고서를 낸 크루원: 리뷰를 아직 안 씀 → 쓰면 '리뷰 수정'
+  static let reviewWriteID = 7411
+  /// 리뷰를 쓴 크루원 (C9-1 신림 소형 아파트와 빌라 임장)
+  static let reviewEditID = 7412
+  /// 쓴 리뷰가 신고로 숨겨진 크루원
+  static let reviewHiddenID = 7413
+  /// 참가 ID 는 크루 ID 와 같게 둔다.
+  static let reviewedMatchID = reviewEditID
+  static let hiddenReviewMatchID = reviewHiddenID
 
   /// 크루 상세 조회. 여기 없는 크루면 nil
   static func schedule(id: Int) -> CrewSchedule? {
     switch id {
     case doosanID: doosan()
     case snuStationID: snuStation()
+    case reviewWriteID, reviewHiddenID: doosan(id: id, viewer: member(scheduleID: id))
+    case reviewEditID: sillim()
     default: nil
     }
   }
@@ -56,6 +68,43 @@ enum SampleCrewCompletedFixture {
     )
   }
 
+  /// 와이어프레임 C9-1: 신림 소형 아파트와 빌라 임장 (신림임장러, 09.27)
+  private static func sillim() -> CrewSchedule {
+    completed(
+      id: reviewEditID,
+      title: "신림 소형 아파트와 빌라 임장",
+      district: "신림동",
+      start: "2026-09-27 10:00",
+      end: "2026-09-27 12:00",
+      recruitStart: "2026-09-10 00:00",
+      recruitEnd: "2026-09-24 00:00",
+      capacity: 6,
+      participants: 5,
+      cost: 15_000,
+      targetNote: nil,
+      properties: [
+        SampleCrewDetailFixture.property(1041, order: 1, name: "신림 현대아파트", price: 312_000_000, saleInDays: 10, failBidCount: 1, zzimCount: 38, address: "서울 관악구 신림동"),
+        SampleCrewDetailFixture.property(1042, order: 2, name: "신림동 다세대 빌라", price: 168_000_000, saleInDays: 18, failBidCount: 2, zzimCount: 19, category: .villa, address: "서울 관악구 신림동")
+      ],
+      leader: SampleCrewFixture.sillimRunner,
+      viewer: member(scheduleID: reviewEditID)
+    )
+  }
+
+  /// 참가 확정 뒤 임장을 마치고 보고서를 낸 크루원. 리뷰를 썼는지는 리뷰 샘플을 따른다.
+  private static func member(scheduleID: Int) -> CrewScheduleViewer {
+    let review = SampleCrewReviewUsecase.shared.myReview(matchID: scheduleID)
+    return CrewScheduleViewer(
+      role: .member,
+      match: CrewViewerMatch(matchId: scheduleID, status: .completed, participantCount: 1, paymentDueAt: nil, cancelReasonCode: nil),
+      isOpenAlarmed: false,
+      myReports: [CrewMyReport(id: scheduleID * 10, propertyId: nil, targetName: nil, visibility: .crewOnly)],
+      isReviewWritten: review != nil,
+      reviewId: review?.id,
+      isBlockedByLeader: false
+    )
+  }
+
   /// 와이어프레임 B2-1: 서울대입구역 오피스텔 임장 (09.20, 6명 참여)
   private static func snuStation() -> CrewSchedule {
     completed(
@@ -81,6 +130,7 @@ enum SampleCrewCompletedFixture {
   static func completed(
     id: Int,
     title: String,
+    district: String = "봉천동",
     start: String,
     end: String,
     recruitStart: String,
@@ -97,11 +147,11 @@ enum SampleCrewCompletedFixture {
       id: id,
       crewLeaderUserId: leader.crewLeaderUserId,
       title: title,
-      description: "관악구 봉천동 아파트 경매 물건 \(properties.count)곳을 함께 둘러봐요. 매각기일이 가까운 순서로 방문하고, 단지별 시세와 주변 상권을 현장에서 같이 확인해요.",
+      description: "관악구 \(district) 경매 물건 \(properties.count)곳을 함께 둘러봐요. 매각기일이 가까운 순서로 방문하고, 단지별 시세와 주변 상권을 현장에서 같이 확인해요.",
       status: .completed,
       province: "서울특별시",
       city: "관악구",
-      district: "봉천동",
+      district: district,
       meetingStartAt: SampleCrewDate.kst(start),
       meetingEndAt: SampleCrewDate.kst(end),
       maxParticipants: capacity,
