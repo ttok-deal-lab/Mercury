@@ -10,7 +10,7 @@ import Foundation
 import Domain
 
 /// 포인트 내역(D0-2), 보고서 구매 내역(C8-2) 샘플. 와이어프레임 v10 의 날짜와 문구를 그대로 쓴다 (2026년 달력).
-/// 실행 인자: `-pointExpiring YES` 곧 소멸 안내, `-pointEmpty YES` 내역 없음, `-purchaseEmpty YES` 구매 없음
+/// 실행 인자: `-pointExpiring YES` 곧 소멸 안내, `-pointEmpty YES` 내역 없음, `-purchaseEmpty YES` 구매 없음, `-pointBalance <정수>` 보유 포인트
 enum SampleAccountFixture {
   private static let calendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
@@ -30,11 +30,14 @@ enum SampleAccountFixture {
 
   // MARK: - 포인트
 
+  /// 실행 인자 `-pointBalance <정수>` 로 보유 포인트를 바꿀 수 있다 (결제 흐름의 '포인트로 전액' 샘플용). 없으면 1,000P
   static var balance: CrewPointBalance {
+    let defaults = UserDefaults.standard
+    let amount: Int? = defaults.object(forKey: "pointBalance") == nil ? nil : defaults.integer(forKey: "pointBalance")
     guard flag("pointExpiring") else {
-      return CrewPointBalance(balance: 1_000, expiringSoonAmount: 0, expiringSoonAt: nil)
+      return CrewPointBalance(balance: amount ?? 1_000, expiringSoonAmount: 0, expiringSoonAt: nil)
     }
-    return CrewPointBalance(balance: 3_000, expiringSoonAmount: 1_000, expiringSoonAt: date(2026, 12, 20))
+    return CrewPointBalance(balance: amount ?? 3_000, expiringSoonAmount: 1_000, expiringSoonAt: date(2026, 12, 20))
   }
 
   /// 적립으로 찾으면 돌려받은 포인트도 함께 준다 (서버와 같게).
