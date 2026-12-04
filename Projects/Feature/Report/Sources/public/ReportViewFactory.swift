@@ -69,6 +69,24 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       )
     case .crewNoticeList(let scheduleID):
       CrewNoticeListView(scheduleID: scheduleID, crewNoticeUsecase: crewUsecases.notice)
+    case .crewPayment(let matchID, let scheduleID):
+      CrewPaymentView(
+        target: CrewMatchPaymentTarget(
+          matchID: matchID,
+          scheduleID: scheduleID,
+          crewMatchUsecase: crewUsecases.match,
+          crewScheduleUsecase: crewScheduleUsecase
+        ),
+        crewPointUsecase: crewUsecases.point,
+        completionRoute: { orderID in .crewJoinComplete(scheduleID: scheduleID, orderID: orderID) }
+      )
+    case .crewJoinComplete(let scheduleID, let orderID):
+      CrewJoinCompleteView(
+        scheduleID: scheduleID,
+        orderID: orderID,
+        crewScheduleUsecase: crewScheduleUsecase,
+        crewOrderUsecase: crewUsecases.order
+      )
     }
   }
 }

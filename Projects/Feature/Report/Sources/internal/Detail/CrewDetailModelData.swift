@@ -80,6 +80,11 @@ final class CrewDetailModelData {
     CrewShareLink.url(scheduleID: scheduleID)
   }
 
+  /// 참가 신청 시트(B3)에 넘긴다.
+  var crewMatchUsecase: CrewMatchUsecasable {
+    crewUsecases.match
+  }
+
   // MARK: - private property
   private let crewScheduleUsecase: CrewScheduleUsecasable
   private let crewUsecases: ReportCrewUsecases

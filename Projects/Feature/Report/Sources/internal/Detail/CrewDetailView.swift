@@ -29,6 +29,10 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
   @State private var isScrollingToSection = false
   @State private var scrollLockTask: Task<Void, Never>?
   @State private var viewportHeight: CGFloat = 0
+  /// 참가 신청 시트 (B3)
+  @State private var isApplySheetPresented = false
+  /// 신청 뒤 갈 화면. 시트가 내려가는 중에 push 하면 이동이 어긋나 시트가 닫힌 뒤에 보낸다.
+  @State private var routeAfterApplySheet: ReportRoute.Route?
 
   // 제네릭 타입은 저장 static 속성을 가질 수 없어 계산 속성으로 둔다.
   private static var scrollSpace: String { "crewDetailScroll" }
@@ -75,6 +79,17 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     }
     .task {
       await modelData.onAppear()
+    }
+    .sheet(isPresented: $isApplySheetPresented, onDismiss: pushRouteAfterApplySheet) {
+      if let schedule = modelData.schedule {
+        CrewApplySheetView(
+          schedule: schedule,
+          crewMatchUsecase: modelData.crewMatchUsecase,
+          onApplied: handleApplied,
+          onRejected: handleApplyRejected,
+          onClose: { isApplySheetPresented = false }
+        )
+      }
     }
   }
 
@@ -264,12 +279,48 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     switch modelData.bottomAction {
     case .openAlarm, .openAlarmOn:
       Task { await modelData.toggleOpenAlarm() }
-    case .apply, .payOrCancelApply, .cancelJoin, .submitReport, .writeReview, .editReview:
-      // 참가 신청(B3), 결제(B4), 참가 취소(C4-1), 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
+    case .apply:
+      isApplySheetPresented = true
+    case .payOrCancelApply:
+      openPayment()
+    case .cancelJoin:
+      // 참가 취소(C4-1) 화면이 생기면 연결한다.
+      break
+    case .submitReport, .writeReview, .editReview:
+      // 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
       break
     case .none, .seatFull, .recruitClosed, .blocked:
       break
     }
+  }
+
+  /// 결제 대기의 '결제하기' (B4). 결제 시간은 신청 때 정해져 다시 들어와도 그대로다.
+  private func openPayment() {
+    guard let matchID = modelData.schedule?.viewer?.match?.matchId else { return }
+    coordinator.push(.report(ReportRoute(route: .crewPayment(matchID: matchID, scheduleID: modelData.scheduleID))))
+  }
+
+  /// 유료 크루는 결제 대기로 만들어져 결제(B4)로, 무료 크루는 바로 확정되어 참가 확정(B5)으로 간다.
+  private func handleApplied(_ application: CrewMatchApplication) {
+    let isConfirmed = application.match.status == .confirmed || modelData.schedule?.cost == 0
+    routeAfterApplySheet = isConfirmed
+      ? .crewJoinComplete(scheduleID: modelData.scheduleID, orderID: application.order?.id)
+      : .crewPayment(matchID: application.match.id, scheduleID: modelData.scheduleID)
+    isApplySheetPresented = false
+  }
+
+  /// B6 신청 예외: 안내를 보여주고 확인을 누르면 상세를 새로고침해 하단 버튼을 지금 상태로 바꾼다.
+  private func handleApplyRejected(_ rejection: CrewApplyRejectionType) {
+    isApplySheetPresented = false
+    CrewAlert.confirm(title: rejection.title, description: rejection.description) {
+      Task { await modelData.refresh() }
+    }
+  }
+
+  private func pushRouteAfterApplySheet() {
+    guard let route = routeAfterApplySheet else { return }
+    routeAfterApplySheet = nil
+    coordinator.push(.report(ReportRoute(route: route)))
   }
 
   private func handleSecondaryAction() {
