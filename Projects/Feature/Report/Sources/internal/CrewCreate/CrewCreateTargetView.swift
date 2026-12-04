@@ -258,9 +258,17 @@ struct CrewCreateTargetView<LocationPicker: LocationPickerMapViewable>: View {
   }
 
   /// 3/3 에서 마치면 크루 만들기 화면을 모두 닫는다. 모집을 시작했으면 그 크루의 모집 관리(E6-1)로 간다.
+  /// 임시저장은 작성 중 크루를 이어서 쓰는 크루장 센터(D4)로 간다. 센터에서 왔으면 닫기만 하고, 탭 배너(D3) 등에서 왔으면 센터를 연다.
   private func finish(_ result: CrewCreateResultType) {
+    let leaderCenter = FeatureRoute.report(ReportRoute(route: .crewLeaderCenter))
+    // pop 은 다음 실행 주기에 반영되므로 닫기 전에 아래 화면을 본다.
+    let isFromLeaderCenter = coordinator.rootStack.dropLast().last == leaderCenter
     coordinator.pop()
-    if case .published(let scheduleID) = result {
+    switch result {
+    case .draftSaved:
+      guard !isFromLeaderCenter else { return }
+      coordinator.push(leaderCenter)
+    case .published(let scheduleID):
       coordinator.push(.report(ReportRoute(route: .crewManage(scheduleID: scheduleID))))
     }
   }
