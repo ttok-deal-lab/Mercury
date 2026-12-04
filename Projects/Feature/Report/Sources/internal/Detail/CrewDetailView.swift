@@ -12,10 +12,12 @@ import Domain
 import Router
 import UIComponent
 
-/// 크루 상세 (B1, B1-2).
+/// 크루 상세 (B1, B1-2, C3, C2-4).
 /// 골격은 모든 상태가 같다: 이미지 → 상세정보 → 탭 → 크루 소개 → 크루장 → 대상 물건 → 보고서 → 댓글.
 /// 큰 라벨, 가격정보 보조 문구, 하단 버튼만 상태에 따라 바뀐다.
-struct CrewDetailView: View {
+/// 참가 확정이면 공지 줄과 모임 장소 지도가, 취소 기록(C2-4)이면 환불 안내가 더해진다.
+/// LocationPicker: 모임 장소 지도 (앱에서는 Map 모듈 구현을 주입)
+struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: CrewDetailModelData
   @State private var selectedSection: CrewDetailSectionType = .intro
@@ -27,12 +29,27 @@ struct CrewDetailView: View {
   @State private var isScrollingToSection = false
   @State private var scrollLockTask: Task<Void, Never>?
   @State private var viewportHeight: CGFloat = 0
+  /// 참가 신청 시트 (B3)
+  @State private var isApplySheetPresented = false
+  /// 신청 뒤 갈 화면. 시트가 내려가는 중에 push 하면 이동이 어긋나 시트가 닫힌 뒤에 보낸다.
+  @State private var routeAfterApplySheet: ReportRoute.Route?
 
-  private static let scrollSpace = "crewDetailScroll"
-  private static let tabBarHeight: CGFloat = 50
+  // 제네릭 타입은 저장 static 속성을 가질 수 없어 계산 속성으로 둔다.
+  private static var scrollSpace: String { "crewDetailScroll" }
+  private static var tabBarHeight: CGFloat { 50 }
 
-  init(scheduleID: Int, crewScheduleUsecase: CrewScheduleUsecasable) {
-    self.modelData = CrewDetailModelData(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
+  init(
+    scheduleID: Int,
+    isCancelRecord: Bool,
+    crewScheduleUsecase: CrewScheduleUsecasable,
+    crewUsecases: ReportCrewUsecases
+  ) {
+    self.modelData = CrewDetailModelData(
+      scheduleID: scheduleID,
+      isCancelRecord: isCancelRecord,
+      crewScheduleUsecase: crewScheduleUsecase,
+      crewUsecases: crewUsecases
+    )
   }
 
   var body: some View {
@@ -62,6 +79,17 @@ struct CrewDetailView: View {
     }
     .task {
       await modelData.onAppear()
+    }
+    .sheet(isPresented: $isApplySheetPresented, onDismiss: pushRouteAfterApplySheet) {
+      if let schedule = modelData.schedule {
+        CrewApplySheetView(
+          schedule: schedule,
+          crewMatchUsecase: modelData.crewMatchUsecase,
+          onApplied: handleApplied,
+          onRejected: handleApplyRejected,
+          onClose: { isApplySheetPresented = false }
+        )
+      }
     }
   }
 
@@ -98,15 +126,30 @@ struct CrewDetailView: View {
             .padding(.horizontal, 20)
             .padding(.top, 20)
 
-          if !schedule.properties.isEmpty {
+          if let notice = modelData.latestNotice {
+            CrewDetailNoticeRowView(notice: notice, onTap: openNotices)
+              .padding(.horizontal, 20)
+              .padding(.top, 16)
+          }
+
+          if modelData.showsPropertySummary {
             CrewDetailPropertySummaryView(properties: schedule.properties, onSelect: openProperty)
               .padding(.top, 16)
           }
 
-          CrewDetailPriceInfoView(schedule: schedule, status: status)
+          CrewDetailPriceInfoView(schedule: schedule, status: status, showsParticipants: !modelData.isCancelRecord)
             .padding(.horizontal, 20)
             .padding(.top, 16)
             .padding(.bottom, 20)
+
+          if modelData.refundText != nil || modelData.cancelReasonText != nil {
+            CrewDetailRefundInfoView(refundText: modelData.refundText, reasonText: modelData.cancelReasonText)
+              .padding(.horizontal, 20)
+              .padding(.bottom, 24)
+
+            // 취소 기록은 환불 안내와 탭 사이를 굵은 선으로 나눈다 (C2-4).
+            CrewDetailDividerView()
+          }
 
           tabBar(proxy: proxy)
             .onGeometryChange(for: Bool.self) { geometry in
@@ -140,6 +183,15 @@ struct CrewDetailView: View {
   private func sections(schedule: CrewSchedule) -> some View {
     anchor(.intro)
     CrewDetailIntroSectionView(schedule: schedule)
+
+    if modelData.showsMeetingPlace {
+      CrewDetailMeetingPlaceView<LocationPicker>(
+        latitude: schedule.meetingPlaceLatitude,
+        longitude: schedule.meetingPlaceLongitude,
+        address: schedule.meetingPlaceAddress,
+        onCopyAddress: copyAddress
+      )
+    }
 
     CrewDetailDividerView()
     CrewDetailLeaderSectionView(leader: schedule.leader, intro: schedule.leaderIntro) {
@@ -213,6 +265,15 @@ struct CrewDetailView: View {
     }
   }
 
+  private func openNotices() {
+    coordinator.push(.report(ReportRoute(route: .crewNoticeList(scheduleID: modelData.scheduleID))))
+  }
+
+  private func copyAddress(_ address: String) {
+    MercuryClipboard.copy(address)
+    MercuryToast.shared.present(title: L10n.crewDetailAddressCopied, toastType: .common)
+  }
+
   private func openProperty(_ property: CrewProperty) {
     coordinator.push(.auctionDetail(AuctionDetailRoute(route: .auctionDetail(auctionID: property.id))))
   }
@@ -221,15 +282,80 @@ struct CrewDetailView: View {
     switch modelData.bottomAction {
     case .openAlarm, .openAlarmOn:
       Task { await modelData.toggleOpenAlarm() }
-    case .apply, .payOrCancelApply, .cancelJoin, .submitReport, .writeReview, .editReview:
-      // 참가 신청(B3), 결제(B4), 참가 취소(C4-1), 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
+    case .apply:
+      isApplySheetPresented = true
+    case .payOrCancelApply:
+      openPayment()
+    case .cancelJoin:
+      openCancelJoin()
+    case .submitReport, .writeReview, .editReview:
+      // 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
       break
     case .none, .seatFull, .recruitClosed, .blocked:
       break
     }
   }
 
+  /// 결제 대기의 '결제하기' (B4). 결제 시간은 신청 때 정해져 다시 들어와도 그대로다.
+  private func openPayment() {
+    guard let matchID = modelData.schedule?.viewer?.match?.matchId else { return }
+    coordinator.push(.report(ReportRoute(route: .crewPayment(matchID: matchID, scheduleID: modelData.scheduleID))))
+  }
+
+  /// 유료 크루는 결제 대기로 만들어져 결제(B4)로, 무료 크루는 바로 확정되어 참가 확정(B5)으로 간다.
+  private func handleApplied(_ application: CrewMatchApplication) {
+    let isConfirmed = application.match.status == .confirmed || modelData.schedule?.cost == 0
+    routeAfterApplySheet = isConfirmed
+      ? .crewJoinComplete(scheduleID: modelData.scheduleID, orderID: application.order?.id)
+      : .crewPayment(matchID: application.match.id, scheduleID: modelData.scheduleID)
+    isApplySheetPresented = false
+  }
+
+  /// B6 신청 예외: 안내를 보여주고 확인을 누르면 상세를 새로고침해 하단 버튼을 지금 상태로 바꾼다.
+  private func handleApplyRejected(_ rejection: CrewApplyRejectionType) {
+    isApplySheetPresented = false
+    CrewAlert.confirm(title: rejection.title, description: rejection.description) {
+      Task { await modelData.refresh() }
+    }
+  }
+
+  private func pushRouteAfterApplySheet() {
+    guard let route = routeAfterApplySheet else { return }
+    routeAfterApplySheet = nil
+    coordinator.push(.report(ReportRoute(route: route)))
+  }
+
+  /// 결제 대기의 '신청 취소' (C4-2): 결제 전이라 환불이 없고 사유도 받지 않는다.
   private func handleSecondaryAction() {
-    // 결제 대기의 신청 취소(C4-2) 화면이 생기면 연결한다.
+    guard modelData.bottomAction == .payOrCancelApply else { return }
+    CrewAlert.choose(
+      title: L10n.crewCancelApplyTitle,
+      description: L10n.crewCancelApplyDesc,
+      confirmTitle: L10n.crewActionCancelApply
+    ) {
+      Task { await cancelApply() }
+    }
+  }
+
+  private func cancelApply() async {
+    switch await modelData.cancelApply() {
+    case .cancelled:
+      MercuryToast.shared.present(title: L10n.crewCancelApplyDoneToast, toastType: .common)
+      NotificationCenter.default.post(name: .crewMatchDidCancel, object: nil)
+      // 취소 뒤 내 크루 취소/환불(C2-3)의 '내가 취소' 카드로 보낸다.
+      coordinator.push(.report(ReportRoute(route: .myCrewCancelRecords)))
+    case .notCancellable:
+      CrewAlert.confirm(title: L10n.crewCancelUnableTitle, description: L10n.crewCancelUnableDesc) {
+        Task { await modelData.refresh() }
+      }
+    case .none:
+      break
+    }
+  }
+
+  /// 참가 확정의 '참가 취소' (C4-1)
+  private func openCancelJoin() {
+    guard let matchID = modelData.schedule?.viewer?.match?.matchId else { return }
+    coordinator.push(.report(ReportRoute(route: .crewCancelJoin(matchID: matchID, scheduleID: modelData.scheduleID, showsMyCrewAfter: true))))
   }
 }

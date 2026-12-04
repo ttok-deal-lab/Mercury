@@ -84,8 +84,115 @@ extension SampleCatalogEntry {
       [
         SampleCatalogEntry(id: "e7", title: "E7 크루장 보고서 등록 (실행 인자 -reportRegisterPreset YES 면 채워 연다)", destination: .route(.report(ReportRoute(route: .crewLeaderReportRegister(scheduleID: 102)))))
       ]
+    ),
+    (
+      "크루원 상세, 공지 (C3, C2-4, C3-1)",
+      [
+        memberDetail("success", "C3 성사, 크루원 (지도, 주소 복사)", SampleCrewMemberFixture.successID),
+        memberDetail("successNoMap", "C3 성사, 좌표 없는 모임 장소", SampleCrewMemberFixture.successNoMapID),
+        memberDetail("cancel.failed", "C2-4 미성사 (금액과 포인트 환불)", SampleCrewMemberFixture.failedID, isCancelRecord: true),
+        memberDetail("cancel.leader", "C2-4 크루 취소 (크루장, 취소 글)", SampleCrewMemberFixture.leaderCancelledID, isCancelRecord: true),
+        memberDetail("cancel.operator", "C2-4 크루 취소 (운영 사정, 포인트 환불)", SampleCrewMemberFixture.operatorCancelledID, isCancelRecord: true),
+        memberDetail("cancel.me", "C2-4 내가 취소 (50% 환불)", SampleCrewMemberFixture.cancelledByMeID, isCancelRecord: true),
+        memberDetail("cancel.apply", "C2-4 내가 취소 (결제 전 신청 취소)", SampleCrewMemberFixture.applyCancelledID, isCancelRecord: true),
+        memberDetail("cancel.expired", "C2-4 결제 만료", SampleCrewMemberFixture.paymentExpiredID, isCancelRecord: true),
+        notice("list", "C3-1 크루장 공지", SampleCrewMemberFixture.successID),
+        notice("paging", "C3-1 공지 여러 페이지", SampleCrewMemberFixture.noticePagingID),
+        notice("empty", "C3-1 공지 없음", SampleCrewMemberFixture.noticeEmptyID),
+        notice("forbidden", "C3-1 볼 수 없는 크루 (403)", SampleCrewMemberFixture.noticeForbiddenID)
+      ]
+    ),
+    (
+      "참가 신청, 결제 (B3~B6)",
+      [
+        joinDetail("apply", "B3 참가 신청 (유료, 상세에서 신청)", 102),
+        joinDetail("applyFree", "B3 참가 신청 (무료, 바로 확정)", 105),
+        joinDetail("applySeatFull", "B6 남은 자리가 없어요", SampleCrewJoinFixture.seatFullOnApplyID),
+        joinDetail("applyNotRecruiting", "B6 모집 중이 아님", SampleCrewJoinFixture.notRecruitingOnApplyID),
+        joinDetail("applyBlocked", "B6 차단된 크루", SampleCrewJoinFixture.blockedOnApplyID),
+        joinDetail("applyDuplicated", "B6 이미 신청", SampleCrewJoinFixture.duplicatedOnApplyID),
+        payment("normal", "B4 결제", SampleCrewJoinFixture.payNormalMatchID, 102),
+        payment("allPoint", "B4-1 포인트로 전액 (전액 사용)", SampleCrewJoinFixture.payAllPointMatchID, 101),
+        payment("expiredOnEntry", "B6 결제 시간이 지났어요 (들어올 때)", SampleCrewJoinFixture.payExpiredOnEntryMatchID, 101),
+        payment("timeout", "B6 결제 시간이 지났어요 (남은 시간 0)", SampleCrewJoinFixture.payTimeoutMatchID, 101),
+        payment("failed", "B6 결제를 실패했어요", SampleCrewJoinFixture.payFailedMatchID, 102),
+        payment("cancelled", "B6 크루가 취소됐어요", SampleCrewJoinFixture.payCancelledMatchID, 102),
+        payment("unsupported", "B4 결제 준비 중 (manual 아닌 PG)", SampleCrewJoinFixture.payUnsupportedMatchID, 102),
+        payment("lost", "B4 승인 응답 유실 → 확정 확인", SampleCrewJoinFixture.payLostMatchID, 102),
+        joinComplete("card", "B5 참가 확정 (카드, 포인트)", 102, SampleCrewJoinFixture.cardOrderID),
+        joinComplete("point", "B5 참가 확정 (포인트로 전액)", 101, SampleCrewJoinFixture.pointOrderID),
+        joinComplete("free", "B5 참가 확정 (무료 크루)", 105, nil)
+      ]
+    ),
+    (
+      "참가 취소 (C4-1, C4-2)",
+      [
+        cancelJoin("join", "C4-1 참가 취소 (50% 환불)", 1),
+        cancelJoin("pointOnly", "C4-1 참가 취소 (포인트로 낸 참가)", SampleCrewCancelFixture.pointOnlyMatchID),
+        cancelJoin("unable", "C4-2 취소할 수 없어요 (들어올 때)", SampleCrewCancelFixture.notCancellableMatchID),
+        cancelJoin("closedWhileCancelling", "C4-2 취소할 수 없어요 (취소하는 사이 마감)", SampleCrewCancelFixture.closedWhileCancellingMatchID)
+      ]
+    ),
+    (
+      "내 크루 (C1, C2-1~C2-3)",
+      [
+        SampleCatalogEntry(id: "myCrew", title: "C2-1 내 크루 (진행 중)", destination: .route(.report(ReportRoute(route: .myCrew)))),
+        SampleCatalogEntry(id: "myCrew.cancelled", title: "C2-3 내 크루 (취소/환불)", destination: .route(.report(ReportRoute(route: .myCrewCancelRecords))))
+      ]
     )
   ]
+
+  private static func cancelJoin(_ id: String, _ title: String, _ matchID: Int) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "cancelJoin.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewCancelJoin(
+        matchID: matchID,
+        scheduleID: SampleCrewDetailFixture.confirmedID,
+        showsMyCrewAfter: true
+      ))))
+    )
+  }
+
+  private static func joinDetail(_ id: String, _ title: String, _ scheduleID: Int) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "join.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: scheduleID))))
+    )
+  }
+
+  private static func payment(_ id: String, _ title: String, _ matchID: Int, _ scheduleID: Int) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "pay.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewPayment(matchID: matchID, scheduleID: scheduleID))))
+    )
+  }
+
+  private static func joinComplete(_ id: String, _ title: String, _ scheduleID: Int, _ orderID: Int?) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "complete.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewJoinComplete(scheduleID: scheduleID, orderID: orderID))))
+    )
+  }
+
+  private static func memberDetail(_ id: String, _ title: String, _ scheduleID: Int, isCancelRecord: Bool = false) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "member.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: scheduleID, isCancelRecord: isCancelRecord))))
+    )
+  }
+
+  private static func notice(_ id: String, _ title: String, _ scheduleID: Int) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "notice.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewNoticeList(scheduleID: scheduleID))))
+    )
+  }
 
   private static func detail(_ id: String, _ title: String, _ scheduleID: Int) -> SampleCatalogEntry {
     SampleCatalogEntry(

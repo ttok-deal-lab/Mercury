@@ -87,7 +87,9 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func fetchSchedule(id: Int) async throws -> CrewSchedule {
-    if let schedule = SampleCrewDetailFixture.schedule(id: id) {
+    if let schedule = SampleCrewMemberFixture.schedule(id: id)
+      ?? SampleCrewJoinFixture.schedule(id: id)
+      ?? SampleCrewDetailFixture.schedule(id: id) {
       return applyingOpenAlarm(schedule)
     }
     if let schedule = mySchedules.first(where: { $0.id == id }) {

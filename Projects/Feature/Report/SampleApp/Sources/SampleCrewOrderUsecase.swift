@@ -19,7 +19,10 @@ final class SampleCrewOrderUsecase: CrewOrderUsecasable, @unchecked Sendable {
   }
 
   func fetchOrder(id: Int) async throws -> CrewOrder {
-    throw SampleUnavailableError(function: "fetchOrder")
+    guard let order = SampleCrewMatchUsecase.shared.order(id: id) else {
+      throw SampleUnavailableError(function: "fetchOrder")
+    }
+    return order
   }
 
   func preparePayment(orderId: Int, usePoint: Int) async throws -> CrewPaymentPreparation {

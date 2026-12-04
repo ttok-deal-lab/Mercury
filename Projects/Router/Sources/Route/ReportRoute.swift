@@ -27,8 +27,8 @@ public struct ReportRoute: Hashable {
     case crewLeaderCenter
     /// 크루 검색 (A7~A10)
     case crewSearch
-    /// 크루 상세 (B1, B1-2)
-    case crewDetail(scheduleID: Int)
+    /// 크루 상세 (B1, B1-2, C3). isCancelRecord: 내 크루 취소/환불 카드에서 들어온 상세 (C2-4)
+    case crewDetail(scheduleID: Int, isCancelRecord: Bool = false)
     /// 크루장 신청 내용 (D2-1, 심사 중)
     case crewLeaderApplication
     /// 크루장 프로필 수정 (D7)
@@ -39,8 +39,6 @@ public struct ReportRoute: Hashable {
     case crewIntroTemplateEdit(templateID: Int?)
     /// 크루장 정산 내역 (D8)
     case crewLeaderSettlements
-    /// 내 크루 (C2-1). US-013 에서 연결
-    case myCrew
     /// 포인트 내역 (D0-2)
     case pointHistory
     /// 보고서 구매 내역 (C8-2)
@@ -49,6 +47,18 @@ public struct ReportRoute: Hashable {
     case notificationList
     /// 크루장 보고서 등록 (E7). 임장 완료 처리 직후(E6-2), 크루장 센터 임장 완료 크루(D4)에서 연다.
     case crewLeaderReportRegister(scheduleID: Int)
+    /// 크루장 공지 전체 (C3-1)
+    case crewNoticeList(scheduleID: Int)
+    /// 참가비 결제 (B4, B4-1). 결제 대기인 참가 신청
+    case crewPayment(matchID: Int, scheduleID: Int)
+    /// 참가 확정 (B5). 무료 크루는 주문이 없어 orderID 가 nil
+    case crewJoinComplete(scheduleID: Int, orderID: Int?)
+    /// 참가 취소 (C4-1). showsMyCrewAfter: 취소 뒤 내 크루 취소/환불로 보낼지 (내 크루에서 왔으면 false)
+    case crewCancelJoin(matchID: Int, scheduleID: Int, showsMyCrewAfter: Bool)
+    /// 내 크루 (C2-1 진행 중부터)
+    case myCrew
+    /// 내 크루 취소/환불 칩 (C2-3). 참가, 신청을 취소한 뒤 간다.
+    case myCrewCancelRecords
   }
   
   public func hash(into hasher: inout Hasher) {

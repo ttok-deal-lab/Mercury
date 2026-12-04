@@ -20,6 +20,8 @@ public struct ReportView: View {
   /// 알림 아이콘의 미확인 표시. 탭에 들어올 때마다 다시 센다.
   @State private var hasUnreadNotification = false
   private let notificationUsecase: UserNotificationUsecasable?
+  /// 위쪽 '참여 중인 크루' (C1)
+  private let crewMatchUsecase: CrewMatchUsecasable?
 
   public init(
     crewLeaderUsecase: CrewLeaderUsecasable,
@@ -35,6 +37,7 @@ public struct ReportView: View {
     )
     // 알림 미확인 수는 크루 유스케이스 묶음의 알림으로 센다.
     self.notificationUsecase = crewUsecases.notification
+    self.crewMatchUsecase = crewUsecases.match
   }
 
   public var body: some View {
@@ -72,6 +75,11 @@ public struct ReportView: View {
       ScrollView(.vertical) {
         // 스크롤해도 필터와 정렬은 위에 남는다 (A2).
         LazyVStack(spacing: .zero, pinnedViews: [.sectionHeaders]) {
+          // 참여 중인 크루 (C1). 크루장 배너 블록과 떨어뜨려 둔다.
+          if let crewMatchUsecase {
+            MyCrewSummarySectionView(crewMatchUsecase: crewMatchUsecase)
+          }
+
           #if DEBUG
           ReportDebugPanelView(crewLeaderStatus: $modelData.crewLeaderStatus)
           #endif
