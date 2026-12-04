@@ -110,8 +110,11 @@ struct CrewSearchView: View {
         await modelData.selectRegion(suggestion)
         updateFocusAfterSearch()
       }
-    case .schedule, .leader:
-      // 크루 상세(B1), 크루장 프로필(B2) 화면이 생기면 그쪽으로 보낸다.
+    case .schedule:
+      guard let scheduleID = suggestion.scheduleId else { return }
+      coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: scheduleID))))
+    case .leader:
+      // 크루장 프로필(B2) 화면이 생기면 연결한다.
       break
     }
   }
@@ -143,12 +146,16 @@ struct CrewSearchView: View {
             }
 
             ForEach(modelData.results) { item in
-              ReportCrewItemView(item: item)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
-                .task {
-                  await modelData.loadNextPageIfNeeded(currentItem: item)
-                }
+              Button {
+                coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: item.id))))
+              } label: {
+                ReportCrewItemView(item: item)
+              }
+              .padding(.horizontal, 20)
+              .padding(.bottom, 12)
+              .task {
+                await modelData.loadNextPageIfNeeded(currentItem: item)
+              }
             }
           } header: {
             CrewFilterHeaderView(filter: modelData.filter, title: L10n.crewSearchResult, totalCount: modelData.totalCount)

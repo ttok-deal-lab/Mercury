@@ -50,6 +50,8 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       )
     case .crewLeaderCenter:
       CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewScheduleUsecase: crewScheduleUsecase)
+    case .crewDetail(let scheduleID):
+      CrewDetailView(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
     case .crewSearch:
       CrewSearchView(
         crewScheduleUsecase: crewScheduleUsecase,

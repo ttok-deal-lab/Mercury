@@ -22,6 +22,7 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     SampleCrewScheduleUsecase.makeSchedule(id: 16, title: "흑석 뉴타운 재개발 임장", status: .cancelled, current: 2, max: 10, recruitDays: 0)
   ]
   private let publicSchedules = SampleCrewFixture.publicSchedules
+  private var openAlarmedIDs = Set<Int>()
   /// 목록이 짧아도 다음 페이지 로드를 확인할 수 있게 작게 잡는다.
   private let pageSize = 5
   
@@ -86,10 +87,26 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func fetchSchedule(id: Int) async throws -> CrewSchedule {
-    guard let schedule = (mySchedules + publicSchedules).first(where: { $0.id == id }) else {
+    if let schedule = SampleCrewDetailFixture.schedule(id: id) {
+      return applyingOpenAlarm(schedule)
+    }
+    guard let schedule = mySchedules.first(where: { $0.id == id }) else {
       throw URLError(.fileDoesNotExist)
     }
     return schedule
+  }
+  
+  /// 오픈 알림을 신청해 둔 크루는 보는 사람 상태에 반영해 돌려준다.
+  private func applyingOpenAlarm(_ schedule: CrewSchedule) -> CrewSchedule {
+    guard openAlarmedIDs.contains(schedule.id), let viewer = schedule.viewer else { return schedule }
+    return SampleCrewDetailFixture.detail(
+      schedule,
+      description: schedule.description,
+      analysisTopics: schedule.analysisTopics,
+      properties: schedule.properties,
+      leaderIntro: schedule.leaderIntro,
+      viewer: SampleCrewDetailFixture.viewer(role: viewer.role, match: viewer.match, isOpenAlarmed: true)
+    )
   }
   
   func countSchedules(condition: CrewScheduleSearchCondition) async throws -> Int {
@@ -131,7 +148,12 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func setOpenAlarm(scheduleId: Int, isOn: Bool) async throws -> Bool {
-    isOn
+    if isOn {
+      openAlarmedIDs.insert(scheduleId)
+    } else {
+      openAlarmedIDs.remove(scheduleId)
+    }
+    return isOn
   }
   
   /// 서버 검색 규칙을 흉내 낸다: 기본은 모집 중만, 모집예정은 켰을 때만, 검색어가 있으면 성사 크루도 포함

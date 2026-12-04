@@ -7,6 +7,7 @@
 
 import Foundation
 
+import Domain
 import UIComponent
 
 /// v10 '상태, 표기, 문구 규칙' 보드의 표기 형식. 화면마다 따로 포맷하지 않고 여기를 거친다.
@@ -214,6 +215,30 @@ enum CrewFormat {
   /// 예) ★ 4.8
   static func rating(_ value: Double) -> String {
     L10n.reportCrewListRating(String(format: "%.1f", value))
+  }
+
+  /// 예) 5명
+  static func people(_ count: Int) -> String {
+    L10n.crewFormatPeople(count)
+  }
+
+  // MARK: - 대상 물건
+
+  /// 건물 이름이 없는 물건은 주소로 부른다.
+  static func propertyName(_ property: CrewProperty) -> String {
+    guard let buildingName = property.buildingName, !buildingName.isEmpty else { return property.address }
+    return buildingName
+  }
+
+  /// 예) 유찰 1회. 한 번도 유찰되지 않았으면 신건
+  static func failBid(_ count: Int) -> String {
+    count > 0 ? L10n.commonFailedBidCount(count) : L10n.crewDetailNewSale
+  }
+
+  /// 매각기일까지 남은 날. 예) D-11, D-day, 지났으면 D+3
+  static func saleDDay(_ date: Date, now: Date = Date()) -> String {
+    let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+    return days >= 0 ? dDay(days) : "D+\(-days)"
   }
 
   // MARK: - 지역

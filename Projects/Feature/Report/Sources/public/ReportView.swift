@@ -72,12 +72,16 @@ public struct ReportView: View {
             }
 
             ForEach(modelData.crewList) { item in
-              ReportCrewItemView(item: item)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
-                .task {
-                  await modelData.loadNextPageIfNeeded(currentItem: item)
-                }
+              Button {
+                coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: item.id))))
+              } label: {
+                ReportCrewItemView(item: item)
+              }
+              .padding(.horizontal, 20)
+              .padding(.bottom, 12)
+              .task {
+                await modelData.loadNextPageIfNeeded(currentItem: item)
+              }
             }
           } header: {
             CrewFilterHeaderView(filter: modelData.filter, title: modelData.listTitle, totalCount: modelData.totalCount)

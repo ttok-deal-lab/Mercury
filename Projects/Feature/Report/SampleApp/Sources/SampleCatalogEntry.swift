@@ -33,6 +33,22 @@ extension SampleCatalogEntry {
       ]
     ),
     (
+      "상세 (B1, B1-2)",
+      [
+        detail("recruiting", "B1 모집중, 미참가", 102),
+        detail("upcoming", "B1-2 모집예정 (오픈 알림)", 201),
+        detail("seatFull", "B1-2 정원 마감", SampleCrewDetailFixture.seatFullID),
+        detail("pendingPayment", "B1-2 결제 대기", SampleCrewDetailFixture.pendingPaymentID),
+        detail("confirmed", "B1-2 참가 확정", SampleCrewDetailFixture.confirmedID),
+        detail("recruitClosed", "B1-2 모집 마감 (미참가)", 301),
+        detail("paymentExpired", "B1-2 결제 만료", SampleCrewDetailFixture.paymentExpiredID),
+        detail("blocked", "B1-2 참가 불가 (크루장이 차단)", SampleCrewDetailFixture.blockedID),
+        detail("noteOnly", "B1 물건 없이 글만 있는 크루", 107),
+        detail("newLeader", "B1 무료, 신규 크루장", 105),
+        detail("myCrew", "B1 크루장이 자기 크루를 볼 때", SampleCrewDetailFixture.myCrewID)
+      ]
+    ),
+    (
       "크루장",
       [
         SampleCatalogEntry(id: "leader.apply", title: "D1 크루장 신청 안내", destination: .route(.report(ReportRoute(route: .crewLeaderApply)))),
@@ -41,6 +57,14 @@ extension SampleCatalogEntry {
       ]
     )
   ]
+
+  private static func detail(_ id: String, _ title: String, _ scheduleID: Int) -> SampleCatalogEntry {
+    SampleCatalogEntry(
+      id: "detail.\(id)",
+      title: title,
+      destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: scheduleID))))
+    )
+  }
 
   static func entry(id: String) -> SampleCatalogEntry? {
     sections.flatMap(\.entries).first { $0.id == id }

@@ -27,6 +27,8 @@ public struct ReportRoute: Hashable {
     case crewLeaderCenter
     /// 크루 검색 (A7~A10)
     case crewSearch
+    /// 크루 상세 (B1, B1-2)
+    case crewDetail(scheduleID: Int)
   }
   
   public func hash(into hasher: inout Hasher) {

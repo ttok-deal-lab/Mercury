@@ -31,7 +31,10 @@ struct ReportSampleApp: App {
                 )
                 .makeView(reportRoute)
               } else {
-                EmptyView()
+                // 다른 모듈의 화면(매물 상세 등)은 샘플앱에 없어 어디로 가는지만 보여준다.
+                Text("다른 모듈 화면: \(String(describing: route))")
+                  .font(.footnote)
+                  .padding()
               }
             }
         }

@@ -14,6 +14,7 @@ extension CrewDetailBottomActionType {
     switch self {
     case .none: nil
     case .openAlarm: L10n.crewActionOpenAlarm
+    case .openAlarmOn: L10n.crewActionOpenAlarmCancel
     case .apply: L10n.crewActionApply
     case .seatFull: L10n.crewActionSeatFull
     case .payOrCancelApply: L10n.crewActionPay
@@ -30,15 +31,15 @@ extension CrewDetailBottomActionType {
     self == .payOrCancelApply ? L10n.crewActionCancelApply : nil
   }
 
-  /// 참가 취소는 되돌리는 동작이라 secondary 로 둔다.
+  /// 참가 취소, 오픈 알림 취소는 되돌리는 동작이라 secondary 로 둔다.
   var primaryStyle: CrewButtonStyleType {
-    self == .cancelJoin ? .secondary : .primary
+    self == .cancelJoin || self == .openAlarmOn ? .secondary : .primary
   }
 
   var isEnabled: Bool {
     switch self {
     case .seatFull, .recruitClosed, .blocked: false
-    case .none, .openAlarm, .apply, .payOrCancelApply, .cancelJoin, .submitReport, .writeReview, .editReview: true
+    case .none, .openAlarm, .openAlarmOn, .apply, .payOrCancelApply, .cancelJoin, .submitReport, .writeReview, .editReview: true
     }
   }
 }

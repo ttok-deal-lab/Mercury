@@ -14,6 +14,8 @@ import UIComponent
 enum CrewDetailBottomActionType: Equatable, CaseIterable {
   case none
   case openAlarm
+  /// 오픈 알림을 신청해 둔 상태. 누르면 취소한다.
+  case openAlarmOn
   case apply
   /// 정원이 다 찼어요 (비활성)
   case seatFull
@@ -41,9 +43,13 @@ extension CrewDetailBottomActionType {
     isCancelRecord: Bool
   ) -> CrewDetailBottomActionType {
     let viewer = schedule.viewer
+    // 크루장은 자기 크루에 참가 신청하지 않는다.
+    if viewer?.role == .leader {
+      return .none
+    }
     switch status {
     case .upcoming:
-      return .openAlarm
+      return viewer?.isOpenAlarmed == true ? .openAlarmOn : .openAlarm
     case .recruiting:
       return viewer?.isBlockedByLeader == true ? .blocked : .apply
     case .seatFull:
