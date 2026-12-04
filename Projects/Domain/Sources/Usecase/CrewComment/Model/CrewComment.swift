@@ -15,7 +15,7 @@ public struct CrewComment: Sendable, Identifiable, Equatable {
   public let userId: Int
   /// 작성자 노출 이름. 크루장 댓글은 크루장 이름, 그 밖에는 닉네임
   public let nickname: String
-  public let authorType: CrewCommentAuthorType
+  public let authorType: CrewUserType
   public let content: String
   public let status: CrewCommentStatusType
   /// 답글이면 원 댓글 ID
@@ -51,7 +51,7 @@ public struct CrewComment: Sendable, Identifiable, Equatable {
     crewScheduleId: Int,
     userId: Int,
     nickname: String,
-    authorType: CrewCommentAuthorType,
+    authorType: CrewUserType,
     content: String,
     status: CrewCommentStatusType,
     parentCommentId: Int?,

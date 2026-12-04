@@ -29,7 +29,7 @@ struct CrewScheduleCommentDTO: Decodable {
       crewScheduleId: crewScheduleId ?? 0,
       userId: userId ?? 0,
       nickname: nickname ?? "",
-      authorType: userType.flatMap(CrewCommentAuthorType.init(rawValue:)) ?? .generalUser,
+      authorType: userType.flatMap(CrewUserType.init(rawValue:)) ?? .generalUser,
       content: content ?? "",
       status: status.flatMap(CrewCommentStatusType.init(rawValue:)) ?? .active,
       parentCommentId: parentCommentId,
