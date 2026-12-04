@@ -19,20 +19,17 @@ extension UserNotification {
     case .crew(let scheduleID):
       return .crewDetail(scheduleID: scheduleID)
     case .crewReports(let scheduleID):
-      // 연결 대기: 크루 상세 보고서 탭 (C5)
-      return .crewDetail(scheduleID: scheduleID)
+      return .crewDetailReport(scheduleID: scheduleID)
     case .crewReport(let scheduleID, _):
       // 연결 대기: 크루장 보고서 (C7, C7-2, US-016)
       return .crewDetail(scheduleID: scheduleID)
     case .crewNotices(let scheduleID):
-      // 연결 대기: 공지 전체 (C3-1, US-008)
-      return .crewDetail(scheduleID: scheduleID)
+      return .crewNoticeList(scheduleID: scheduleID)
     case .crewComments(let scheduleID):
-      // 연결 대기: 댓글 (B1-3, 크루장은 E6-7, US-009)
-      return .crewDetail(scheduleID: scheduleID)
+      return .crewComments(scheduleID: scheduleID, focusesInput: false)
     case .myCrewCancelled:
-      // 연결 대기: 내 크루 취소/환불 칩 (C2-3, US-013)
-      return .myCrew
+      // 내 크루의 취소/환불 칩(C2-3)으로 연다.
+      return .myCrewCancelRecords
     case .points:
       return .pointHistory
     case .myCrewLeader:

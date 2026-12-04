@@ -38,6 +38,10 @@ struct CrewLeaderCenterView: View {
             imageURL: modelData.leaderInfo?.profileImageURL,
             ratingText: modelData.ratingText,
             activeCount: modelData.activeCount,
+            onTapProfile: {
+              guard let userID = modelData.leaderInfo?.userId else { return }
+              push(.crewLeaderProfile(leaderUserID: userID))
+            },
             onEditProfile: { push(.crewLeaderProfileEdit) }
           )
 
@@ -50,8 +54,11 @@ struct CrewLeaderCenterView: View {
             CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterSettlement, value: modelData.settlementText) {
               push(.crewLeaderSettlements)
             }
-            // 받은 리뷰 → 크루장 프로필의 리뷰 탭(B2-2)은 크루장 프로필 화면과 함께 연결한다.
-            CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterReviews, value: "\(modelData.reviewCount)") { }
+            // 받은 리뷰 → 크루장 프로필의 리뷰 탭(B2-2)에서 답글을 단다.
+            CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterReviews, value: "\(modelData.reviewCount)") {
+              guard let userID = modelData.leaderInfo?.userId else { return }
+              push(.crewLeaderProfile(leaderUserID: userID, opensReviews: true))
+            }
           }
           .padding(.vertical, 8)
 

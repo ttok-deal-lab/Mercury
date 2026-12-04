@@ -16,9 +16,33 @@ struct CrewLeaderCenterProfileView: View {
   let imageURL: URL?
   let ratingText: String
   let activeCount: Int
+  /// 크루장 행(사진, 이름) → 내 크루장 프로필(B2)
+  let onTapProfile: () -> Void
   let onEditProfile: () -> Void
 
   var body: some View {
+    HStack(spacing: 12) {
+      profile
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTapProfile)
+
+      Spacer()
+
+      CrewButtonView(
+        title: L10n.reportLeaderCenterEditProfile,
+        style: .secondary,
+        size: .small,
+        isFullWidth: false,
+        action: onEditProfile
+      )
+    }
+    .padding(.horizontal, 20)
+    .padding(.vertical, 20)
+  }
+
+  // MARK: - private method
+
+  private var profile: some View {
     HStack(spacing: 12) {
       CachedAsyncImage(url: imageURL) { image in
         image
@@ -52,18 +76,6 @@ struct CrewLeaderCenterProfileView: View {
         }
         .lineLimit(1)
       }
-
-      Spacer()
-
-      CrewButtonView(
-        title: L10n.reportLeaderCenterEditProfile,
-        style: .secondary,
-        size: .small,
-        isFullWidth: false,
-        action: onEditProfile
-      )
     }
-    .padding(.horizontal, 20)
-    .padding(.vertical, 20)
   }
 }

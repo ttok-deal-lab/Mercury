@@ -28,8 +28,14 @@ enum MyCrewCardNavigation {
     case .viewPlace:
       // 성사 상세(C3)의 크루 소개에 모임 장소 지도와 주소 복사가 있다.
       return .crewDetail(scheduleID: match.crewScheduleId)
-    case .writeReview, .editReview, .submitReport, .viewReport, .leaderReport:
-      // 리뷰(C9), 보고서 제출(C6), 보고서 보기(C5-1), 크루장 보고서(C7) 화면이 생기기 전까지는 같은 버튼이 있는 상세(C5)로 보낸다.
+    case .writeReview, .editReview:
+      // 쓴 리뷰가 있으면 수정(C9-1), 없으면 작성(C9)
+      if match.isReviewWritten, let reviewID = match.reviewId {
+        return .crewReviewEdit(scheduleID: match.crewScheduleId, reviewID: reviewID)
+      }
+      return .crewReviewWrite(scheduleID: match.crewScheduleId, matchID: match.id)
+    case .submitReport, .viewReport, .leaderReport:
+      // 보고서 제출(C6), 보고서 보기(C5-1), 크루장 보고서(C7) 화면이 생기기 전까지는 같은 버튼이 있는 상세(C5)로 보낸다.
       return .crewDetail(scheduleID: match.crewScheduleId)
     case .cancelApply:
       return nil
