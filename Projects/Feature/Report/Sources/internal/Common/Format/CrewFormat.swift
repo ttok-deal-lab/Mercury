@@ -21,7 +21,7 @@ enum CrewFormat {
 
   /// 요일은 문자열(L10n)과 같은 언어로 나와야 해서 기기의 첫 번째 선호 언어를 따른다.
   /// 메인 번들 기준으로 잡으면 번들에 그 언어가 없을 때 문자열은 한국어인데 요일만 영어가 된다.
-  private static let locale = Locale(identifier: Locale.preferredLanguages.first ?? "ko_KR")
+  static let locale = Locale(identifier: Locale.preferredLanguages.first ?? "ko_KR")
 
   private static let decimalFormatter: NumberFormatter = {
     let formatter = NumberFormatter()

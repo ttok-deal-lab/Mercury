@@ -14,16 +14,20 @@ struct ReportCrewVisitDateSheetView: View {
 
   @State private var modelData: ReportCrewVisitDateModelData
   let applyTitle: String
+  /// 고르는 중인 기간이 바뀔 때마다 불린다 (하단 버튼 건수 갱신용).
+  let onChange: (ReportCrewDateRange?) -> Void
   let onApply: (ReportCrewDateRange?) -> Void
 
   init(
     initialRange: ReportCrewDateRange?,
     calendar: Calendar,
     applyTitle: String,
+    onChange: @escaping (ReportCrewDateRange?) -> Void,
     onApply: @escaping (ReportCrewDateRange?) -> Void
   ) {
     self._modelData = State(initialValue: ReportCrewVisitDateModelData(initialRange: initialRange, calendar: calendar))
     self.applyTitle = applyTitle
+    self.onChange = onChange
     self.onApply = onApply
   }
 
@@ -51,6 +55,9 @@ struct ReportCrewVisitDateSheetView: View {
       .padding(.top, 12)
     }
     .dynamicSheet()
+    .onChange(of: modelData.selectedRange, initial: true) {
+      onChange(modelData.selectedRange)
+    }
   }
 
   // MARK: - private method

@@ -17,7 +17,7 @@ struct ReportDebugPanelView: View {
   /// 배너 크루장 상태. 목록 화면만 넘긴다.
   var crewLeaderStatus: Binding<CrewLeaderStatusType?>?
   @State private var isPresented = false
-  @Bindable private var options = ReportDebugOptions.shared
+  private let options = ReportDebugOptions.shared
 
   var body: some View {
     HStack(spacing: 8) {
@@ -52,12 +52,6 @@ struct ReportDebugPanelView: View {
           }
 
           Section("서버 API 없음") {
-            Toggle("카드 크루장 이름 · 평점 (#325)", isOn: $options.showsLeaderSummary)
-            Toggle("모집예정 크루 (#320)", isOn: $options.showsUpcomingCrews)
-            Toggle("검색 전체 건수 (totalCount)", isOn: totalCountEnabled)
-            if let count = options.totalCount {
-              Stepper("건수 \(count)", value: totalCountValue, in: 0...999)
-            }
             Toggle("소개 템플릿 개수 (#326)", isOn: optionalBinding(\.templateCount, defaultValue: 3))
             Toggle("정산 예정 금액 (#332)", isOn: optionalBinding(\.expectedSettlement, defaultValue: 215_820))
           }
@@ -69,24 +63,10 @@ struct ReportDebugPanelView: View {
     }
   }
 
-  private var totalCountEnabled: Binding<Bool> {
-    Binding(
-      get: { options.totalCount != nil },
-      set: { options.totalCount = $0 ? 128 : nil }
-    )
-  }
-
   private func optionalBinding(_ keyPath: ReferenceWritableKeyPath<ReportDebugOptions, Int?>, defaultValue: Int) -> Binding<Bool> {
     Binding(
       get: { options[keyPath: keyPath] != nil },
       set: { options[keyPath: keyPath] = $0 ? defaultValue : nil }
-    )
-  }
-
-  private var totalCountValue: Binding<Int> {
-    Binding(
-      get: { options.totalCount ?? 0 },
-      set: { options.totalCount = $0 }
     )
   }
 }

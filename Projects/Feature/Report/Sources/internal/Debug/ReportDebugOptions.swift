@@ -13,12 +13,6 @@ import Foundation
 final class ReportDebugOptions {
   static let shared = ReportDebugOptions()
 
-  /// 카드 크루장 이름 · 평점 (#325)
-  var showsLeaderSummary = false
-  /// 모집예정 크루 (#320). 모집예정 칩을 켰을 때만 목록 앞에 붙는다.
-  var showsUpcomingCrews = false
-  /// 검색 전체 건수. nil 이면 서버처럼 건수 없음.
-  var totalCount: Int?
   /// 크루장 센터 소개 템플릿 개수 (#326)
   var templateCount: Int?
   /// 크루장 센터 이번 달 정산 예정 금액 (#332)

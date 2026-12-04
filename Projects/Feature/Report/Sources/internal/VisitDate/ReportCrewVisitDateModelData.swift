@@ -53,6 +53,8 @@ final class ReportCrewVisitDateModelData {
   // MARK: - private property
   private static let monthFormatter: DateFormatter = {
     let formatter = DateFormatter()
+    // 요일 머리글이 화면 문자열과 같은 언어로 나오게 한다.
+    formatter.locale = CrewFormat.locale
     formatter.dateFormat = "yyyy.MM"
     return formatter
   }()

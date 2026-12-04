@@ -31,11 +31,11 @@ struct ReportCrewFeeRange: Equatable {
     upper < Self.bounds.upperBound ? upper : nil
   }
 
-  /// 필터 칩 이름. 예) 무료 · 3만원 이하 · 1만원 ~ 5만원
+  /// 필터 칩 이름. 예) 무료, 3만원 이하, 1만원~5만원
   var title: String {
     if upper == 0 { return L10n.reportCrewListFree }
     if lower == Self.bounds.lowerBound { return L10n.reportCrewListFeeUnder(upper.toKoreanFullWon) }
     if upper == Self.bounds.upperBound { return L10n.reportCrewListFeeOver(lower.toKoreanFullWon) }
-    return L10n.reportCrewListRange(lower.toKoreanFullWon, upper.toKoreanFullWon)
+    return L10n.crewFormatRange(lower.toKoreanFullWon, upper.toKoreanFullWon)
   }
 }

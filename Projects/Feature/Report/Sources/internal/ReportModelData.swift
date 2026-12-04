@@ -16,8 +16,10 @@ import UIComponent
 final class ReportModelData {
   // MARK: - internal property
   var crewList: [ReportCrewItem] = []
+  /// 조건에 맞는 전체 크루 수. 서버가 첫 페이지에만 준다.
+  var totalCount: Int?
   var selectedSort: ReportCrewSortType = .deadlineAsc
-  /// 서버 검색에 모집예정 조건이 없어 아직 칩 표시만 바뀐다.
+  /// 모집예정 칩. 켜면 모집 시작 전 크루도 함께 본다.
   var isUpcomingIncluded: Bool = false
   /// 목록에 적용된 참가비. nil 이면 전체.
   var feeRange: ReportCrewFeeRange?
@@ -47,34 +49,8 @@ final class ReportModelData {
     ReportCrewLeaderBannerType(status: crewLeaderStatus, reason: crewLeaderStatusReason)
   }
 
-  /// 화면에 그리는 목록. DEBUG 에서는 서버에 없는 모집예정 크루 · 크루장 정보를 덧붙인다.
-  var displayedCrewList: [ReportCrewItem] {
-    #if DEBUG
-    let options = ReportDebugOptions.shared
-    var items = crewList
-    if options.showsLeaderSummary {
-      items = items.map(ReportDebugMock.withLeader)
-    }
-    if options.showsUpcomingCrews, isUpcomingIncluded {
-      items = ReportDebugMock.upcomingItems(calendar: calendar) + items
-    }
-    return items
-    #else
-    return crewList
-    #endif
-  }
-
-  /// 검색 전체 건수. 서버 응답에 아직 없어 DEBUG 값만 쓴다.
-  var totalCount: Int? {
-    #if DEBUG
-    return ReportDebugOptions.shared.totalCount
-    #else
-    return nil
-    #endif
-  }
-
   var isEmpty: Bool {
-    displayedCrewList.isEmpty && !isLoading
+    crewList.isEmpty && !isLoading
   }
 
   /// 같은 종류 나열은 쉼표 (v3 문구 규칙). 시트 값에는 쉼표를 넣을 수 없어 코드에서 잇는다.
@@ -83,9 +59,9 @@ final class ReportModelData {
     return [L10n.reportCrewStatusRecruiting, L10n.reportCrewListUpcoming].joined(separator: ", ")
   }
 
-  /// 필터 시트 하단 버튼. 건수를 알면 'n개 크루 보기'
+  /// 필터 시트 하단 버튼. 시트에서 고르는 중인 조건의 건수를 알면 'n개 크루 보기'
   var applyTitle: String {
-    totalCount.map { L10n.reportCrewListApplyCount($0) } ?? L10n.reportCrewListApply
+    previewCount.map { L10n.reportCrewListApplyCount($0) } ?? L10n.reportCrewListApply
   }
 
   /// 예) 관악구 · 관악구 외 1
@@ -110,18 +86,16 @@ final class ReportModelData {
   private var nextCursor: Int?
   private var hasNext: Bool = false
   private var isLoadingNextPage: Bool = false
+  /// 필터 시트에서 고르는 중인 조건의 크루 수. 아직 모르면 nil
+  private var previewCount: Int?
+  private var previewTask: Task<Void, Never>?
   /// 마지막으로 시작한 목록 요청. 필터를 빨리 바꾸거나 화면 진입 로드와 겹치면 늦게 온 이전 응답을 버린다.
   private var latestRequestID = UUID()
 
   private var searchCondition: CrewScheduleSearchCondition {
-    CrewScheduleSearchCondition(
-      regions: regionSelections.map { CrewScheduleRegion(province: $0.provinceName, city: $0.districtName) },
-      fromDate: visitDateRange?.start,
-      toDate: visitDateRange?.end,
-      minPrice: feeRange?.minPrice,
-      maxPrice: feeRange?.maxPrice,
-      order: selectedSort.serverOrder
-    )
+    var condition = filterCondition(regions: regionSelections, fee: feeRange, visitDate: visitDateRange)
+    condition.order = selectedSort.serverOrder
+    return condition
   }
 
   // MARK: - life cycle
@@ -144,8 +118,15 @@ final class ReportModelData {
     await loadFirstPage()
   }
 
-  func toggleUpcoming() {
+  func toggleUpcoming() async {
     isUpcomingIncluded.toggle()
+    await reload()
+  }
+
+  /// 당겨서 새로고침. 남은 자리는 실시간으로 오지 않아 이때와 화면 진입 때 갱신된다.
+  func refresh() async {
+    await loadCrewLeaderStatus()
+    await loadFirstPage()
   }
 
   func selectSort(_ sort: ReportCrewSortType) async {
@@ -158,6 +139,7 @@ final class ReportModelData {
   func beginRegionEdit() {
     regionDraft = regionSelections
     focusedRegionID = regionSelections.first?.provinceID ?? regions.first?.id
+    previewRegionDraft()
   }
 
   func focusRegion(id: String?) {
@@ -165,6 +147,7 @@ final class ReportModelData {
     // 전국은 지역 조건을 모두 푸는 것과 같다.
     if id == nil {
       regionDraft = []
+      previewRegionDraft()
     }
   }
 
@@ -172,6 +155,7 @@ final class ReportModelData {
   func toggleRegion(_ selection: ReportCrewRegionSelection) {
     if let index = regionDraft.firstIndex(of: selection) {
       regionDraft.remove(at: index)
+      previewRegionDraft()
       return
     }
     regionDraft.removeAll { other in
@@ -179,10 +163,27 @@ final class ReportModelData {
       return selection.districtID == nil || other.districtID == nil
     }
     regionDraft.append(selection)
+    previewRegionDraft()
   }
 
   func resetRegionDraft() {
     regionDraft = []
+    previewRegionDraft()
+  }
+
+  // MARK: - 필터 시트 건수
+
+  /// 지역 시트에서 고르는 중인 값으로 건수를 다시 센다.
+  func previewRegionDraft() {
+    preview(filterCondition(regions: regionDraft, fee: feeRange, visitDate: visitDateRange))
+  }
+
+  func previewFee(_ range: ReportCrewFeeRange) {
+    preview(filterCondition(regions: regionSelections, fee: range.isAll ? nil : range, visitDate: visitDateRange))
+  }
+
+  func previewVisitDate(_ range: ReportCrewDateRange?) {
+    preview(filterCondition(regions: regionSelections, fee: feeRange, visitDate: range))
   }
 
   func applyRegion() async {
@@ -240,6 +241,7 @@ final class ReportModelData {
       // 화면을 떠나 .task 가 취소된 경우는 실패가 아니라 목록을 지우거나 alert 를 띄우지 않는다.
       guard requestID == latestRequestID, !Self.isCancellation(error) else { return }
       crewList = []
+      totalCount = nil
       hasNext = false
       self.error = error.toMercuryError() ?? MercuryError(.unknown)
     }
@@ -250,6 +252,37 @@ final class ReportModelData {
     crewList = append ? crewList + items : items
     nextCursor = page.cursor
     hasNext = page.hasNext
+    if !append {
+      totalCount = page.totalCount
+    }
+  }
+
+  private func filterCondition(
+    regions: [ReportCrewRegionSelection],
+    fee: ReportCrewFeeRange?,
+    visitDate: ReportCrewDateRange?
+  ) -> CrewScheduleSearchCondition {
+    CrewScheduleSearchCondition(
+      regions: regions.map { CrewScheduleRegion(province: $0.provinceName, city: $0.districtName) },
+      fromDate: visitDate?.start,
+      toDate: visitDate?.end,
+      minPrice: fee?.minPrice,
+      maxPrice: fee?.maxPrice,
+      includeUpcoming: isUpcomingIncluded
+    )
+  }
+
+  /// 슬라이더를 끄는 동안 요청이 몰리지 않게 잠깐 기다렸다가 마지막 조건만 센다.
+  private func preview(_ condition: CrewScheduleSearchCondition) {
+    previewTask?.cancel()
+    previewCount = nil
+    previewTask = Task { @MainActor [weak self] in
+      try? await Task.sleep(for: .milliseconds(250))
+      guard !Task.isCancelled, let self else { return }
+      let count = try? await self.crewScheduleUsecase.countSchedules(condition: condition)
+      guard !Task.isCancelled else { return }
+      self.previewCount = count
+    }
   }
 
   private static func isCancellation(_ error: Error) -> Bool {

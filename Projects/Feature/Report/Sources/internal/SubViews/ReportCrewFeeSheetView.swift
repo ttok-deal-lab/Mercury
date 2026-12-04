@@ -10,17 +10,25 @@ import SwiftUI
 import AppFoundation
 import UIComponent
 
-/// 참가비 시트 (v3 A5). 버튼을 눌러야 적용된다.
+/// 참가비 시트 (A5). 버튼을 눌러야 적용된다.
 struct ReportCrewFeeSheetView: View {
 
   @State private var priceRange: ClosedRange<Double>
   let applyTitle: String
+  /// 고르는 중인 범위가 바뀔 때마다 불린다 (하단 버튼 건수 갱신용).
+  let onChange: (ReportCrewFeeRange) -> Void
   let onApply: (ReportCrewFeeRange) -> Void
 
-  init(initialRange: ReportCrewFeeRange?, applyTitle: String, onApply: @escaping (ReportCrewFeeRange) -> Void) {
+  init(
+    initialRange: ReportCrewFeeRange?,
+    applyTitle: String,
+    onChange: @escaping (ReportCrewFeeRange) -> Void,
+    onApply: @escaping (ReportCrewFeeRange) -> Void
+  ) {
     let range = initialRange ?? .all
     self._priceRange = State(initialValue: Double(range.lower)...Double(range.upper))
     self.applyTitle = applyTitle
+    self.onChange = onChange
     self.onApply = onApply
   }
 
@@ -71,6 +79,9 @@ struct ReportCrewFeeSheetView: View {
       .padding(.vertical, 12)
     }
     .dynamicSheet()
+    .onChange(of: priceRange, initial: true) {
+      onChange(feeRange)
+    }
   }
 
   // MARK: - private method

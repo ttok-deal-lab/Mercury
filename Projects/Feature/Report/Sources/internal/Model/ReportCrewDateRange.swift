@@ -20,10 +20,10 @@ struct ReportCrewDateRange: Equatable {
     return formatter
   }()
 
-  /// 필터 칩 이름. 예) 10.24 · 10.24 ~ 10.31
+  /// 필터 칩 이름. 예) 10.24, 기간이면 10.24~10.31 (물결표는 붙여 쓴다)
   func title(calendar: Calendar) -> String {
     let start = Self.chipFormatter.string(from: start)
     guard !calendar.isDate(self.start, inSameDayAs: end) else { return start }
-    return L10n.reportCrewListRange(start, Self.chipFormatter.string(from: end))
+    return L10n.crewFormatRange(start, Self.chipFormatter.string(from: end))
   }
 }
