@@ -358,3 +358,4 @@
 "crew_action_edit_post" = "모집 글 수정";
 "crew_action_complete" = "임장 완료 처리";
 "crew_action_register_report" = "크루장 보고서 등록";
+"crew_format_range" = "%@~%@";

@@ -357,3 +357,4 @@
 "crew_action_edit_post" = "Edit post";
 "crew_action_complete" = "Mark as completed";
 "crew_action_register_report" = "Upload leader report";
+"crew_format_range" = "%@~%@";

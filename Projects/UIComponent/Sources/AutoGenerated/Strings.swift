@@ -226,6 +226,10 @@ public enum L10n {
   public static func crewFormatPoint(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_format_point", String(describing: p1), fallback: "%@P")
   }
+  /// %@~%@
+  public static func crewFormatRange(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_range", String(describing: p1), String(describing: p2), fallback: "%@~%@")
+  }
   /// %@(%@%%)
   public static func crewFormatRefundRate(_ p1: Any, _ p2: Any) -> String {
     return L10n.tr("Localizable", "crew_format_refund_rate", String(describing: p1), String(describing: p2), fallback: "%@(%@%%)")
