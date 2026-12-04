@@ -65,13 +65,13 @@ struct CrewDetailMeetingPlaceView<LocationPicker: LocationPickerMapViewable>: Vi
     Button {
       onCopyAddress(address)
     } label: {
-      HStack(spacing: 4) {
+      HStack(spacing: 6) {
         Asset.Images.copy.image
           .resizable()
           .frame(width: 16, height: 16)
 
         Text(L10n.crewDetailCopyAddress)
-          .fonts(CrewButtonSizeType.regular.font)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
       }
       .frame(maxWidth: .infinity, minHeight: CrewButtonSizeType.regular.height)

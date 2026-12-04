@@ -41,11 +41,11 @@ struct CrewApplySheetView: View {
       Rectangle()
         .fill(Asset.Colors.neutralWeak.color)
         .frame(height: 1)
-        .padding(.vertical, 20)
+        .padding(.vertical, 24)
 
       HStack(spacing: 16) {
         Text(L10n.crewApplyCount)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
 
         Spacer(minLength: 0)
@@ -55,7 +55,7 @@ struct CrewApplySheetView: View {
 
       HStack(alignment: .firstTextBaseline, spacing: 16) {
         Text(L10n.reportCrewListFee)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
         Spacer(minLength: 0)
@@ -67,7 +67,7 @@ struct CrewApplySheetView: View {
       .padding(.top, 24)
 
       guide()
-        .padding(.top, 20)
+        .padding(.top, 16)
 
       CrewButtonView(title: L10n.crewActionApply, isEnabled: !modelData.isApplying) {
         Task { await apply() }
@@ -75,6 +75,7 @@ struct CrewApplySheetView: View {
       .padding(.top, 28)
     }
     .padding(.horizontal, 20)
+    .padding(.top, 16)
     .dynamicSheet(cornerRadius: 16)
     // 시스템 시트의 반투명 배경이 둘레에 비치지 않게 시트 전체를 흰색으로 칠한다.
     .presentationBackground(Asset.Colors.neutralWhite.color)
@@ -97,14 +98,14 @@ struct CrewApplySheetView: View {
           .frame(width: 24, height: 24)
       }
     }
-    .padding(.bottom, 20)
+    .padding(.bottom, 24)
   }
 
   /// 예) 봉천동 아파트 3곳 같이 임장해요 ↵ 10.25(일) 10:00   크루원 4/10명
   private func crewSummary() -> some View {
     VStack(alignment: .leading, spacing: 4) {
       Text(modelData.schedule.title)
-        .fonts(.bodySmallBold)
+        .fonts(.bodyMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
         .lineLimit(1)
 
@@ -112,12 +113,12 @@ struct CrewApplySheetView: View {
       HStack(spacing: 10) {
         if let meetingStartAt = modelData.schedule.meetingStartAt {
           Text(CrewFormat.listDateTime(meetingStartAt))
-            .fonts(.bodyMicroMedium)
+            .fonts(.bodyMiniMedium)
             .foregroundStyle(Asset.Colors.neutral.color)
         }
 
         Text(CrewFormat.crewMember(current: modelData.schedule.currentParticipants, capacity: modelData.schedule.maxParticipants))
-          .fonts(.bodyMicroRegular)
+          .fonts(.bodyMiniRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
     }
@@ -130,11 +131,15 @@ struct CrewApplySheetView: View {
         modelData.decrease()
       }
 
+      stepperDivider()
+
       Text("\(modelData.participantCount)")
-        .fonts(.bodySmallBold)
+        .fonts(.bodyMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
         .monospacedDigit()
-        .frame(width: 40)
+        .frame(width: 44)
+
+      stepperDivider()
 
       stepButton(systemName: "plus", isEnabled: modelData.participantCount < modelData.maxCount) {
         modelData.increase()
@@ -152,21 +157,27 @@ struct CrewApplySheetView: View {
       Image(systemName: systemName)
         .font(.system(size: 16, weight: .regular))
         .foregroundStyle(isEnabled ? Asset.Colors.neutral.color : Asset.Colors.neutralMuted.color)
-        .frame(width: 44, height: 44)
+        .frame(width: 40, height: 44)
     }
     .disabled(!isEnabled)
   }
 
+  private func stepperDivider() -> some View {
+    Rectangle()
+      .fill(Asset.Colors.neutralMuted.color)
+      .frame(width: 1, height: 28)
+  }
+
   /// 유료는 30분 안에 결제해야 확정되고, 무료는 신청하면 바로 확정된다.
   private func guide() -> some View {
-    HStack(spacing: 6) {
+    HStack(spacing: 10) {
       Image(systemName: "clock")
         .font(.system(size: 13, weight: .regular))
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .frame(width: 16, height: 16)
 
       Text(modelData.schedule.cost > 0 ? L10n.crewApplyPayGuide : L10n.crewApplyFreeGuide)
-        .fonts(.bodyMicroRegular)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
     }
     .frame(maxWidth: .infinity, alignment: .leading)

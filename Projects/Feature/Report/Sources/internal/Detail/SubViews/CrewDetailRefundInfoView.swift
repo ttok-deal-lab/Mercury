@@ -16,7 +16,7 @@ struct CrewDetailRefundInfoView: View {
   let reasonText: String?
 
   var body: some View {
-    HStack(alignment: .top, spacing: 8) {
+    HStack(alignment: .top, spacing: 10) {
       // 앱 에셋의 카드 아이콘은 색이 채워진 그림이라, 와이어프레임의 선 아이콘과 같은 시스템 심볼을 쓴다.
       Image(systemName: "creditcard")
         .font(.system(size: 12, weight: .regular))
@@ -34,7 +34,7 @@ struct CrewDetailRefundInfoView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .padding(.horizontal, 16)
-    .padding(.vertical, 14)
+    .padding(.vertical, 12)
     .background(Asset.Colors.neutralLight.color)
     .clipShape(RoundedRectangle(cornerRadius: 8))
   }
@@ -43,7 +43,7 @@ struct CrewDetailRefundInfoView: View {
 
   private func line(_ text: String) -> some View {
     Text(text)
-      .fonts(.bodyMicroRegular)
+      .fonts(.bodyMiniRegular)
       .foregroundStyle(Asset.Colors.neutralSubtler.color)
       .fixedSize(horizontal: false, vertical: true)
   }

@@ -24,7 +24,7 @@ struct MyCrewSummarySectionView: View {
   var body: some View {
     VStack(spacing: .zero) {
       if let item = modelData.firstItem {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 20) {
           header()
 
           MyCrewCardView(
@@ -34,8 +34,8 @@ struct MyCrewSummarySectionView: View {
           )
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 20)
+        .padding(.top, 24)
+        .padding(.bottom, 24)
       }
     }
     .loading(modelData.isLoading)
@@ -62,11 +62,11 @@ struct MyCrewSummarySectionView: View {
         push(.myCrew)
       } label: {
         Text(L10n.crewMycrewTitle)
-          .fonts(.bodyMicroMedium)
+          .fonts(.bodyMicroRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
     }
-    .fonts(.bodyLargeBold)
+    .fonts(.titleMediumBold)
   }
 
   private func handle(_ action: CrewCardActionType, item: MyCrewCardItem) {

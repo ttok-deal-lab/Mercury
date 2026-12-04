@@ -20,16 +20,18 @@ struct MyCrewTileView: View {
     Button(action: onTap) {
       VStack(spacing: 4) {
         Text(title)
-          .fonts(.bodyMicroRegular)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
           .lineLimit(1)
+          .minimumScaleFactor(0.8)
 
         Text("\(count)")
           .fonts(.titleMediumBold)
           .foregroundStyle(Asset.Colors.neutral.color)
       }
       .frame(maxWidth: .infinity)
-      .padding(.vertical, 12)
+      .padding(.top, 12)
+      .padding(.bottom, 10)
       .background(Asset.Colors.neutralLight.color)
       .clipShape(RoundedRectangle(cornerRadius: 8))
     }

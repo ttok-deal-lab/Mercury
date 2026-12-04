@@ -51,9 +51,9 @@ struct CrewCancelJoinView: View {
         ScrollView(.vertical) {
           VStack(alignment: .leading, spacing: .zero) {
             refundSection(preview)
-            sectionDivider()
+            CrewDetailDividerView()
             policySection(preview.policy)
-            sectionDivider()
+            CrewDetailDividerView()
             CrewCancelReasonView(
               selected: modelData.reason,
               note: modelData.note,
@@ -62,7 +62,8 @@ struct CrewCancelJoinView: View {
               onNoteChange: modelData.updateNote,
               isNoteFocused: $isNoteFocused
             )
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
           }
           // 빈 곳을 누르면 입력을 마친다.
           .contentShape(Rectangle())
@@ -104,12 +105,12 @@ struct CrewCancelJoinView: View {
   // MARK: - private method
 
   private func refundSection(_ preview: CrewRefundPreview) -> some View {
-    VStack(spacing: 12) {
+    VStack(spacing: 16) {
       VStack(spacing: .zero) {
-        VStack(alignment: .trailing, spacing: 4) {
+        VStack(alignment: .trailing, spacing: 2) {
           HStack(alignment: .firstTextBaseline, spacing: 16) {
             Text(L10n.crewCancelRefundAmount)
-              .fonts(.bodySmallMedium)
+              .fonts(.bodySmallRegular)
               .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
             Spacer(minLength: 0)
@@ -147,7 +148,9 @@ struct CrewCancelJoinView: View {
 
       feeGuide()
     }
-    .padding(20)
+    .padding(.horizontal, 20)
+    .padding(.top, 16)
+    .padding(.bottom, 24)
   }
 
   /// 예) 참가비 30,000원의 50%, 비율만 primary
@@ -177,7 +180,7 @@ struct CrewCancelJoinView: View {
   }
 
   private func feeGuide() -> some View {
-    HStack(alignment: .top, spacing: 8) {
+    HStack(alignment: .top, spacing: 10) {
       Image(systemName: "p.circle")
         .font(.system(size: 12, weight: .regular))
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
@@ -185,7 +188,7 @@ struct CrewCancelJoinView: View {
 
       // 쉼표가 든 문구는 시트에 쉼표를 넣을 수 없어 두 키를 잇는다.
       Text([L10n.crewCancelFeeGuideFirst, L10n.crewCancelFeeGuideSecond].joined(separator: ",\n"))
-        .fonts(.bodyMicroRegular)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -198,40 +201,35 @@ struct CrewCancelJoinView: View {
 
   /// 환불 기준. 지금 해당하는 구간의 비율을 primary 로 강조한다.
   private func policySection(_ policy: [CrewRefundTier]) -> some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 20) {
       Text(L10n.crewCancelPolicy)
-        .fonts(.bodyLargeBold)
+        .fonts(.titleMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
 
-      VStack(spacing: 14) {
+      VStack(spacing: 20) {
         ForEach(Array(policy.enumerated()), id: \.offset) { _, tier in
           HStack {
             Text(tier.label)
-              .fonts(.bodySmallRegular)
+              .fonts(.bodyMediumRegular)
               .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
             Spacer(minLength: 0)
 
             Text("\(tier.rate)%")
-              .fonts(tier.isApplied ? .bodySmallBold : .bodySmallRegular)
+              .fonts(tier.isApplied ? .bodyMediumBold : .bodyMediumRegular)
               .foregroundStyle(tier.isApplied ? Asset.Colors.primary.color : Asset.Colors.neutral.color)
           }
         }
       }
     }
-    .padding(20)
-  }
-
-  private func sectionDivider() -> some View {
-    Rectangle()
-      .fill(Asset.Colors.neutralLight.color)
-      .frame(height: 8)
+    .padding(.horizontal, 20)
+    .padding(.vertical, 24)
   }
 
   private func row(label: String, value: String, isEmphasized: Bool = false) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 16) {
       Text(label)
-        .fonts(.bodySmallMedium)
+        .fonts(.bodySmallRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
       Spacer(minLength: 0)

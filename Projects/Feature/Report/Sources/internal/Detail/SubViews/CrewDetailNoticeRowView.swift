@@ -31,8 +31,8 @@ struct CrewDetailNoticeRowView: View {
           .resizable()
           .frame(width: 16, height: 16)
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 13)
+      .padding(.horizontal, 12)
+      .frame(height: 48)
       .background(Asset.Colors.neutralLight.color)
       .clipShape(RoundedRectangle(cornerRadius: 8))
     }

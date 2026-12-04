@@ -24,10 +24,10 @@ struct CrewCancelReasonView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: .zero) {
       titleText
-        .fonts(.bodyLargeBold)
-        .padding(.bottom, 16)
+        .fonts(.titleMediumBold)
+        .padding(.bottom, 20)
 
-      VStack(alignment: .leading, spacing: 14) {
+      VStack(alignment: .leading, spacing: 18) {
         ForEach(CrewCancelReasonType.allCases, id: \.self) { reason in
           option(reason)
         }
@@ -60,13 +60,11 @@ struct CrewCancelReasonView: View {
     Button {
       onSelect(reason)
     } label: {
-      HStack(spacing: 10) {
-        (selected == reason ? Asset.Images.roundCheck.image : Asset.Images.radioUncheck.image)
-          .resizable()
-          .frame(width: 22, height: 22)
+      HStack(spacing: 12) {
+        radioIcon(isOn: selected == reason)
 
         Text(title(of: reason))
-          .fonts(.bodySmallRegular)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
 
         Spacer(minLength: 0)
@@ -74,6 +72,20 @@ struct CrewCancelReasonView: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+  }
+
+  /// 고른 사유는 파란 체크, 고르지 않은 사유는 빈 원 (와이어프레임 Controls/Radio)
+  @ViewBuilder
+  private func radioIcon(isOn: Bool) -> some View {
+    if isOn {
+      Asset.Images.roundCheck.image
+        .resizable()
+        .frame(width: 20, height: 20)
+    } else {
+      Circle()
+        .stroke(Asset.Colors.neutralMuted.color, lineWidth: 1.5)
+        .frame(width: 20, height: 20)
+    }
   }
 
   private func noteField() -> some View {

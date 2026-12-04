@@ -27,12 +27,12 @@ struct CrewNoticeRowView: View {
       HStack(spacing: 8) {
         Text(authorName)
           .fonts(.bodyMiniMedium)
-          .foregroundStyle(Asset.Colors.neutralSubtler.color)
+          .foregroundStyle(Asset.Colors.neutral.color)
 
         if let createdAt = notice.createdAt {
           Text(CrewFormat.relativeTime(createdAt))
             .fonts(.bodyMiniRegular)
-            .foregroundStyle(Asset.Colors.neutralSubtle.color)
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
       }
     }

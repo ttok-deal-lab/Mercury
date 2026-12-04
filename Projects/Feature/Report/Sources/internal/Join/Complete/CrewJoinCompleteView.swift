@@ -37,20 +37,20 @@ struct CrewJoinCompleteView: View {
         VStack(spacing: .zero) {
           Asset.Images.successBlue.image
             .resizable()
-            .frame(width: 48, height: 48)
-            .padding(.top, 72)
-            .padding(.bottom, 16)
+            .frame(width: 60, height: 60)
+            .padding(.top, 120)
+            .padding(.bottom, 20)
 
           Text(L10n.crewJoinDoneTitle)
             .fonts(.titleLargeBold)
             .foregroundStyle(Asset.Colors.neutral.color)
-            .padding(.bottom, 6)
+            .padding(.bottom, 8)
 
           Text(L10n.crewJoinDoneDesc)
-            .fonts(.bodyMiniRegular)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .multilineTextAlignment(.center)
-            .padding(.bottom, 28)
+            .padding(.bottom, 40)
 
           if let schedule = modelData.schedule {
             paymentBox(schedule)
@@ -90,10 +90,10 @@ struct CrewJoinCompleteView: View {
   /// 결제 금액과 크루원 n/정원, 그 아래 크루, 임장일, 결제수단, 포인트 사용
   private func paymentBox(_ schedule: CrewSchedule) -> some View {
     VStack(spacing: .zero) {
-      VStack(alignment: .trailing, spacing: 4) {
+      VStack(alignment: .trailing, spacing: 2) {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
           Text(L10n.crewPayAmount)
-            .fonts(.bodySmallMedium)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
           Spacer(minLength: 0)
@@ -104,7 +104,7 @@ struct CrewJoinCompleteView: View {
         }
 
         crewMemberText(schedule)
-          .fonts(.bodyMicroMedium)
+          .fonts(.bodyMicroRegular)
       }
       .padding(16)
 
@@ -148,7 +148,7 @@ struct CrewJoinCompleteView: View {
   private func row(label: String, value: String, isEmphasized: Bool = false) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 16) {
       Text(label)
-        .fonts(.bodySmallMedium)
+        .fonts(.bodySmallRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
       Spacer(minLength: 0)

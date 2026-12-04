@@ -19,7 +19,7 @@ struct MyCrewChipView: View {
   var body: some View {
     Button(action: onTap) {
       Text(title)
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(isSelected ? Asset.Colors.neutralWhite.color : Asset.Colors.neutral.color)
         .padding(.horizontal, 12)
         .frame(height: 34)
@@ -28,7 +28,7 @@ struct MyCrewChipView: View {
         .overlay {
           if !isSelected {
             Capsule()
-              .stroke(Asset.Colors.neutralWeak.color, lineWidth: 1)
+              .stroke(Asset.Colors.neutralMuted.color, lineWidth: 1)
           }
         }
     }

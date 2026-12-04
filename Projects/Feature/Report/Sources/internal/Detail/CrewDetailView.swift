@@ -145,7 +145,10 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
           if modelData.refundText != nil || modelData.cancelReasonText != nil {
             CrewDetailRefundInfoView(refundText: modelData.refundText, reasonText: modelData.cancelReasonText)
               .padding(.horizontal, 20)
-              .padding(.bottom, 20)
+              .padding(.bottom, 24)
+
+            // 취소 기록은 환불 안내와 탭 사이를 굵은 선으로 나눈다 (C2-4).
+            CrewDetailDividerView()
           }
 
           tabBar(proxy: proxy)

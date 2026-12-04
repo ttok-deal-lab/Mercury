@@ -36,9 +36,7 @@ struct MyCrewView: View {
         LazyVStack(spacing: .zero, pinnedViews: [.sectionHeaders]) {
           tiles()
 
-          Rectangle()
-            .fill(Asset.Colors.neutralLight.color)
-            .frame(height: 8)
+          CrewDetailDividerView()
 
           Section {
             content()
@@ -78,7 +76,7 @@ struct MyCrewView: View {
       }
     }
     .padding(.horizontal, 20)
-    .padding(.top, 8)
+    .padding(.top, 16)
     .padding(.bottom, 20)
   }
 

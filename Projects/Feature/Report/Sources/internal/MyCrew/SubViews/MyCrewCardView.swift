@@ -32,13 +32,14 @@ struct MyCrewCardView: View {
         Rectangle()
           .fill(Asset.Colors.neutralWeak.color)
           .frame(height: 1)
-          .padding(.vertical, 14)
+          .padding(.top, 14)
+          .padding(.bottom, 12)
 
         statusLines()
 
         if !item.actions.isEmpty {
           actionButtons()
-            .padding(.top, statusLineCount > 0 ? 12 : 0)
+            .padding(.top, statusLineCount > 0 ? 10 : 0)
         }
       }
     }
@@ -152,7 +153,7 @@ struct MyCrewCardView: View {
   }
 
   private func statusLines() -> some View {
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: .zero) {
       ForEach(Array(statusTexts.enumerated()), id: \.offset) { _, text in
         text
           .fonts(.bodyMicroRegular)

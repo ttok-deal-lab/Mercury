@@ -46,9 +46,9 @@ struct CrewPaymentView: View {
         ScrollView(.vertical) {
           VStack(alignment: .leading, spacing: .zero) {
             header(summary)
-            sectionDivider()
+            CrewDetailDividerView()
             pointSection()
-            sectionDivider()
+            CrewDetailDividerView()
             agreementSection()
           }
           // 숫자 키패드에는 닫기 키가 없어 빈 곳을 누르면 입력을 마친다.
@@ -110,36 +110,30 @@ struct CrewPaymentView: View {
     VStack(alignment: .leading, spacing: .zero) {
       if let expiresAt = summary.expiresAt {
         CrewCountdownLabelView(countdown: .payment(dueAt: expiresAt), size: .large)
-          .padding(.bottom, 10)
+          .padding(.bottom, 14)
       }
 
       Text(modelData.isAllPoint ? L10n.crewPayTitlePoint(CrewFormat.point(modelData.usePoint)) : L10n.crewPayTitleWon(CrewFormat.won(modelData.cashAmount)))
-        .fonts(.headingMiniBold)
-        .foregroundStyle(Asset.Colors.neutral.color)
-        .padding(.bottom, 16)
+        .fonts(.headingSmallBold)
+        .foregroundStyle(Asset.Colors.neutralContrast.color)
+        .padding(.bottom, 20)
 
       Text(summary.title)
-        .fonts(.bodySmallBold)
+        .fonts(.bodyMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
         .lineLimit(1)
 
       if let subtitle = summary.subtitle {
         Text(subtitle)
-          .fonts(.bodyMicroRegular)
+          .fonts(.bodyMiniRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
           .padding(.top, 4)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, 20)
-    .padding(.top, 8)
+    .padding(.top, 24)
     .padding(.bottom, 24)
-  }
-
-  private func sectionDivider() -> some View {
-    Rectangle()
-      .fill(Asset.Colors.neutralLight.color)
-      .frame(height: 8)
   }
 
   private func pointSection() -> some View {
@@ -152,7 +146,7 @@ struct CrewPaymentView: View {
         Spacer(minLength: 0)
 
         Text(L10n.crewPayPointBalance(CrewFormat.point(modelData.balance)))
-          .fonts(.bodyMicroRegular)
+          .fonts(.bodyMiniRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
       .padding(.bottom, 12)
@@ -165,10 +159,10 @@ struct CrewPaymentView: View {
           modelData.useAllPoint()
         } label: {
           Text(L10n.crewPayPointUseAll)
-            .fonts(.bodyMiniMedium)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.neutral.color)
-            .padding(.horizontal, 14)
-            .frame(height: 48)
+            .padding(.horizontal, 12)
+            .frame(height: 44)
             .background(Asset.Colors.neutralWeak.color)
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
@@ -178,15 +172,16 @@ struct CrewPaymentView: View {
       Text([L10n.crewPayPointGuideRate, L10n.crewPayPointGuideUnit].joined(separator: ", "))
         .fonts(.bodyMicroRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
-        .padding(.top, 8)
+        .padding(.top, 10)
 
       amountSummary()
-        .padding(.top, 20)
+        .padding(.top, 24)
 
       guide()
-        .padding(.top, 12)
+        .padding(.top, 16)
     }
-    .padding(20)
+    .padding(.horizontal, 20)
+    .padding(.vertical, 24)
   }
 
   private func pointField() -> some View {
@@ -219,10 +214,14 @@ struct CrewPaymentView: View {
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
     }
     .padding(.horizontal, 16)
-    .frame(height: 48)
+    .frame(height: 46)
+    .background(Asset.Colors.neutralLight.color)
+    .clipShape(RoundedRectangle(cornerRadius: 8))
     .overlay {
-      RoundedRectangle(cornerRadius: 8)
-        .stroke(isPointFocused ? Asset.Colors.primary.color : Asset.Colors.neutralMuted.color, lineWidth: 1)
+      if isPointFocused {
+        RoundedRectangle(cornerRadius: 8)
+          .stroke(Asset.Colors.primary.color, lineWidth: 1)
+      }
     }
   }
 
@@ -231,7 +230,7 @@ struct CrewPaymentView: View {
     VStack(spacing: .zero) {
       HStack(alignment: .firstTextBaseline) {
         Text(L10n.crewPayAmount)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
         Spacer(minLength: 0)
@@ -242,7 +241,7 @@ struct CrewPaymentView: View {
       }
       .padding(16)
 
-      VStack(spacing: 10) {
+      VStack(spacing: 12) {
         summaryRow(label: L10n.reportCrewListFee, value: CrewFormat.won(modelData.summary?.amount ?? 0))
         // 쓴 포인트가 없으면 부호 없이 0P 로 둔다.
         summaryRow(
@@ -263,27 +262,27 @@ struct CrewPaymentView: View {
   private func summaryRow(label: String, value: String) -> some View {
     HStack {
       Text(label)
-        .fonts(.bodyMiniRegular)
+        .fonts(.bodySmallRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
       Spacer(minLength: 0)
 
       Text(value)
-        .fonts(.bodyMiniRegular)
+        .fonts(.bodySmallRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
     }
   }
 
   /// 결제창 안내. 포인트로 전액이면 결제창 없이 확정된다고 알린다 (B4-1).
   private func guide() -> some View {
-    HStack(alignment: .top, spacing: 8) {
+    HStack(alignment: .top, spacing: 10) {
       Image(systemName: modelData.isAllPoint ? "checkmark" : "creditcard")
         .font(.system(size: 12, weight: .regular))
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .frame(width: 16, height: 18)
 
       Text(modelData.isAllPoint ? L10n.crewPayAllPointGuide : L10n.crewPayMethodGuide)
-        .fonts(.bodyMicroRegular)
+        .fonts(.bodyMiniRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -295,27 +294,27 @@ struct CrewPaymentView: View {
   }
 
   private func agreementSection() -> some View {
-    VStack(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: 16) {
       Button {
         isPointFocused = false
         modelData.toggleAllAgreements()
       } label: {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
           checkIcon(isOn: modelData.isAllAgreed, size: 24)
 
           Text(L10n.crewPayAgreeAll)
-            .fonts(.bodyMediumBold)
+            .fonts(.bodyLargeBold)
             .foregroundStyle(Asset.Colors.neutral.color)
         }
       }
       .buttonStyle(.plain)
-      .padding(.bottom, 4)
 
       ForEach(CrewPaymentAgreementType.allCases, id: \.self) { agreement in
         agreementRow(agreement)
       }
     }
-    .padding(20)
+    .padding(.horizontal, 20)
+    .padding(.vertical, 24)
   }
 
   private func agreementRow(_ agreement: CrewPaymentAgreementType) -> some View {
@@ -324,15 +323,17 @@ struct CrewPaymentView: View {
         isPointFocused = false
         modelData.toggle(agreement)
       } label: {
-        HStack(spacing: 10) {
+        HStack(spacing: .zero) {
           checkIcon(isOn: modelData.agreements.contains(agreement), size: 20)
+            .padding(.trailing, 12)
 
           Text(L10n.crewPayAgreeRequired)
-            .fonts(.bodyMiniMedium)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.neutral.color)
+            .padding(.trailing, 6)
 
           Text(agreement.title)
-            .fonts(.bodyMiniRegular)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .lineLimit(1)
 
