@@ -31,6 +31,10 @@ public struct ReportRoute: Hashable {
     case crewDetail(scheduleID: Int)
     /// 댓글 전체 (B1-3, 크루장은 E6-7). focusesInput 이면 들어오자마자 입력 칸에 커서를 둔다.
     case crewComments(scheduleID: Int, focusesInput: Bool)
+    /// 크루장 프로필 (B2). opensReviews 면 리뷰 탭(B2-2)으로 연다 (크루장 센터 '받은 리뷰').
+    case crewLeaderProfile(leaderUserID: Int, opensReviews: Bool = false)
+    /// 크루 상세를 보고서 탭 위치로 연다 (크루장 프로필의 완료된 임장 카드, B2-1)
+    case crewDetailReport(scheduleID: Int)
   }
   
   public func hash(into hasher: inout Hasher) {

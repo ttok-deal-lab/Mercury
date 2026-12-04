@@ -1,5 +1,5 @@
 //
-//  CrewCommentTextFieldView.swift
+//  CrewComposerFieldView.swift
 //  Report
 //
 //  Created by 최수훈 on 12/5/26.
@@ -9,8 +9,8 @@ import SwiftUI
 
 import UIComponent
 
-/// 댓글 입력 칸과 등록 버튼. 위 새 댓글 칸과 아래 답글, 수정 줄이 같이 쓴다.
-struct CrewCommentTextFieldView: View {
+/// 입력 칸과 등록 버튼. 댓글 위 새 댓글 칸과 아래 답글, 수정 줄이 같이 쓴다.
+struct CrewComposerFieldView: View {
 
   @Binding var text: String
   let placeholder: String

@@ -72,7 +72,7 @@ struct CrewCommentRowView: View {
           .lineLimit(1)
       }
 
-      CrewCommentAuthorLabelView(authorType: comment.authorType)
+      CrewAuthorLabelView(authorType: comment.authorType)
         .padding(.leading, 4)
 
       Spacer(minLength: 0)

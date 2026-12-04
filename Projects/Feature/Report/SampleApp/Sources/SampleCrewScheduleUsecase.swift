@@ -87,6 +87,10 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func fetchSchedule(id: Int) async throws -> CrewSchedule {
+    // 임장이 끝난 크루(크루장 프로필 B2-1, 리뷰 C9)는 따로 둔 샘플에서 찾는다.
+    if let schedule = SampleCrewCompletedFixture.schedule(id: id) {
+      return schedule
+    }
     if let schedule = SampleCrewDetailFixture.schedule(id: id) {
       return applyingOpenAlarm(schedule)
     }

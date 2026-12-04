@@ -146,6 +146,11 @@ struct ReportCrewItemView: View {
         Text(L10n.crewStatusRecruitClosed)
           .fonts(.bodyMicroRegular)
           .foregroundStyle(Asset.Colors.neutralSubtle.color)
+      } else if item.status == .completed {
+        // 크루장 프로필의 완료된 임장(B2-1): 참여한 사람 수와 다 찬 회색 막대
+        Text(CrewFormat.participated(item.currentCount))
+          .fonts(.bodyMicroRegular)
+          .foregroundStyle(Asset.Colors.neutralSubtle.color)
       } else if item.status == .upcoming {
         Text(CrewFormat.capacity(item.capacity))
           .fonts(.bodyMicroRegular)
@@ -164,7 +169,7 @@ struct ReportCrewItemView: View {
     CrewSeatBarView(
       filledRatio: item.status == .upcoming ? nil : item.filledRatio,
       isCritical: item.isSeatCritical,
-      isClosed: item.status == .success && footer == .leader
+      isClosed: (item.status == .success || item.status == .completed) && footer == .leader
     )
   }
 }

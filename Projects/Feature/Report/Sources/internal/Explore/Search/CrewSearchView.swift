@@ -114,8 +114,8 @@ struct CrewSearchView: View {
       guard let scheduleID = suggestion.scheduleId else { return }
       coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: scheduleID))))
     case .leader:
-      // 크루장 프로필(B2) 화면이 생기면 연결한다.
-      break
+      guard let leaderUserID = suggestion.crewLeaderUserId else { return }
+      coordinator.push(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: leaderUserID))))
     }
   }
 

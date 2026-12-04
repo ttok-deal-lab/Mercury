@@ -1,5 +1,5 @@
 //
-//  CrewCommentComposerView.swift
+//  CrewComposerBarView.swift
 //  Report
 //
 //  Created by 최수훈 on 12/5/26.
@@ -9,8 +9,8 @@ import SwiftUI
 
 import UIComponent
 
-/// 화면 아래 입력 줄. 크루장 답글(E6-7)과 내 댓글 수정에 쓴다.
-struct CrewCommentComposerView: View {
+/// 화면 아래 입력 줄. 크루장 답글(댓글 E6-7, 리뷰 B2-2)과 내 댓글 수정에 쓴다.
+struct CrewComposerBarView: View {
 
   let title: String
   @Binding var text: String
@@ -51,7 +51,7 @@ struct CrewCommentComposerView: View {
       .padding(.top, 8)
       .padding(.horizontal, 20)
 
-      CrewCommentTextFieldView(
+      CrewComposerFieldView(
         text: $text,
         placeholder: placeholder,
         buttonTitle: buttonTitle,

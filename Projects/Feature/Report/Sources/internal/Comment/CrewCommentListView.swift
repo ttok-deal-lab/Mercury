@@ -100,7 +100,7 @@ struct CrewCommentListView: View {
       }
 
       if modelData.compose != nil {
-        CrewCommentComposerView(
+        CrewComposerBarView(
           title: modelData.composeTitle,
           text: $modelData.composeText,
           placeholder: modelData.composePlaceholder,
@@ -143,7 +143,7 @@ struct CrewCommentListView: View {
 
   /// 크루장이 나를 차단했으면 입력 칸을 막고 그 이유를 보여준다.
   private func draftField() -> some View {
-    CrewCommentTextFieldView(
+    CrewComposerFieldView(
       text: $modelData.draft,
       placeholder: modelData.context.isBlockedByLeader ? L10n.crewCommentBlocked : L10n.crewDetailCommentPlaceholder,
       buttonTitle: L10n.crewCommentSubmit,

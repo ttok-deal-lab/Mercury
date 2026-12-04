@@ -70,6 +70,20 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         commentUsecase: crewUsecases.comment,
         communityUsecase: crewUsecases.community
       )
+    case .crewLeaderProfile(let leaderUserID, let opensReviews):
+      CrewLeaderProfileView(
+        leaderUserID: leaderUserID,
+        opensReviews: opensReviews,
+        crewLeaderUsecase: crewLeaderUsecase,
+        reviewUsecase: crewUsecases.review
+      )
+    case .crewDetailReport(let scheduleID):
+      CrewDetailView(
+        scheduleID: scheduleID,
+        crewScheduleUsecase: crewScheduleUsecase,
+        crewUsecases: crewUsecases,
+        initialSection: .report
+      )
     }
   }
 }

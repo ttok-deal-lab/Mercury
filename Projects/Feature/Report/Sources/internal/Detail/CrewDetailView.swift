@@ -30,13 +30,22 @@ struct CrewDetailView: View {
   /// 댓글 미리보기와 ⋯ 메뉴 (B1-3 과 같은 동작)
   @State private var commentPreview: CrewCommentListModelData
   private let crewUsecases: ReportCrewUsecases
+  /// 처음 열 때 보여줄 섹션 (크루장 프로필의 완료된 임장 카드는 보고서)
+  private let initialSection: CrewDetailSectionType
+  @State private var hasShownInitialSection = false
 
   private static let scrollSpace = "crewDetailScroll"
   private static let tabBarHeight: CGFloat = 50
 
-  init(scheduleID: Int, crewScheduleUsecase: CrewScheduleUsecasable, crewUsecases: ReportCrewUsecases) {
+  init(
+    scheduleID: Int,
+    crewScheduleUsecase: CrewScheduleUsecasable,
+    crewUsecases: ReportCrewUsecases,
+    initialSection: CrewDetailSectionType = .intro
+  ) {
     self.modelData = CrewDetailModelData(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
     self.crewUsecases = crewUsecases
+    self.initialSection = initialSection
     self.commentPreview = CrewCommentListModelData(
       scheduleID: scheduleID,
       loadsViewer: false,
@@ -145,7 +154,18 @@ struct CrewDetailView: View {
             .background(Asset.Colors.neutralWhite.color)
         }
       }
+      .task {
+        await showInitialSectionIfNeeded(proxy: proxy)
+      }
     }
+  }
+
+  /// 다른 섹션에서 시작해야 하면 처음 한 번만 그 섹션으로 내린다. 화면 높이를 잰 뒤에 내려야 탭 줄 아래에 맞는다.
+  private func showInitialSectionIfNeeded(proxy: ScrollViewProxy) async {
+    guard initialSection != .intro, !hasShownInitialSection else { return }
+    hasShownInitialSection = true
+    try? await Task.sleep(for: .milliseconds(300))
+    scroll(to: initialSection, proxy: proxy)
   }
 
   @ViewBuilder
@@ -155,7 +175,7 @@ struct CrewDetailView: View {
 
     CrewDetailDividerView()
     CrewDetailLeaderSectionView(leader: schedule.leader, intro: schedule.leaderIntro) {
-      // 크루장 프로필(B2) 화면이 생기면 연결한다.
+      coordinator.push(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: schedule.crewLeaderUserId))))
     }
 
     if modelData.hasTarget {

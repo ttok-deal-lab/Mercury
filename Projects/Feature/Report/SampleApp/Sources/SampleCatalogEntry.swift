@@ -80,6 +80,31 @@ extension SampleCatalogEntry {
           destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: 105, focusesInput: true))))
         )
       ]
+    ),
+    (
+      "크루장 프로필 (B2, B2-1, B2-2)",
+      [
+        SampleCatalogEntry(
+          id: "leaderProfile.recruiting",
+          title: "B2 크루장 프로필 (모집중)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.bongcheonKing.crewLeaderUserId))))
+        ),
+        SampleCatalogEntry(
+          id: "leaderProfile.reviews",
+          title: "B2-2 리뷰 (남의 프로필, 답글 달기 없음)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.bongcheonKing.crewLeaderUserId, opensReviews: true))))
+        ),
+        SampleCatalogEntry(
+          id: "leaderProfile.mine",
+          title: "B2-2 리뷰 (내 프로필, 답글 달기)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleSignInInformation.myUserID, opensReviews: true))))
+        ),
+        SampleCatalogEntry(
+          id: "leaderProfile.new",
+          title: "B2 신규 크루장 (리뷰 없음, SNS 없음)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.noryangjinNewbie.crewLeaderUserId))))
+        )
+      ]
     )
   ]
 

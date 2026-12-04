@@ -19,42 +19,26 @@ struct CrewCommentReplyRowView: View {
   let onMore: () -> Void
 
   var body: some View {
-    HStack(alignment: .top, spacing: 16) {
-      Asset.Images.person.image
-        .renderingMode(.template)
-        .resizable()
-        .scaledToFit()
-        .foregroundStyle(Asset.Colors.neutralWhite.color)
-        .padding(7)
-        .frame(width: 32, height: 32)
-        .background(Asset.Colors.neutralMuted.color)
-        .clipShape(Circle())
-
-      VStack(alignment: .leading, spacing: 4) {
-        HStack(spacing: 12) {
-          Text(reply.nickname)
-            .fonts(.bodyMiniBold)
-            .foregroundStyle(Asset.Colors.neutral.color)
-            .lineLimit(1)
-
-          CrewCommentAuthorLabelView(authorType: reply.authorType)
-        }
-        .frame(minHeight: 20)
-
-        CrewCommentContentTextView(comment: reply, font: .bodyMiniMedium)
-      }
-
+    CrewReplyBoxView(
+      name: reply.nickname,
+      authorType: reply.authorType,
+      content: content,
+      isContentMuted: reply.status != .active
+    ) {
       if showsMore {
         CrewCommentMoreButtonView(isMenuOpen: isMenuOpen, action: onMore)
           .padding(.top, -6)
           .padding(.trailing, -8)
       }
     }
-    .padding(.leading, 20)
-    .padding(.trailing, 16)
-    .padding(.vertical, 12)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Asset.Colors.neutralLight.color)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
+  }
+
+  /// 지운 답글, 가려진 답글은 서버가 빈 글로 보내 안내 문구로 바꾼다.
+  private var content: String {
+    switch reply.status {
+    case .active: reply.content
+    case .deleted: L10n.crewCommentDeleted
+    case .hidden: L10n.crewCommentHidden
+    }
   }
 }
