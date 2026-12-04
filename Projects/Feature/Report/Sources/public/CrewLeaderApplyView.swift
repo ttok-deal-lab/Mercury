@@ -30,10 +30,10 @@ public struct CrewLeaderApplyView: View {
       ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: .zero) {
           Text(L10n.crewLeaderGuideTitle)
-            .fonts(.headingMiniBold)
-            .foregroundStyle(Asset.Colors.neutral.color)
+            .fonts(.headingSmallBold)
+            .foregroundStyle(Asset.Colors.neutralContrast.color)
             .multilineTextAlignment(.leading)
-            .padding(.top, 12)
+            .padding(.top, 24)
             .padding(.bottom, 32)
           
           VStack(alignment: .leading, spacing: 24) {
@@ -41,7 +41,7 @@ public struct CrewLeaderApplyView: View {
             benefitRow(symbol: "doc.text", title: L10n.crewLeaderGuideReportTitle, description: L10n.crewLeaderGuideReportDesc)
             benefitRow(symbol: "checkmark", title: L10n.crewLeaderGuideReviewTitle, description: L10n.crewLeaderGuideReviewDesc)
           }
-          .padding(.bottom, 32)
+          .padding(.bottom, 24)
         }
         .padding(.horizontal, 20)
         
@@ -78,11 +78,11 @@ public struct CrewLeaderApplyView: View {
       
       VStack(alignment: .leading, spacing: 4) {
         Text(title)
-          .fonts(.bodySmallBold)
+          .fonts(.bodyMediumBold)
           .foregroundStyle(Asset.Colors.neutral.color)
         
         Text(description)
-          .fonts(.bodyMicroRegular)
+          .fonts(.bodyMiniRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -91,34 +91,37 @@ public struct CrewLeaderApplyView: View {
   
   /// 필수, 선택 항목은 신청 화면(D2)의 항목 이름 그대로. 나열은 쉼표로 잇는다.
   private func applicationInfo() -> some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 14) {
       Text(L10n.crewLeaderGuideInfo)
         .fonts(.titleMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
+        .padding(.bottom, 8)
       
       infoRow(
         label: L10n.crewLeaderGuideRequired,
-        items: [L10n.crewLeaderApplyName, L10n.crewLeaderApplyRegion, L10n.crewLeaderApplySns, L10n.crewLeaderApplyContact]
+        lines: [[L10n.crewLeaderApplyName, L10n.crewLeaderApplyRegion, L10n.crewLeaderApplySns, L10n.crewLeaderApplyContact]]
       )
+      // 피그마처럼 두 번째 항목 뒤에서 줄을 바꾼다.
       infoRow(
         label: L10n.crewLeaderGuideOptional,
-        items: [
-          L10n.crewLeaderApplyProfileImage, L10n.crewLeaderApplyIntro, L10n.crewLeaderApplyCareer,
-          L10n.crewLeaderApplyCertification, L10n.crewLeaderApplyPortfolio
+        lines: [
+          [L10n.crewLeaderApplyProfileImage, L10n.crewLeaderApplyIntro],
+          [L10n.crewLeaderApplyCareer, L10n.crewLeaderApplyCertification, L10n.crewLeaderApplyPortfolio]
         ]
       )
     }
   }
   
-  private func infoRow(label: String, items: [String]) -> some View {
+  /// lines: 줄마다 쉼표로 잇고, 줄 사이에도 쉼표를 남긴다.
+  private func infoRow(label: String, lines: [[String]]) -> some View {
     HStack(alignment: .top, spacing: 16) {
       Text(label)
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodySmallRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .frame(width: 36, alignment: .leading)
       
-      Text(items.joined(separator: ", "))
-        .fonts(.bodyMiniMedium)
+      Text(lines.map { $0.joined(separator: ", ") }.joined(separator: ",\n"))
+        .fonts(.bodySmallRegular)
         .foregroundStyle(Asset.Colors.neutral.color)
         .fixedSize(horizontal: false, vertical: true)
     }

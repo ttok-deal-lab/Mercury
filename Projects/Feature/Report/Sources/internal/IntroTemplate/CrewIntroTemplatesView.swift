@@ -35,7 +35,7 @@ struct CrewIntroTemplatesView: View {
         VStack(alignment: .leading, spacing: 12) {
           // 쉼표가 든 안내라 두 키를 이어 붙인다.
           Text([L10n.crewTemplateGuideLoad, L10n.crewTemplateGuideMax(modelData.list?.maxCount ?? 5)].joined(separator: ",\n"))
-            .fonts(.bodyMicroRegular)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .padding(.bottom, 8)
 
@@ -50,7 +50,8 @@ struct CrewIntroTemplatesView: View {
           }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 20)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
       }
 
       CrewBottomButtonBarView {
@@ -100,7 +101,7 @@ struct CrewIntroTemplatesView: View {
       Image(systemName: "ellipsis")
         .rotationEffect(.degrees(90))
         .font(.system(size: 14, weight: .semibold))
-        .foregroundStyle(Asset.Colors.neutralSubtle.color)
+        .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .frame(width: 24, height: 24)
     }
   }

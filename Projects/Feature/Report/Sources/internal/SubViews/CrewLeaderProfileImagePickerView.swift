@@ -38,16 +38,26 @@ struct CrewLeaderProfileImagePickerView: View {
             Asset.Colors.neutralLight.color
           }
         } else {
-          Asset.Images.camera.image
-            .renderingMode(.template)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 24, height: 24)
-            .foregroundStyle(Asset.Colors.neutralMuted.color)
+          // 피그마: 선 카메라 아이콘 (#aeb7bc)
+          Image(systemName: "camera")
+            .font(.system(size: 18))
+            .foregroundStyle(Asset.Colors.neutralSubtle.color)
         }
       }
       .frame(width: 72, height: 72)
       .clipShape(Circle())
+      .overlay(alignment: .bottomTrailing) {
+        // 사진이 있으면 오른쪽 아래 카메라 배지로 바꿀 수 있음을 알린다 (D7).
+        if previewImage != nil || existingURL != nil {
+          Image(systemName: "camera")
+            .font(.system(size: 11))
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
+            .frame(width: 24, height: 24)
+            .background(Circle().fill(Asset.Colors.neutralLight.color))
+            .overlay(Circle().stroke(Asset.Colors.neutralWhite.color, lineWidth: 1))
+            .offset(x: 2, y: 2)
+        }
+      }
     }
     .onChange(of: selectedItem) { _, newItem in
       guard let newItem else { return }

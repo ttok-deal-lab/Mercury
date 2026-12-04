@@ -23,7 +23,7 @@ struct CrewLeaderCenterMenuRowView: View {
     } label: {
       HStack(spacing: 4) {
         Text(title)
-          .fonts(.bodyLargeMedium)
+          .fonts(.bodyLargeRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
 
         Spacer()
@@ -34,9 +34,12 @@ struct CrewLeaderCenterMenuRowView: View {
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
 
-        Asset.Images.arrowRightNoShaftGray.image
+        Asset.Images.arrowRightNoShaft.image
+          .renderingMode(.template)
           .resizable()
-          .frame(width: 20, height: 20)
+          .scaledToFit()
+          .frame(width: 16, height: 16)
+          .foregroundStyle(Asset.Colors.neutralSubtle.color)
       }
       .padding(.horizontal, 20)
       .frame(height: 56)

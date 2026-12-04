@@ -16,7 +16,8 @@ struct ReportCrewItemView: View {
   var footer: ReportCrewCardFooterType = .leader
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    // 크루장 센터·운영 중 카드(피그마 D3-1, D4)는 구분선 위아래가 16
+    VStack(alignment: .leading, spacing: footer == .leader ? 12 : 16) {
       VStack(alignment: .leading, spacing: 8) {
         HStack(alignment: .center, spacing: 4) {
           CrewStatusLabelView(title: item.status.title, tone: item.status.tone)
@@ -79,7 +80,7 @@ struct ReportCrewItemView: View {
     HStack(spacing: 6) {
       if let meetingStartAt = item.meetingStartAt {
         Text(CrewFormat.listDateTime(meetingStartAt))
-          .fonts(.bodyMicroMedium)
+          .fonts(footer == .leader ? .bodyMicroMedium : .bodyMicroRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
       }
 
@@ -142,6 +143,7 @@ struct ReportCrewItemView: View {
 
       seatBar()
     }
+    .frame(minHeight: 24)
   }
 
   /// 모집예정은 정원만, 모집이 끝난 크루(검색 결과의 성사 크루)는 '모집 마감', 그 밖에는 크루원 n/정원과 모집 막대
@@ -174,7 +176,8 @@ struct ReportCrewItemView: View {
     CrewSeatBarView(
       filledRatio: item.status == .upcoming ? nil : item.filledRatio,
       isCritical: item.isSeatCritical,
-      isClosed: (item.status == .success || item.status == .completed) && footer == .leader
+      isClosed: (item.status == .success || item.status == .completed) && footer == .leader,
+      height: footer == .leader ? 4 : 6
     )
   }
 }

@@ -18,23 +18,19 @@ struct ReportLeaderOperatingSectionView: View {
   let onSelect: (CrewSchedule) -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 22) {
       HStack {
         Text(L10n.crewLeaderOperatingTitle(summary.operatingCount))
-          .fonts(.bodyMediumBold)
+          .fonts(.titleMediumBold)
           .foregroundStyle(Asset.Colors.neutral.color)
 
         Spacer()
 
+        // 피그마: 화살표 없이 글자만
         Button(action: onCenter) {
-          HStack(spacing: 2) {
-            Text(L10n.reportLeaderCenterTitle)
-              .fonts(.bodyMicroMedium)
-            Asset.Images.arrowRightNoShaftGray.image
-              .resizable()
-              .frame(width: 16, height: 16)
-          }
-          .foregroundStyle(Asset.Colors.neutralSubtler.color)
+          Text(L10n.reportLeaderCenterTitle)
+            .fonts(.bodyMicroRegular)
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
       }
 
@@ -53,7 +49,8 @@ struct ReportLeaderOperatingSectionView: View {
       }
     }
     .padding(.horizontal, 20)
-    .padding(.vertical, 16)
+    .padding(.top, 16)
+    .padding(.bottom, 24)
     .background(Asset.Colors.neutralWhite.color)
   }
 }

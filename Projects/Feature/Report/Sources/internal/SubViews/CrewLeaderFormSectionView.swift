@@ -47,8 +47,8 @@ struct CrewLeaderFormSectionView<Content: View>: View {
         
         if isOptional {
           Text(L10n.crewLeaderApplyOptional)
-            .fonts(.bodyMiniMedium)
-            .foregroundStyle(Asset.Colors.neutralMuted.color)
+            .fonts(.bodyMiniBold)
+            .foregroundStyle(Asset.Colors.neutralSubtle.color)
         }
         
         if isRequired {
@@ -61,7 +61,7 @@ struct CrewLeaderFormSectionView<Content: View>: View {
         
         if let trailingText {
           Text(trailingText)
-            .fonts(.bodyMicroRegular)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
       }

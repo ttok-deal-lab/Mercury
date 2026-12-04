@@ -28,9 +28,9 @@ struct CrewIntroTemplateCardView<Accessory: View>: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: 10) {
         if !title.isEmpty || isRepresentative {
-          HStack(spacing: 6) {
+          HStack(spacing: 12) {
             Text(title)
               .fonts(.bodyMediumBold)
               .foregroundStyle(Asset.Colors.neutral.color)
@@ -60,9 +60,10 @@ struct CrewIntroTemplateCardView<Accessory: View>: View {
     }
     .padding(16)
     .background(Asset.Colors.neutralWhite.color)
+    .clipShape(RoundedRectangle(cornerRadius: 12))
     .overlay {
-      RoundedRectangle(cornerRadius: 8)
-        .stroke(isSelected ? Asset.Colors.primary.color : Asset.Colors.gray100BorderDefault.color, lineWidth: isSelected ? 1.5 : 1)
+      RoundedRectangle(cornerRadius: 12)
+        .stroke(isSelected ? Asset.Colors.primary.color : Asset.Colors.gray150.color, lineWidth: isSelected ? 1.5 : 1)
     }
     .contentShape(Rectangle())
   }

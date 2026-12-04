@@ -24,35 +24,37 @@ struct CrewLeaderRegionChipsView: View {
         } label: {
           HStack(spacing: 6) {
             Text(CrewLeaderApplyDetailModelData.regionName(selection))
-              .fonts(.bodyMiniMedium)
+              .fonts(.bodyMiniRegular)
               .foregroundStyle(Asset.Colors.neutral.color)
             
             Asset.Images.close.image
               .renderingMode(.template)
               .resizable()
               .frame(width: 12, height: 12)
-              .foregroundStyle(Asset.Colors.neutralSubtle.color)
+              .foregroundStyle(Asset.Colors.neutralSubtler.color)
           }
-          .padding(.horizontal, 12)
-          .frame(height: 36)
+          .padding(.horizontal, 14)
+          .frame(height: 34)
+          .background(Asset.Colors.neutralWhite.color)
+          .clipShape(Capsule())
           .overlay {
-            RoundedRectangle(cornerRadius: 8)
-              .stroke(Asset.Colors.gray100BorderDefault.color, lineWidth: 1)
+            Capsule()
+              .stroke(Asset.Colors.gray150.color, lineWidth: 1)
           }
         }
       }
       
       Button(action: onAdd) {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
           Image(systemName: "plus")
             .font(.system(size: 12, weight: .semibold))
           Text(L10n.crewLeaderApplyAdd)
-            .fonts(.bodyMiniMedium)
+            .fonts(.bodySmallRegular)
         }
         .foregroundStyle(Asset.Colors.neutral.color)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .frame(height: 36)
-        .background(Asset.Colors.neutralLight.color)
+        .background(Asset.Colors.neutralWeak.color)
         .clipShape(RoundedRectangle(cornerRadius: 8))
       }
     }

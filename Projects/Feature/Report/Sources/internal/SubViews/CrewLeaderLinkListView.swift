@@ -28,26 +28,13 @@ struct CrewLeaderLinkListView: View {
           HStack(spacing: 8) {
             nameMenu($link)
             
+            // 피그마처럼 줄마다 지우기 버튼은 두지 않는다. 입력 중에만 x 로 주소를 지우고, 빈 줄은 저장할 때 빠진다.
             CrewLeaderTextFieldView(
               text: $link.url,
               placeholder: L10n.crewLeaderApplySnsUrlPlaceholder,
-              showsClearButton: true
+              showsClearButton: focusedField.wrappedValue == .link(link.id)
             )
             .formFocusField(focusedField, equals: .link(link.id))
-            
-            // 마지막 한 줄은 지우지 않고 입력 칸으로 남긴다.
-            if links.count > 1 {
-              Button {
-                onRemove(link.id)
-              } label: {
-                Asset.Images.delete.image
-                  .renderingMode(.template)
-                  .resizable()
-                  .frame(width: 20, height: 20)
-                  .foregroundStyle(Asset.Colors.neutralSubtle.color)
-                  .frame(width: 28, height: 48)
-              }
-            }
           }
           
           if invalidLinkIDs.contains(link.id) {
@@ -60,16 +47,16 @@ struct CrewLeaderLinkListView: View {
       
       if links.count < Self.maxCount {
         Button(action: onAdd) {
-          HStack(spacing: 4) {
+          HStack(spacing: 6) {
             Image(systemName: "plus")
               .font(.system(size: 12, weight: .semibold))
             Text(L10n.crewLeaderApplySnsAdd)
-              .fonts(.bodyMiniMedium)
+              .fonts(.bodySmallRegular)
           }
           .foregroundStyle(Asset.Colors.neutral.color)
-          .padding(.horizontal, 12)
+          .padding(.horizontal, 16)
           .frame(height: 36)
-          .background(Asset.Colors.neutralLight.color)
+          .background(Asset.Colors.neutralWeak.color)
           .clipShape(RoundedRectangle(cornerRadius: 8))
         }
       }
@@ -88,7 +75,7 @@ struct CrewLeaderLinkListView: View {
     } label: {
       HStack(spacing: 4) {
         Text(link.wrappedValue.name)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .lineLimit(1)
         
@@ -98,12 +85,12 @@ struct CrewLeaderLinkListView: View {
           .renderingMode(.template)
           .resizable()
           .frame(width: 16, height: 16)
-          .foregroundStyle(Asset.Colors.neutralSubtle.color)
+          .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
-      .padding(.horizontal, 12)
-      .frame(width: 104, height: 48)
+      .padding(.horizontal, 16)
+      .frame(width: 104, height: 46)
       .background(Asset.Colors.neutralLight.color)
-      .clipShape(RoundedRectangle(cornerRadius: 8))
+      .clipShape(RoundedRectangle(cornerRadius: 10))
     }
   }
 }

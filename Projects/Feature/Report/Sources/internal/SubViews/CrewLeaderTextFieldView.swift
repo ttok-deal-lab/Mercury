@@ -22,12 +22,12 @@ struct CrewLeaderTextFieldView: View {
       ZStack(alignment: .leading) {
         if text.isEmpty {
           Text(placeholder)
-            .fonts(.bodySmallMedium)
+            .fonts(.bodyMediumRegular)
             .foregroundStyle(Asset.Colors.neutralSubtle.color)
         }
         
         TextField("", text: $text)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .keyboardType(isPhoneNumber ? .phonePad : (isNumeric ? .numberPad : .default))
           .textInputAutocapitalization(.never)
@@ -47,8 +47,8 @@ struct CrewLeaderTextFieldView: View {
       }
     }
     .padding(.horizontal, 16)
-    .frame(height: 48)
+    .frame(height: 46)
     .background(Asset.Colors.neutralLight.color)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
+    .clipShape(RoundedRectangle(cornerRadius: 10))
   }
 }

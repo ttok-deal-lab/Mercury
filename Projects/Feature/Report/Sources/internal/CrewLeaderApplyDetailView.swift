@@ -43,7 +43,7 @@ struct CrewLeaderApplyDetailView: View {
       }
       
       ScrollView(.vertical) {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: 24) {
           CrewLeaderFormSectionView(title: L10n.crewLeaderApplyProfileImage, isOptional: true) {
             CrewLeaderProfileImagePickerView(
               imageData: $modelData.profileImageData,
@@ -77,7 +77,7 @@ struct CrewLeaderApplyDetailView: View {
                 text: $modelData.introduction,
                 placeholder: L10n.crewLeaderApplyIntroPlaceholder,
                 maxLength: CrewLeaderApplyDetailModelData.introMaxLength,
-                height: 160
+                height: 138
               )
               .formFocusField($focusedField, equals: .introduction)
             }
@@ -89,9 +89,12 @@ struct CrewLeaderApplyDetailView: View {
                   coordinator.push(.report(ReportRoute(route: .crewIntroTemplates)))
                 } label: {
                   CrewIntroTemplateCardView(template: template) {
-                    Asset.Images.arrowRightNoShaftGray.image
+                    Asset.Images.arrowRightNoShaft.image
+                      .renderingMode(.template)
                       .resizable()
-                      .frame(width: 20, height: 20)
+                      .scaledToFit()
+                      .frame(width: 16, height: 16)
+                      .foregroundStyle(Asset.Colors.neutralSubtle.color)
                   }
                 }
               }
@@ -141,7 +144,7 @@ struct CrewLeaderApplyDetailView: View {
           }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
+        .padding(.top, 16)
         .padding(.bottom, 24)
       }
       .scrollDismissesKeyboard(.interactively)
@@ -164,7 +167,6 @@ struct CrewLeaderApplyDetailView: View {
           }
         }
       }
-      .padding(.top, 8)
     }
     .background(Asset.Colors.neutralWhite.color)
     .loading(modelData.isLoading)
@@ -199,24 +201,24 @@ struct CrewLeaderApplyDetailView: View {
       ZStack(alignment: .leading) {
         if modelData.career.isEmpty {
           Text(L10n.reportLeaderProfileCareerYearsPlaceholder)
-            .fonts(.bodySmallMedium)
+            .fonts(.bodyMediumRegular)
             .foregroundStyle(Asset.Colors.neutralSubtle.color)
             .lineLimit(1)
         }
         TextField("", text: Binding(get: { modelData.career }, set: { modelData.updateCareer($0) }))
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .keyboardType(.numberPad)
           .formFocusField($focusedField, equals: .career)
       }
       
       Text(L10n.crewLeaderApplyCareerUnit)
-        .fonts(.bodySmallMedium)
-        .foregroundStyle(Asset.Colors.neutralSubtle.color)
+        .fonts(.bodyMediumRegular)
+        .foregroundStyle(Asset.Colors.neutralSubtler.color)
     }
     .padding(.horizontal, 16)
-    .frame(height: 48)
+    .frame(height: 46)
     .background(Asset.Colors.neutralLight.color)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
+    .clipShape(RoundedRectangle(cornerRadius: 10))
   }
 }

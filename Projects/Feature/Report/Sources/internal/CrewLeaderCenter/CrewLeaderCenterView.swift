@@ -60,7 +60,6 @@ struct CrewLeaderCenterView: View {
               push(.crewLeaderProfile(leaderUserID: userID, opensReviews: true))
             }
           }
-          .padding(.vertical, 8)
 
           divider()
 
@@ -73,7 +72,6 @@ struct CrewLeaderCenterView: View {
           push(.crewCreate(scheduleID: nil))
         }
       }
-      .padding(.top, 8)
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
@@ -115,7 +113,7 @@ struct CrewLeaderCenterView: View {
 
   @ViewBuilder
   private func myCrewSection() -> some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 21) {
       Text(L10n.crewLeaderCenterMyCrews)
         .fonts(.titleMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
@@ -127,7 +125,8 @@ struct CrewLeaderCenterView: View {
             ReportCrewFilterChipView(
               title: [filter.title, modelData.count(for: filter).map(String.init)].compactMap { $0 }.joined(separator: " "),
               isSelected: modelData.selectedFilter == filter,
-              showsChevron: false
+              showsChevron: false,
+              titleFont: .bodyMiniRegular
             ) {
               Task { await modelData.select(filter) }
             }
@@ -147,7 +146,8 @@ struct CrewLeaderCenterView: View {
       }
     }
     .padding(.top, 24)
-    .padding(.bottom, 16)
+    // 피그마: 칩과 첫 카드 사이 4
+    .padding(.bottom, 4)
 
     // 모집 관리(E6) 화면이 생기면 카드에서 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
     ForEach(modelData.items) { item in
