@@ -48,7 +48,7 @@ struct CrewComposerBarView: View {
         .padding(.trailing, -6)
       }
       .frame(height: 28)
-      .padding(.top, 8)
+      .padding(.top, 5)
       .padding(.horizontal, 20)
 
       CrewComposerFieldView(
@@ -60,7 +60,7 @@ struct CrewComposerBarView: View {
         focus: focus,
         onSubmit: onSubmit
       )
-      .padding(.top, 6)
+      .padding(.top, 4)
       .padding(.horizontal, 20)
       .padding(.bottom, 12)
     }

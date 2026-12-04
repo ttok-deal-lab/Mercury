@@ -19,7 +19,7 @@ struct CrewReviewVisibilityOptionView: View {
   var body: some View {
     Button(action: action) {
       Text(title)
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodyMiniBold)
         .foregroundStyle(isSelected ? Asset.Colors.primary.color : Asset.Colors.neutralSubtler.color)
         .frame(maxWidth: .infinity)
         .frame(height: 49)

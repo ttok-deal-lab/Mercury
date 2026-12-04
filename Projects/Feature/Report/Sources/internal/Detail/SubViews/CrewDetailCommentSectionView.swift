@@ -65,7 +65,7 @@ struct CrewDetailCommentSectionView: View {
           onOpenList(false)
         } label: {
           Text(L10n.crewCommentViewAll)
-            .fonts(.bodyMicroMedium)
+            .fonts(.bodyMicroRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .padding(.vertical, 4)
             .contentShape(Rectangle())

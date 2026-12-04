@@ -25,7 +25,7 @@ struct CrewLeaderReviewRowView: View {
         CrewStarRatingView(rating: review.rating, starSize: 13, spacing: 5)
 
         Text(String(format: "%.1f", review.rating))
-          .fonts(.bodyMiniBold)
+          .fonts(.bodyMicroBold)
           .foregroundStyle(Asset.Colors.neutral.color)
       }
 

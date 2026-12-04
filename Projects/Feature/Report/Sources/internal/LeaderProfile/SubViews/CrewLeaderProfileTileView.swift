@@ -18,7 +18,7 @@ struct CrewLeaderProfileTileView: View {
   var body: some View {
     VStack(spacing: 6) {
       Text(title)
-        .fonts(.bodyMiniMedium)
+        .fonts(.bodySmallMedium)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
       Text(value)

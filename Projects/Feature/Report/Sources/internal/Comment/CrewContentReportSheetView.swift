@@ -114,7 +114,7 @@ struct CrewContentReportSheetView: View {
           .layoutPriority(1)
 
         Text(modelData.target.content)
-          .fonts(.bodyMiniRegular)
+          .fonts(.bodyMiniMedium)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
       .lineLimit(1)
