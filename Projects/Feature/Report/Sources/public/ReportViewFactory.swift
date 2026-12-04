@@ -19,19 +19,23 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
   private let crewLeaderUsecase: CrewLeaderUsecasable
   private let crewScheduleUsecase: CrewScheduleUsecasable
   private let localStorageUsecase: LocalStorageUsecasable
+  /// 참가, 결제, 공지, 댓글, 보고서, 크루장 운영 등 임장크루 화면의 유스케이스
+  private let crewUsecases: ReportCrewUsecases
   
   public init(
     auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
     addressSearchUsecase: AddressSearchUsecasable,
     crewLeaderUsecase: CrewLeaderUsecasable,
     crewScheduleUsecase: CrewScheduleUsecasable,
-    localStorageUsecase: LocalStorageUsecasable
+    localStorageUsecase: LocalStorageUsecasable,
+    crewUsecases: ReportCrewUsecases
   ) {
     self.auctionSearchFilterUsecase = auctionSearchFilterUsecase
     self.addressSearchUsecase = addressSearchUsecase
     self.crewLeaderUsecase = crewLeaderUsecase
     self.crewScheduleUsecase = crewScheduleUsecase
     self.localStorageUsecase = localStorageUsecase
+    self.crewUsecases = crewUsecases
   }
   
   public func makeView(_ reportRouter: ReportRoute) -> some View {

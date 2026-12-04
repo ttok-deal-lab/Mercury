@@ -1,0 +1,63 @@
+//
+//  SampleCrewReportUsecase.swift
+//  ReportSampleApp
+//
+//  Created by 최수훈 on 12/5/26.
+//
+
+import Foundation
+
+import Domain
+
+/// 샘플앱용 CrewReportUsecasable. 화면을 만드는 story 에서 필요한 응답을 채운다.
+final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
+  static let shared = SampleCrewReportUsecase()
+
+  func fetchReportTab(scheduleId: Int) async throws -> CrewReportTab {
+    throw SampleUnavailableError(function: "fetchReportTab")
+  }
+
+  func fetchLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewLeaderReport {
+    throw SampleUnavailableError(function: "fetchLeaderReport")
+  }
+
+  func fetchPreviewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
+    throw SampleUnavailableError(function: "fetchPreviewURL")
+  }
+
+  func fetchViewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
+    throw SampleUnavailableError(function: "fetchViewURL")
+  }
+
+  func downloadReport(scheduleId: Int, reportId: Int) async throws -> Data {
+    throw SampleUnavailableError(function: "downloadReport")
+  }
+
+  func fetchLeaderReports(salesId: Int) async throws -> [CrewLeaderReport] {
+    throw SampleUnavailableError(function: "fetchLeaderReports")
+  }
+
+  func fetchMyMemberReports(cursor: Int?) async throws -> CrewCursorPage<CrewReport> {
+    throw SampleUnavailableError(function: "fetchMyMemberReports")
+  }
+
+  func fetchJoinedLeaderReports(cursor: Int?) async throws -> CrewCursorPage<CrewLeaderReport> {
+    throw SampleUnavailableError(function: "fetchJoinedLeaderReports")
+  }
+
+  func uploadMemberReport(_ request: CrewMemberReportUploadRequest) async throws -> CrewReport {
+    throw SampleUnavailableError(function: "uploadMemberReport")
+  }
+
+  func uploadLeaderReport(_ request: CrewLeaderReportUploadRequest) async throws -> CrewReport {
+    throw SampleUnavailableError(function: "uploadLeaderReport")
+  }
+
+  func setLike(scheduleId: Int, reportId: Int, isOn: Bool) async throws -> CrewReport {
+    throw SampleUnavailableError(function: "setLike")
+  }
+
+  func purchaseLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewReportPurchase {
+    throw SampleUnavailableError(function: "purchaseLeaderReport")
+  }
+}

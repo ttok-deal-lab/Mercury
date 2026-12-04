@@ -27,7 +27,21 @@ struct ReportSampleApp: App {
                   addressSearchUsecase: SampleAddressSearchUsecase(),
                   crewLeaderUsecase: SampleCrewLeaderUsecase(),
                   crewScheduleUsecase: SampleCrewScheduleUsecase.shared,
-                  localStorageUsecase: SampleLocalStorageUsecase.shared
+                  localStorageUsecase: SampleLocalStorageUsecase.shared,
+                  crewUsecases: ReportCrewUsecases(
+                    match: SampleCrewMatchUsecase.shared,
+                    order: SampleCrewOrderUsecase.shared,
+                    point: SampleCrewPointUsecase.shared,
+                    notice: SampleCrewNoticeUsecase.shared,
+                    comment: SampleCrewCommentUsecase.shared,
+                    community: SampleCrewCommunityUsecase.shared,
+                    review: SampleCrewReviewUsecase.shared,
+                    report: SampleCrewReportUsecase.shared,
+                    introTemplate: SampleCrewIntroTemplateUsecase.shared,
+                    settlement: SampleCrewSettlementUsecase.shared,
+                    operation: SampleCrewOperationUsecase.shared,
+                    notification: SampleUserNotificationUsecase.shared
+                  )
                 )
                 .makeView(reportRoute)
               } else {
