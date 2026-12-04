@@ -55,6 +55,13 @@ extension SampleCatalogEntry {
         SampleCatalogEntry(id: "leader.center", title: "D4 크루장 센터", destination: .route(.report(ReportRoute(route: .crewLeaderCenter)))),
         SampleCatalogEntry(id: "crew.create", title: "크루 만들기 (구버전 1장 폼)", destination: .route(.report(ReportRoute(route: .createCrewRoom))))
       ]
+    ),
+    (
+      "계정 (D0-2, C8-2)",
+      [
+        SampleCatalogEntry(id: "account.points", title: "D0-2 포인트 내역", destination: .route(.report(ReportRoute(route: .pointHistory)))),
+        SampleCatalogEntry(id: "account.purchases", title: "C8-2 보고서 구매 내역", destination: .route(.report(ReportRoute(route: .reportPurchaseHistory))))
+      ]
     )
   ]
 

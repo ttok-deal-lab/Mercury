@@ -14,10 +14,10 @@ final class SampleCrewPointUsecase: CrewPointUsecasable, @unchecked Sendable {
   static let shared = SampleCrewPointUsecase()
 
   func fetchBalance() async throws -> CrewPointBalance {
-    throw SampleUnavailableError(function: "fetchBalance")
+    SampleAccountFixture.balance
   }
 
   func fetchEntries(type: CrewPointEntryType?, cursor: Int?) async throws -> CrewCursorPage<CrewPointEntry> {
-    throw SampleUnavailableError(function: "fetchEntries")
+    SampleAccountFixture.page(SampleAccountFixture.pointEntries(type: type), cursor: cursor)
   }
 }
