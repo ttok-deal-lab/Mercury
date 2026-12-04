@@ -12,14 +12,16 @@ import Domain
 import Router
 import UIComponent
 
-/// 내 크루 (C2-1 진행 중, C2-2 완료된 임장, C2-3 취소/환불).
+/// 내 크루 (C2-1 진행 중, C2-2 완료된 임장, C2-3 취소/환불, C2-5 올린 보고서, C2-6 크루장 보고서).
 /// 위에 타일 3개(누르면 그 탭), 아래 탭 3개, 참여한 크루 탭에는 칩 3개와 카드 목록.
 struct MyCrewView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: MyCrewModelData
+  @State private var reportsModelData: MyCrewReportsModelData
 
-  init(initialChip: MyCrewChipType, crewMatchUsecase: CrewMatchUsecasable) {
+  init(initialChip: MyCrewChipType, crewMatchUsecase: CrewMatchUsecasable, crewReportUsecase: CrewReportUsecasable) {
     self.modelData = MyCrewModelData(initialChip: initialChip, crewMatchUsecase: crewMatchUsecase)
+    self.reportsModelData = MyCrewReportsModelData(crewReportUsecase: crewReportUsecase)
   }
 
   var body: some View {
@@ -46,18 +48,29 @@ struct MyCrewView: View {
         }
       }
       .refreshable {
-        await modelData.refresh()
+        let tab = modelData.selectedTab
+        async let matches: Void = modelData.refresh()
+        async let reports: Void = reportsModelData.load(tab)
+        _ = await (matches, reports)
       }
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
+    .alert(error: $reportsModelData.error)
     .onReceive(NotificationCenter.default.publisher(for: .crewMatchDidCancel)) { _ in
       Task { await modelData.showCancelRecords() }
     }
+    .onReceive(NotificationCenter.default.publisher(for: .crewReportDidPurchase)) { _ in
+      Task { await reportsModelData.load(.leaderReport) }
+    }
     .task {
       await modelData.onAppear()
+    }
+    // 탭을 고를 때와 화면에 돌아올 때 다시 받아 산 보고서가 '구매 완료'로 바뀐다.
+    .task(id: modelData.selectedTab) {
+      await reportsModelData.load(modelData.selectedTab)
     }
   }
 
@@ -126,12 +139,42 @@ struct MyCrewView: View {
         }
       }
     case .myReport:
-      // 올린 보고서 목록(C2-5)은 보고서 story(US-016)에서 채운다.
-      emptyText(L10n.crewMycrewEmptyMyReport)
+      reportListTopSpacing()
+      if reportsModelData.hasLoadedMyReports, reportsModelData.myReports.isEmpty {
+        emptyText(L10n.crewMycrewEmptyMyReport)
+      }
+      ForEach(reportsModelData.myReports, id: \.id) { report in
+        MyCrewMyReportCardView(report: report) {
+          push(.crewMemberReport(scheduleID: report.crewScheduleId, reportID: report.id))
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
+        .task {
+          await reportsModelData.loadMoreMyReportsIfNeeded(current: report)
+        }
+      }
     case .leaderReport:
-      // 크루장 보고서 목록(C2-6)은 보고서 story(US-016)에서 채운다.
-      emptyText(L10n.crewMycrewEmptyLeaderReport)
+      reportListTopSpacing()
+      if reportsModelData.hasLoadedLeaderReports, reportsModelData.leaderReports.isEmpty {
+        emptyText(L10n.crewMycrewEmptyLeaderReport)
+      }
+      ForEach(reportsModelData.leaderReports, id: \.id) { report in
+        MyCrewLeaderReportCardView(report: report) {
+          push(.crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
+        .task {
+          await reportsModelData.loadMoreLeaderReportsIfNeeded(current: report)
+        }
+      }
     }
+  }
+
+  /// 보고서 탭에는 칩 줄이 없어 탭과 첫 카드 사이를 띄운다.
+  private func reportListTopSpacing() -> some View {
+    Color.clear
+      .frame(height: 16)
   }
 
   private func emptyText(_ text: String) -> some View {

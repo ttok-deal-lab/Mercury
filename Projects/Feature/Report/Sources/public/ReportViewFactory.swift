@@ -125,9 +125,9 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         completionRoute: showsMyCrewAfter ? .myCrewCancelRecords : nil
       )
     case .myCrew:
-      MyCrewView(initialChip: .inProgress, crewMatchUsecase: crewUsecases.match)
+      MyCrewView(initialChip: .inProgress, crewMatchUsecase: crewUsecases.match, crewReportUsecase: crewUsecases.report)
     case .myCrewCancelRecords:
-      MyCrewView(initialChip: .cancelled, crewMatchUsecase: crewUsecases.match)
+      MyCrewView(initialChip: .cancelled, crewMatchUsecase: crewUsecases.match, crewReportUsecase: crewUsecases.report)
     case .crewComments(let scheduleID, let focusesInput):
       CrewCommentListView(
         scheduleID: scheduleID,
@@ -165,6 +165,25 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         crewScheduleUsecase: crewScheduleUsecase,
         reviewUsecase: crewUsecases.review
       )
+    case .crewLeaderReport(let scheduleID, let reportID):
+      CrewLeaderReportView(scheduleID: scheduleID, reportID: reportID, crewReportUsecase: crewUsecases.report)
+    case .crewReportViewer(let scheduleID, let reportID, let isPreview):
+      CrewReportViewerView(scheduleID: scheduleID, reportID: reportID, isPreview: isPreview, crewReportUsecase: crewUsecases.report)
+    case .crewReportPayment(let scheduleID, let reportID, let orderID):
+      CrewPaymentView(
+        target: CrewReportPaymentTarget(
+          scheduleID: scheduleID,
+          reportID: reportID,
+          orderID: orderID,
+          crewOrderUsecase: crewUsecases.order,
+          crewReportUsecase: crewUsecases.report
+        ),
+        crewPointUsecase: crewUsecases.point,
+        // 결제 화면만 닫으면 아래 크루장 보고서 화면이 다시 받아 구매 후(C8)로 바뀐다. 같은 화면을 또 쌓지 않는다.
+        completionRoute: { _ in nil }
+      )
+    case .crewMemberReport(let scheduleID, let reportID):
+      CrewMemberReportView(scheduleID: scheduleID, reportID: reportID, crewReportUsecase: crewUsecases.report)
     }
   }
 }

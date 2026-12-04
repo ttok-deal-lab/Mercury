@@ -21,12 +21,18 @@ struct CrewPaymentView: View {
   @FocusState private var isPointFocused: Bool
 
   /// 결제를 마치면 갈 화면. 주문 ID 를 받는다 (무료이거나 모르면 nil).
-  private let completionRoute: (Int?) -> ReportRoute.Route
+  /// nil 을 돌려주면 결제 화면만 닫는다 (보고서 구매: 아래 크루장 보고서 화면이 다시 받아 구매 후 모습이 된다).
+  private let completionRoute: (Int?) -> ReportRoute.Route?
+
+  /// 참가비, 보고서 구매에 따라 금액 줄과 포인트 전액 문구가 다르다.
+  private var productType: CrewPaymentProductType {
+    modelData.summary?.productType ?? .join
+  }
 
   init(
     target: CrewPaymentTarget,
     crewPointUsecase: CrewPointUsecasable,
-    completionRoute: @escaping (Int?) -> ReportRoute.Route
+    completionRoute: @escaping (Int?) -> ReportRoute.Route?
   ) {
     self.modelData = CrewPaymentModelData(target: target, crewPointUsecase: crewPointUsecase)
     self.completionRoute = completionRoute
@@ -61,7 +67,7 @@ struct CrewPaymentView: View {
 
         CrewBottomButtonBarView {
           CrewButtonView(
-            title: modelData.isAllPoint ? L10n.crewPayConfirmButton : L10n.crewActionPay,
+            title: modelData.isAllPoint ? productType.allPointButtonTitle : L10n.crewActionPay,
             isEnabled: modelData.canPay
           ) {
             isPointFocused = false
@@ -242,7 +248,7 @@ struct CrewPaymentView: View {
       .padding(16)
 
       VStack(spacing: 12) {
-        summaryRow(label: L10n.reportCrewListFee, value: CrewFormat.won(modelData.summary?.amount ?? 0))
+        summaryRow(label: productType.amountLabel, value: CrewFormat.won(modelData.summary?.amount ?? 0))
         // 쓴 포인트가 없으면 부호 없이 0P 로 둔다.
         summaryRow(
           label: L10n.crewPayPointUsed,
@@ -281,7 +287,7 @@ struct CrewPaymentView: View {
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .frame(width: 16, height: 18)
 
-      Text(modelData.isAllPoint ? L10n.crewPayAllPointGuide : L10n.crewPayMethodGuide)
+      Text(modelData.isAllPoint ? productType.allPointGuide : L10n.crewPayMethodGuide)
         .fonts(.bodyMiniRegular)
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .fixedSize(horizontal: false, vertical: true)
@@ -364,9 +370,11 @@ struct CrewPaymentView: View {
   private func handle(_ event: CrewPaymentEventType) {
     switch event {
     case .completed(let orderID):
-      // 결제 화면은 다시 돌아올 일이 없어 참가 확정 화면으로 바꿔 끼운다.
+      // 결제 화면은 다시 돌아올 일이 없어 닫고, 갈 화면(참가 확정)이 있으면 그 화면으로 바꿔 끼운다.
       coordinator.pop()
-      coordinator.push(.report(ReportRoute(route: completionRoute(orderID))))
+      if let route = completionRoute(orderID) {
+        coordinator.push(.report(ReportRoute(route: route)))
+      }
     case .expired:
       CrewAlert.confirm(title: L10n.crewPayFailExpiredTitle, description: L10n.crewCancelReasonExpired) {
         coordinator.pop()

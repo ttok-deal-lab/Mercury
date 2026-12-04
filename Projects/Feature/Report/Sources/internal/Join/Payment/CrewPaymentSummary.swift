@@ -18,4 +18,6 @@ struct CrewPaymentSummary: Equatable {
   /// 결제 기한. 참가비만 있다.
   let expiresAt: Date?
   let state: CrewPaymentEntryStateType
+  /// 상품마다 다른 문구를 고른다. 참가비가 기본
+  var productType: CrewPaymentProductType = .join
 }
