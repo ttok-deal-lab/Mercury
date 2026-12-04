@@ -24,6 +24,8 @@ public protocol BaseAPI {
   func request<T: Decodable>(_ model: T.Type) async throws -> T
   where T: Decodable
   func request() async throws
+  /// JSON 이 아닌 응답 본문(PDF 등)을 그대로 받는다.
+  func requestData() async throws -> Data
 }
 
 extension BaseAPI {
@@ -59,6 +61,25 @@ extension BaseAPI {
   }
 
   public func request<T: Decodable>(_ model: T.Type) async throws -> T {
+    let (data, url) = try await perform()
+    do {
+      return try JSONDecoder().decode(T.self, from: data)
+    } catch {
+      logDecodingError(error, url: url, data: data)
+      throw mapError(error)
+    }
+  }
+
+  public func request() async throws {
+    _ = try await perform()
+  }
+
+  public func requestData() async throws -> Data {
+    try await perform().data
+  }
+
+  /// 요청을 보내고 2xx 본문을 돌려준다. 실패 응답은 본문을 실은 HTTPStatusError 로 던진다.
+  private func perform() async throws -> (data: Data, url: URL?) {
     do {
       let request = try makeURLRequest()
       let (data, response) = try await session.data(for: request)
@@ -79,43 +100,10 @@ extension BaseAPI {
       handleAuthorizationRefresh(http)
 
       guard (200...299).contains(http.statusCode) else {
-        throw HTTPStatusError(statusCode: http.statusCode)
+        throw HTTPStatusError(statusCode: http.statusCode, body: data)
       }
 
-      do {
-        return try JSONDecoder().decode(T.self, from: data)
-      } catch {
-        logDecodingError(error, url: request.url, data: data)
-        throw error
-      }
-    } catch {
-      throw mapError(error)
-    }
-  }
-
-  public func request() async throws {
-    do {
-      let request = try makeURLRequest()
-      let (_, response) = try await session.data(for: request)
-
-      guard let http = response as? HTTPURLResponse else {
-        throw NetworkError.invalidStatusCode
-      }
-
-      logResponseHeaders(http, url: request.url)
-
-      if http.statusCode == 401 {
-        MercuryContainer.shared
-          .resolve(AccessTokenInvalidatable.self)
-          .invalidateAccessToken()
-        throw NetworkError.unauthorized
-      }
-
-      handleAuthorizationRefresh(http)
-
-      guard (200...299).contains(http.statusCode) else {
-        throw HTTPStatusError(statusCode: http.statusCode)
-      }
+      return (data, request.url)
     } catch {
       throw mapError(error)
     }
