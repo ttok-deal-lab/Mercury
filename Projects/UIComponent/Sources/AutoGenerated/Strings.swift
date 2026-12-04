@@ -1242,6 +1242,9 @@ public enum L10n {
   public static func crewRefundPointDone(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_refund_point_done", String(describing: p1), fallback: "%@가 환불됐어요.")
   }
+  /// 포인트로 전액 결제해요.
+  /// 결제창 없이 바로 구매가 완료돼요.
+  public static let crewReportPayAllPointGuide = L10n.tr("Localizable", "crew_report_pay_all_point_guide", fallback: "포인트로 전액 결제해요.\n결제창 없이 바로 구매가 완료돼요.")
   /// %@ 임장을 완료했어요.
   public static func crewReportRegisterCompleted(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_report_register_completed", String(describing: p1), fallback: "%@ 임장을 완료했어요.")

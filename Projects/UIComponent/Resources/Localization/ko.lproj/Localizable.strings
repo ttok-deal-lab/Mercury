@@ -889,3 +889,4 @@
 "crew_report_viewer_locked_desc" = "내 보고서를 제출하면 볼 수 있어요.";
 "crew_report_viewer_visibility_public" = "전체 공개";
 "crew_report_viewer_visibility_crew_only" = "크루원만";
+"crew_report_pay_all_point_guide" = "포인트로 전액 결제해요.\n결제창 없이 바로 구매가 완료돼요.";
