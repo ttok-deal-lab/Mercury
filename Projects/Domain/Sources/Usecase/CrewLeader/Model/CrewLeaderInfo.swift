@@ -31,6 +31,8 @@ public struct CrewLeaderInfo: Sendable {
   /// 올린 포트폴리오 파일 이름과 서명 URL. 본인 응답에만 온다.
   public let portfolioFileName: String?
   public let portfolioURL: URL?
+  /// 신청(처음 등록)한 시각
+  public let appliedAt: Date?
   
   /// 승인된 크루장인지
   public var isActive: Bool {
@@ -55,7 +57,8 @@ public struct CrewLeaderInfo: Sendable {
     profileImageURL: URL? = nil,
     crewCount: Int? = nil,
     portfolioFileName: String? = nil,
-    portfolioURL: URL? = nil
+    portfolioURL: URL? = nil,
+    appliedAt: Date? = nil
   ) {
     self.userId = userId
     self.name = name
@@ -75,5 +78,6 @@ public struct CrewLeaderInfo: Sendable {
     self.crewCount = crewCount
     self.portfolioFileName = portfolioFileName
     self.portfolioURL = portfolioURL
+    self.appliedAt = appliedAt
   }
 }

@@ -51,7 +51,8 @@ struct CrewLeaderInfoDTO: Decodable {
       profileImageURL: profileImageUrl.flatMap(URL.init(string:)),
       crewCount: crewCount,
       portfolioFileName: portfolioFileName?.nilIfEmpty,
-      portfolioURL: portfolioUrl.flatMap(URL.init(string:))
+      portfolioURL: portfolioUrl.flatMap(URL.init(string:)),
+      appliedAt: CrewDateFormat.parseDateTime(createdAt)
     )
   }
 }

@@ -53,6 +53,7 @@ extension SampleCatalogEntry {
       [
         SampleCatalogEntry(id: "leader.apply", title: "D1 크루장 신청 안내", destination: .route(.report(ReportRoute(route: .crewLeaderApply)))),
         SampleCatalogEntry(id: "leader.applyForm", title: "D2 크루장 신청", destination: .route(.report(ReportRoute(route: .crewLeaderApplyDetail)))),
+        SampleCatalogEntry(id: "leader.application", title: "D2-1 신청 내용 (심사 중)", destination: .route(.report(ReportRoute(route: .crewLeaderApplication)))),
         SampleCatalogEntry(id: "leader.center", title: "D4 크루장 센터", destination: .route(.report(ReportRoute(route: .crewLeaderCenter)))),
         SampleCatalogEntry(id: "crew.create", title: "크루 만들기 (구버전 1장 폼)", destination: .route(.report(ReportRoute(route: .createCrewRoom))))
       ]

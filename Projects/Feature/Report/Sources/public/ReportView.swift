@@ -52,14 +52,16 @@ public struct ReportView: View {
           ReportDebugPanelView(crewLeaderStatus: $modelData.crewLeaderStatus)
           #endif
 
-          ReportCrewApplyBannerView(bannerType: modelData.bannerType) {
-            guard let route = modelData.bannerType.destination else { return }
-            coordinator.push(.report(ReportRoute(route: route)))
-          }
+          if modelData.bannerType.isVisible {
+            ReportCrewApplyBannerView(bannerType: modelData.bannerType) {
+              guard let route = modelData.bannerType.destination else { return }
+              coordinator.push(.report(ReportRoute(route: route)))
+            }
 
-          Rectangle()
-            .fill(Asset.Colors.neutralWeak.color)
-            .frame(height: 10)
+            Rectangle()
+              .fill(Asset.Colors.neutralWeak.color)
+              .frame(height: 10)
+          }
 
           // 카드가 LazyVStack 의 직접 자식이어야 보일 때만 만들어져 다음 페이지를 필요할 때 받는다.
           Section {

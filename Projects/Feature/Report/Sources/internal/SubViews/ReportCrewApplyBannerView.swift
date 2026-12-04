@@ -9,7 +9,7 @@ import SwiftUI
 
 import UIComponent
 
-/// 상단 배너. 크루장 신청 상태에 따라 문구와 버튼이 바뀐다. 버튼이 없는 상태는 안내만 보여준다.
+/// 크루장 배너 (D3): 제목, 안내, 오른쪽 버튼
 struct ReportCrewApplyBannerView: View {
   
   let bannerType: ReportCrewLeaderBannerType
@@ -23,24 +23,21 @@ struct ReportCrewApplyBannerView: View {
           .foregroundStyle(Asset.Colors.neutral.color)
         
         Text(bannerType.description)
-          .fonts(.bodySmallRegular)
+          .fonts(.bodyMicroRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
+          .lineLimit(2)
       }
       
-      Spacer()
+      Spacer(minLength: 8)
       
       if let buttonTitle = bannerType.buttonTitle {
-        Button {
-          onTap()
-        } label: {
-          Text(buttonTitle)
-            .fonts(.bodySmallMedium)
-            .foregroundStyle(Asset.Colors.neutralWhite.color)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Asset.Colors.primary.color)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
+        CrewButtonView(
+          title: buttonTitle,
+          style: bannerType.isPrimaryButton ? .primary : .secondary,
+          size: .small,
+          isFullWidth: false,
+          action: onTap
+        )
       }
     }
     .padding(.horizontal, 20)

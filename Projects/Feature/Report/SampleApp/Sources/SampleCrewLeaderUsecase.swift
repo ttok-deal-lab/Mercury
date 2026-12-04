@@ -5,20 +5,24 @@ import Domain
 /// 샘플 앱용 스텁. 승인된 크루장으로 응답해 배너의 크루장 상태를 바로 볼 수 있게 한다.
 struct SampleCrewLeaderUsecase: CrewLeaderUsecasable {
   func fetchMyCrewLeaderInfo() async throws -> CrewLeaderInfo? {
+    // 배너는 승인 상태로 보이고, 신청 내용(D2-1)은 와이어프레임의 값으로 채운다.
     CrewLeaderInfo(
       userId: 0,
       name: "봉천임장왕",
-      introduction: nil,
+      introduction: "관악구, 동작구에서 7년째 실거주와 투자를 함께 하고 있는 봉천임장왕입니다. 매달 2회 경매 물건을 같이 보고 시세와 상권을 정리해 드려요.",
       status: .active,
       statusReason: nil,
       averageRating: 4.8,
       reviewCount: 12,
-      snsLinks: [],
-      activityRegion: nil,
+      snsLinks: ["https://blog.naver.com/bongcheon"],
+      activityRegion: "서울 관악구, 서울 동작구",
       certifications: nil,
-      contact: nil,
+      contact: "010-1234-5678",
       investmentAssets: nil,
-      investmentYears: nil
+      investmentYears: 7,
+      links: [CrewSnsLink(name: "블로그", url: "https://blog.naver.com/bongcheon")],
+      portfolioFileName: "포트폴리오.pdf",
+      appliedAt: SampleCrewFixture.day(-3, hour: 10)
     )
   }
   
