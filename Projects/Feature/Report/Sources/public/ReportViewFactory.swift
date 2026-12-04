@@ -61,11 +61,13 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       CrewLeaderSettlementView(settlementUsecase: crewUsecases.settlement)
     case .crewLeaderApplyComplete:
       CrewLeaderApplyCompleteView()
-    case .createCrewRoom:
-      CreateCrewFormView<LocationPicker>(
+    case .crewCreate(let scheduleID):
+      CrewCreateTargetView<LocationPicker>(
+        scheduleID: scheduleID,
+        crewUsecases: crewUsecases,
+        crewScheduleUsecase: crewScheduleUsecase,
         auctionSearchFilterUsecase: auctionSearchFilterUsecase,
-        addressSearchUsecase: addressSearchUsecase,
-        crewScheduleUsecase: crewScheduleUsecase
+        addressSearchUsecase: addressSearchUsecase
       )
     case .crewLeaderCenter:
       CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewUsecases: crewUsecases)

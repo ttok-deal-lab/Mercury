@@ -55,18 +55,6 @@ final class CrewIntroTemplatesModelData {
     await perform { try await self.introTemplateUsecase.deleteTemplate(id: template.id) }
   }
 
-  /// 예) 10.12(월) 수정   크루 6개에 사용
-  func footer(_ template: CrewIntroTemplate) -> String {
-    var parts: [String] = []
-    if let updatedAt = template.updatedAt {
-      parts.append(L10n.crewTemplateUpdated(CrewFormat.shortDate(updatedAt)))
-    }
-    if template.usedCrewCount > 0 {
-      parts.append(L10n.crewTemplateUsed(template.usedCrewCount))
-    }
-    return parts.joined(separator: "   ")
-  }
-
   // MARK: - private method
 
   private func perform(_ action: @escaping () async throws -> Void) async {

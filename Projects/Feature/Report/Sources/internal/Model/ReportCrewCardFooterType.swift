@@ -11,4 +11,6 @@ import Foundation
 enum ReportCrewCardFooterType {
   case leader
   case crewMember
+  /// 크루장 센터의 작성 중 크루: '이어서 작성' (오른쪽 삭제는 센터 화면이 얹는다)
+  case draft
 }

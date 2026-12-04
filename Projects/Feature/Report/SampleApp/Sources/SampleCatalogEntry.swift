@@ -59,7 +59,8 @@ extension SampleCatalogEntry {
         SampleCatalogEntry(id: "leader.templates", title: "D5 소개 템플릿", destination: .route(.report(ReportRoute(route: .crewIntroTemplates)))),
         SampleCatalogEntry(id: "leader.templateNew", title: "D6 새 템플릿", destination: .route(.report(ReportRoute(route: .crewIntroTemplateEdit(templateID: nil))))),
         SampleCatalogEntry(id: "leader.settlements", title: "D8 정산 내역", destination: .route(.report(ReportRoute(route: .crewLeaderSettlements)))),
-        SampleCatalogEntry(id: "crew.create", title: "크루 만들기 (구버전 1장 폼)", destination: .route(.report(ReportRoute(route: .createCrewRoom))))
+        SampleCatalogEntry(id: "crew.create", title: "E1 크루 만들기 (새 크루)", destination: .route(.report(ReportRoute(route: .crewCreate(scheduleID: nil))))),
+        SampleCatalogEntry(id: "crew.createDraft", title: "E1 크루 만들기 (작성 중 이어서)", destination: .route(.report(ReportRoute(route: .crewCreate(scheduleID: 9101)))))
       ]
     )
   ]

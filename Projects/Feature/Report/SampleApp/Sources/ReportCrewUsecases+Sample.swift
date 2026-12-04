@@ -23,6 +23,8 @@ extension ReportCrewUsecases {
     introTemplate: SampleCrewIntroTemplateUsecase.shared,
     settlement: SampleCrewSettlementUsecase.shared,
     operation: SampleCrewOperationUsecase.shared,
-    notification: SampleUserNotificationUsecase.shared
+    notification: SampleUserNotificationUsecase.shared,
+    interest: SampleAuctionInterestUsecase.shared,
+    auctionList: SampleAuctionListUsecase.shared
   )
 }

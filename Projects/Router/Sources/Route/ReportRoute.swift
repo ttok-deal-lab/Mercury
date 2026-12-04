@@ -21,8 +21,8 @@ public struct ReportRoute: Hashable {
     case crewLeaderApplyDetail
     /// 크루장 신청 완료 페이지
     case crewLeaderApplyComplete
-    ///
-    case createCrewRoom
+    /// 크루 만들기 (E1~E4). scheduleID 가 있으면 작성 중 크루를 이어서 작성한다.
+    case crewCreate(scheduleID: Int?)
     /// 크루장 센터 (D4)
     case crewLeaderCenter
     /// 크루 검색 (A7~A10)

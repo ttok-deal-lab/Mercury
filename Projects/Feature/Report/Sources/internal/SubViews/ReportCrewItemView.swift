@@ -55,6 +55,11 @@ struct ReportCrewItemView: View {
         }
       case .crewMember:
         crewMemberInfo()
+      case .draft:
+        Text(L10n.crewActionContinueDraft)
+          .fonts(.bodyMicroRegular)
+          .foregroundStyle(Asset.Colors.primary.color)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .padding(16)

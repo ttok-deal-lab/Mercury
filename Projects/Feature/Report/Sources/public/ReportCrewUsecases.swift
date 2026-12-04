@@ -23,6 +23,10 @@ public struct ReportCrewUsecases {
   public let settlement: CrewSettlementUsecasable
   public let operation: CrewOperationUsecasable
   public let notification: UserNotificationUsecasable
+  /// 크루 만들기의 찜한 물건 불러오기 (E2)
+  public let interest: AuctionInterestUsecasable
+  /// 크루 만들기의 물건 검색 (E2-1)
+  public let auctionList: AuctionSalesListUsecasable
 
   public init(
     match: CrewMatchUsecasable,
@@ -36,7 +40,9 @@ public struct ReportCrewUsecases {
     introTemplate: CrewIntroTemplateUsecasable,
     settlement: CrewSettlementUsecasable,
     operation: CrewOperationUsecasable,
-    notification: UserNotificationUsecasable
+    notification: UserNotificationUsecasable,
+    interest: AuctionInterestUsecasable,
+    auctionList: AuctionSalesListUsecasable
   ) {
     self.match = match
     self.order = order
@@ -50,5 +56,7 @@ public struct ReportCrewUsecases {
     self.settlement = settlement
     self.operation = operation
     self.notification = notification
+    self.interest = interest
+    self.auctionList = auctionList
   }
 }

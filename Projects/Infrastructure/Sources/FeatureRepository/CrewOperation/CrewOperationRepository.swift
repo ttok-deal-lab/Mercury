@@ -155,8 +155,13 @@ public final class CrewOperationRepository: CrewOperationRepositoriable {
     }
     body["recruitEndAt"] = draft.recruitEndAt.map { CrewDateFormat.dateTimeMinute.string(from: $0) }
     body["targetNote"] = text(draft.targetNote, clearsEmpty: clearsEmpty)
-    body["leaderIntro"] = text(draft.leaderIntro, clearsEmpty: clearsEmpty)
-    body["introTemplateId"] = draft.introTemplateId
+    if let templateID = draft.introTemplateId, draft.leaderIntro?.nilIfEmpty == nil {
+      // 템플릿 id 만 보내야 서버가 그 템플릿의 지금 글로 저장한다 (빈 소개를 같이 보내면 지우라는 뜻이 된다).
+      body["introTemplateId"] = templateID
+    } else {
+      body["leaderIntro"] = text(draft.leaderIntro, clearsEmpty: clearsEmpty)
+      body["introTemplateId"] = draft.introTemplateId
+    }
     return body
   }
 

@@ -43,7 +43,7 @@ struct CrewIntroTemplatesView: View {
             Button {
               edit(template.id)
             } label: {
-              CrewIntroTemplateCardView(template: template, footer: modelData.footer(template)) {
+              CrewIntroTemplateCardView(template: template, showsFooter: true) {
                 menu(template)
               }
             }

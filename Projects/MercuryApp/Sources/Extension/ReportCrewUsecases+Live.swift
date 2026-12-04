@@ -26,7 +26,9 @@ extension ReportCrewUsecases {
       introTemplate: CrewIntroTemplateUsecase(repository: CrewIntroTemplateRepository()),
       settlement: CrewSettlementUsecase(repository: CrewSettlementRepository()),
       operation: CrewOperationUsecase(repository: CrewOperationRepository()),
-      notification: UserNotificationUsecase(repository: UserNotificationRepository())
+      notification: UserNotificationUsecase(repository: UserNotificationRepository()),
+      interest: AuctionInterestUsecase(repository: AuctionInterestRepository()),
+      auctionList: AuctionSalesListUsecase(repository: AuctionSalesListRepository())
     )
   }
 }

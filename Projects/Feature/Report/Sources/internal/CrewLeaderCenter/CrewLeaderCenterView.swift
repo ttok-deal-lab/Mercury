@@ -63,7 +63,7 @@ struct CrewLeaderCenterView: View {
 
       CrewBottomButtonBarView {
         CrewButtonView(title: L10n.reportLeaderBannerButton) {
-          push(.createCrewRoom)
+          push(.crewCreate(scheduleID: nil))
         }
       }
       .padding(.top, 8)
@@ -81,6 +81,23 @@ struct CrewLeaderCenterView: View {
 
   private func push(_ route: ReportRoute.Route) {
     coordinator.push(.report(ReportRoute(route: route)))
+  }
+
+  private func confirmDeleteDraft(_ id: Int) {
+    MercuryAlert.shared.present(
+      type: .cancallable(
+        information: AlertCancellableInformation(
+          title: L10n.crewCreateDeleteTitle,
+          description: L10n.crewCreateDeleteDesc,
+          confirmButtonTitle: L10n.crewCreateDelete,
+          cancelButtonTitle: L10n.commonClose,
+          onConfirm: {
+            Task { await modelData.deleteDraft(id: id) }
+          },
+          onCancel: { }
+        )
+      )
+    )
   }
 
   private func divider() -> some View {
@@ -127,10 +144,31 @@ struct CrewLeaderCenterView: View {
 
     // 모집 관리(E6) 화면이 생기면 카드에서 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
     ForEach(modelData.items) { item in
-      Button {
-        push(.crewDetail(scheduleID: item.id))
-      } label: {
-        ReportCrewItemView(item: item, footer: .crewMember)
+      Group {
+        if item.status == .draft {
+          // 작성 중 크루는 이어서 작성하고, 오른쪽 아래에서 지운다.
+          ReportCrewItemView(item: item, footer: .draft)
+            .contentShape(Rectangle())
+            .onTapGesture {
+              push(.crewCreate(scheduleID: item.id))
+            }
+            .overlay(alignment: .bottomTrailing) {
+              Button {
+                confirmDeleteDraft(item.id)
+              } label: {
+                Text(L10n.crewCreateDelete)
+                  .fonts(.bodyMicroRegular)
+                  .foregroundStyle(Asset.Colors.neutralSubtler.color)
+                  .padding(16)
+              }
+            }
+        } else {
+          Button {
+            push(.crewDetail(scheduleID: item.id))
+          } label: {
+            ReportCrewItemView(item: item, footer: .crewMember)
+          }
+        }
       }
       .padding(.horizontal, 20)
       .padding(.bottom, 12)

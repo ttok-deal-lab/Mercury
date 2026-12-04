@@ -241,6 +241,18 @@ enum CrewFormat {
     return days >= 0 ? dDay(days) : "D+\(-days)"
   }
 
+  // MARK: - 소개 템플릿
+
+  /// 예) 10.12(월) 수정
+  static func templateUpdated(_ template: CrewIntroTemplate) -> String? {
+    template.updatedAt.map { L10n.crewTemplateUpdated(shortDate($0)) }
+  }
+
+  /// 예) 크루 6개에 사용. 쓴 크루가 없으면 nil
+  static func templateUsage(_ template: CrewIntroTemplate) -> String? {
+    template.usedCrewCount > 0 ? L10n.crewTemplateUsed(template.usedCrewCount) : nil
+  }
+
   // MARK: - 지역
 
   /// 시·도 이름을 약칭으로 줄인다. 예) 서울특별시 → 서울, 충청북도 → 충북

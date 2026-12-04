@@ -81,7 +81,7 @@ enum ReportCrewLeaderBannerType: Equatable {
     case .pending: .crewLeaderApplication
     // 반려 뒤 다시 신청은 안내(D1)를 건너뛰고 신청 화면으로 바로 간다.
     case .rejected: .crewLeaderApplyDetail
-    case .leader: .createCrewRoom
+    case .leader: .crewCreate(scheduleID: nil)
     case .hidden: nil
     }
   }

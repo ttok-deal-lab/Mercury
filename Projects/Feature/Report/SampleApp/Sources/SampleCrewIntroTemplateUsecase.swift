@@ -94,7 +94,24 @@ final class SampleCrewIntroTemplateUsecase: CrewIntroTemplateUsecasable, @unchec
     return templates.first { $0.id == id }!
   }
 
+  /// 소개를 쓴 내 이전 크루 (최신순)
   func fetchPreviousIntros(cursor: Int?) async throws -> CrewCursorPage<CrewPreviousLeaderIntro> {
-    throw SampleUnavailableError(function: "fetchPreviousIntros")
+    let items = [
+      CrewPreviousLeaderIntro(
+        crewScheduleId: 102,
+        title: "봉천동 아파트 3곳 같이 임장해요",
+        scheduleDate: SampleCrewFixture.day(3),
+        status: .recruiting,
+        leaderIntro: "관악구에서 7년째 실거주와 투자를 함께 하고 있어요. 이번에는 봉천동 대단지 위주로 봐요."
+      ),
+      CrewPreviousLeaderIntro(
+        crewScheduleId: 9102,
+        title: "상도 래미안 시세 비교",
+        scheduleDate: SampleCrewFixture.day(-12),
+        status: .completed,
+        leaderIntro: "상도동 시세 흐름을 실거래가로 같이 정리해 드려요."
+      )
+    ]
+    return CrewCursorPage(items: items, hasNext: false, cursor: nil, totalCount: items.count)
   }
 }

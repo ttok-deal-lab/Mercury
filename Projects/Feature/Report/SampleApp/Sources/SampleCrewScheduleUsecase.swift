@@ -90,7 +90,11 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     if let schedule = SampleCrewDetailFixture.schedule(id: id) {
       return applyingOpenAlarm(schedule)
     }
-    guard let schedule = mySchedules.first(where: { $0.id == id }) else {
+    if let schedule = mySchedules.first(where: { $0.id == id }) {
+      return schedule
+    }
+    // 크루장이 만든 크루 (작성 중 이어서 작성, 방금 만든 크루)
+    guard let schedule = SampleCrewOperationUsecase.shared.schedule(id: id) else {
       throw URLError(.fileDoesNotExist)
     }
     return schedule

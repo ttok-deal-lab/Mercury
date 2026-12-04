@@ -122,6 +122,20 @@ final class CrewLeaderCenterModelData {
     }
   }
 
+  /// 작성 중 크루 삭제. 건수와 목록을 다시 받는다.
+  func deleteDraft(id: Int) async {
+    isLoading = true
+    defer { isLoading = false }
+    do {
+      try await crewUsecases.operation.deleteSchedule(scheduleId: id)
+      MercuryToast.shared.present(title: L10n.crewCreateDeleted, toastType: .common)
+      summary = try? await crewUsecases.operation.fetchSummary()
+      await loadFirstPage()
+    } catch {
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+    }
+  }
+
   // MARK: - private method
 
   private func loadFirstPage() async {
