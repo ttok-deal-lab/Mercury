@@ -1038,6 +1038,22 @@ public enum L10n {
   public static let crewPointGuideRate = L10n.tr("Localizable", "crew_point_guide_rate", fallback: "결제 때 1P를 1원으로 써요.")
   /// 받은 날부터 1년 동안 쓸 수 있어요.
   public static let crewPointGuideValidity = L10n.tr("Localizable", "crew_point_guide_validity", fallback: "받은 날부터 1년 동안 쓸 수 있어요.")
+  /// 이 물건 임장크루 %@
+  public static func crewPropertyCrewTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_property_crew_title", String(describing: p1), fallback: "이 물건 임장크루 %@")
+  }
+  /// %@ 등록
+  public static func crewPropertyReportDate(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_property_report_date", String(describing: p1), fallback: "%@ 등록")
+  }
+  /// 좋아요 %@
+  public static func crewPropertyReportLike(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_property_report_like", String(describing: p1), fallback: "좋아요 %@")
+  }
+  /// 이 물건 크루장 보고서 %@
+  public static func crewPropertyReportTitle(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_property_report_title", String(describing: p1), fallback: "이 물건 크루장 보고서 %@")
+  }
   /// %@ 구매
   public static func crewPurchaseDate(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_purchase_date", String(describing: p1), fallback: "%@ 구매")
@@ -1060,6 +1076,36 @@ public enum L10n {
   public static func crewRefundPointDone(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_refund_point_done", String(describing: p1), fallback: "%@가 환불됐어요.")
   }
+  /// 리뷰를 등록했어요.
+  public static let crewReviewFormDone = L10n.tr("Localizable", "crew_review_form_done", fallback: "리뷰를 등록했어요.")
+  /// 신고로 숨겨진 리뷰는 고칠 수 없어요.
+  public static let crewReviewFormHiddenDesc = L10n.tr("Localizable", "crew_review_form_hidden_desc", fallback: "신고로 숨겨진 리뷰는 고칠 수 없어요.")
+  /// 리뷰를 수정할 수 없어요
+  public static let crewReviewFormHiddenTitle = L10n.tr("Localizable", "crew_review_form_hidden_title", fallback: "리뷰를 수정할 수 없어요")
+  /// 리뷰
+  public static let crewReviewFormLabelContent = L10n.tr("Localizable", "crew_review_form_label_content", fallback: "리뷰")
+  /// 공개 범위
+  public static let crewReviewFormLabelVisibility = L10n.tr("Localizable", "crew_review_form_label_visibility", fallback: "공개 범위")
+  /// 분석 내용 등
+  public static let crewReviewFormPlaceholderAnalysis = L10n.tr("Localizable", "crew_review_form_placeholder_analysis", fallback: "분석 내용 등")
+  /// 임장 리뷰를 남겨주세요
+  public static let crewReviewFormPlaceholderGuide = L10n.tr("Localizable", "crew_review_form_placeholder_guide", fallback: "임장 리뷰를 남겨주세요")
+  /// 진행 방식
+  public static let crewReviewFormPlaceholderMethod = L10n.tr("Localizable", "crew_review_form_placeholder_method", fallback: "진행 방식")
+  /// 임장은 어땠나요?
+  public static let crewReviewFormQuestion = L10n.tr("Localizable", "crew_review_form_question", fallback: "임장은 어땠나요?")
+  /// 저장
+  public static let crewReviewFormSave = L10n.tr("Localizable", "crew_review_form_save", fallback: "저장")
+  /// 리뷰를 수정했어요.
+  public static let crewReviewFormSaved = L10n.tr("Localizable", "crew_review_form_saved", fallback: "리뷰를 수정했어요.")
+  /// 등록하기
+  public static let crewReviewFormSubmit = L10n.tr("Localizable", "crew_review_form_submit", fallback: "등록하기")
+  /// 임장 리뷰
+  public static let crewReviewFormTitle = L10n.tr("Localizable", "crew_review_form_title", fallback: "임장 리뷰")
+  /// 나만 보기
+  public static let crewReviewFormVisibilityPrivate = L10n.tr("Localizable", "crew_review_form_visibility_private", fallback: "나만 보기")
+  /// 공개
+  public static let crewReviewFormVisibilityPublic = L10n.tr("Localizable", "crew_review_form_visibility_public", fallback: "공개")
   /// 지역명이나 크루장 이름으로 검색해보세요.
   public static let crewSearchEmptyDesc = L10n.tr("Localizable", "crew_search_empty_desc", fallback: "지역명이나 크루장 이름으로 검색해보세요.")
   /// 검색 결과가 없어요.
