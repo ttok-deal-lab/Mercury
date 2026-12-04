@@ -113,7 +113,15 @@ enum SampleCrewManageFixture {
     switch scheduleID {
     case recruitingID:
       return [notice(1, scheduleID, content: "우천 시에도 진행해요. 우산 챙겨주세요.", authorType: .leader, hoursAgo: 26)]
-    case successID, cancelledID, upcomingID, lockedID, failedID:
+    case successID:
+      // 크루장이 보는 공지 전체(C3-1): 피그마 C3-1 과 같은 자동 공지 2건 사이에 크루장 공지 2건
+      return [
+        notice(4, scheduleID, content: "모임 장소가 봉천역 3번 출구에서 2번 출구 앞으로 바뀌었어요.", authorType: .system, hoursAgo: 1),
+        notice(3, scheduleID, content: "주차는 봉천역 공영주차장을 이용해 주세요.", authorType: .leader, hoursAgo: 5),
+        notice(2, scheduleID, content: "우천 시에도 진행해요. 우산 챙겨주세요.", authorType: .leader, hoursAgo: 26),
+        notice(1, scheduleID, content: "임장 시간이 10:00에서 19:00으로 바뀌었어요.", authorType: .system, hoursAgo: 24 * 8)
+      ]
+    case cancelledID, upcomingID, lockedID, failedID:
       return []
     default:
       return nil

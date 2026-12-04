@@ -97,7 +97,7 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         crewReportUsecase: crewUsecases.report
       )
     case .crewNoticeList(let scheduleID):
-      CrewNoticeListView(scheduleID: scheduleID, crewNoticeUsecase: crewUsecases.notice)
+      CrewNoticeListView(scheduleID: scheduleID, crewNoticeUsecase: crewUsecases.notice, crewScheduleUsecase: crewScheduleUsecase)
     case .crewPayment(let matchID, let scheduleID):
       CrewPaymentView(
         target: CrewMatchPaymentTarget(
