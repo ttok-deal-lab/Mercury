@@ -358,3 +358,12 @@
 "crew_action_complete" = "Mark as completed";
 "crew_action_register_report" = "Upload leader report";
 "crew_format_range" = "%@~%@";
+"crew_search_placeholder_crew" = "crew name";
+"crew_search_placeholder_leader" = "or leader";
+"crew_search_group_crew" = "Crews";
+"crew_search_group_leader" = "Leaders";
+"crew_search_result" = "Results";
+"crew_search_sort_relevance" = "Most relevant";
+"crew_search_empty_title" = "No results found.";
+"crew_search_empty_desc" = "Try searching by region or leader name.";
+"crew_search_show_upcoming" = "Show upcoming crews too";

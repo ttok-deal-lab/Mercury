@@ -240,6 +240,24 @@ public enum L10n {
   }
   /// 어제
   public static let crewFormatYesterday = L10n.tr("Localizable", "crew_format_yesterday", fallback: "어제")
+  /// 지역명이나 크루장 이름으로 검색해보세요.
+  public static let crewSearchEmptyDesc = L10n.tr("Localizable", "crew_search_empty_desc", fallback: "지역명이나 크루장 이름으로 검색해보세요.")
+  /// 검색 결과가 없어요.
+  public static let crewSearchEmptyTitle = L10n.tr("Localizable", "crew_search_empty_title", fallback: "검색 결과가 없어요.")
+  /// 크루
+  public static let crewSearchGroupCrew = L10n.tr("Localizable", "crew_search_group_crew", fallback: "크루")
+  /// 크루장
+  public static let crewSearchGroupLeader = L10n.tr("Localizable", "crew_search_group_leader", fallback: "크루장")
+  /// 크루명
+  public static let crewSearchPlaceholderCrew = L10n.tr("Localizable", "crew_search_placeholder_crew", fallback: "크루명")
+  /// 크루장 검색
+  public static let crewSearchPlaceholderLeader = L10n.tr("Localizable", "crew_search_placeholder_leader", fallback: "크루장 검색")
+  /// 검색결과
+  public static let crewSearchResult = L10n.tr("Localizable", "crew_search_result", fallback: "검색결과")
+  /// 모집예정 크루도 보기
+  public static let crewSearchShowUpcoming = L10n.tr("Localizable", "crew_search_show_upcoming", fallback: "모집예정 크루도 보기")
+  /// 정확도순
+  public static let crewSearchSortRelevance = L10n.tr("Localizable", "crew_search_sort_relevance", fallback: "정확도순")
   /// 내가 취소
   public static let crewStatusCancelledByMe = L10n.tr("Localizable", "crew_status_cancelled_by_me", fallback: "내가 취소")
   /// 참가 확정

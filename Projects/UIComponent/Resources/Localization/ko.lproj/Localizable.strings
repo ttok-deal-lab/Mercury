@@ -359,3 +359,12 @@
 "crew_action_complete" = "임장 완료 처리";
 "crew_action_register_report" = "크루장 보고서 등록";
 "crew_format_range" = "%@~%@";
+"crew_search_placeholder_crew" = "크루명";
+"crew_search_placeholder_leader" = "크루장 검색";
+"crew_search_group_crew" = "크루";
+"crew_search_group_leader" = "크루장";
+"crew_search_result" = "검색결과";
+"crew_search_sort_relevance" = "정확도순";
+"crew_search_empty_title" = "검색 결과가 없어요.";
+"crew_search_empty_desc" = "지역명이나 크루장 이름으로 검색해보세요.";
+"crew_search_show_upcoming" = "모집예정 크루도 보기";
