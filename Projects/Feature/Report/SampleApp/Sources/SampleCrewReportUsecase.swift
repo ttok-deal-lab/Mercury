@@ -18,19 +18,19 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func fetchLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewLeaderReport {
-    throw SampleUnavailableError(function: "fetchLeaderReport")
+    try SampleCrewReportStore.shared.leaderReport(id: reportId)
   }
 
   func fetchPreviewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
-    throw SampleUnavailableError(function: "fetchPreviewURL")
+    try SampleCrewReportStore.shared.fileURL(reportID: reportId, isPreview: true)
   }
 
   func fetchViewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
-    throw SampleUnavailableError(function: "fetchViewURL")
+    try SampleCrewReportStore.shared.fileURL(reportID: reportId, isPreview: false)
   }
 
   func downloadReport(scheduleId: Int, reportId: Int) async throws -> Data {
-    throw SampleUnavailableError(function: "downloadReport")
+    try SampleCrewReportStore.shared.download(reportID: reportId)
   }
 
   func fetchLeaderReports(salesId: Int) async throws -> [CrewLeaderReport] {
@@ -38,11 +38,11 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func fetchMyMemberReports(cursor: Int?) async throws -> CrewCursorPage<CrewReport> {
-    throw SampleUnavailableError(function: "fetchMyMemberReports")
+    SampleAccountFixture.page(SampleCrewReportFixture.myMemberReports, cursor: cursor)
   }
 
   func fetchJoinedLeaderReports(cursor: Int?) async throws -> CrewCursorPage<CrewLeaderReport> {
-    throw SampleUnavailableError(function: "fetchJoinedLeaderReports")
+    SampleAccountFixture.page(try SampleCrewReportStore.shared.joinedLeaderReports(), cursor: cursor)
   }
 
   func uploadMemberReport(_ request: CrewMemberReportUploadRequest) async throws -> CrewReport {
@@ -54,10 +54,10 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func setLike(scheduleId: Int, reportId: Int, isOn: Bool) async throws -> CrewReport {
-    throw SampleUnavailableError(function: "setLike")
+    try SampleCrewReportStore.shared.setLike(reportID: reportId, isOn: isOn)
   }
 
   func purchaseLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewReportPurchase {
-    throw SampleUnavailableError(function: "purchaseLeaderReport")
+    try await SampleCrewReportStore.shared.purchase(reportID: reportId)
   }
 }

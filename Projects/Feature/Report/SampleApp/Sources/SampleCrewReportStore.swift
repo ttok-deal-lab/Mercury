@@ -1,0 +1,199 @@
+//
+//  SampleCrewReportStore.swift
+//  ReportSampleApp
+//
+//  Created by 최수훈 on 12/5/26.
+//
+
+import Foundation
+
+import Domain
+
+/// 크루장 보고서 구매, 좋아요, 보고서 결제 주문의 샘플 상태. 사고 돌아오면 구매 후(C8)로 보이도록 앱이 켜져 있는 동안 기억한다.
+final class SampleCrewReportStore: @unchecked Sendable {
+  static let shared = SampleCrewReportStore()
+
+  private var purchasedIDs = SampleCrewReportFixture.initiallyPurchasedIDs
+  private var likedIDs: Set<Int> = []
+  private var likeCounts: [Int: Int] = [:]
+  /// 구매 요청으로 만든 결제 전 주문, 결제한 주문
+  private var orders: [Int: CrewOrder] = [:]
+  /// 결제 준비 때 고른 포인트. 결제창을 거치는 승인에는 포인트가 오지 않아 기억해 둔다.
+  private var preparedPoints: [Int: Int] = [:]
+
+  // MARK: - 보고서
+
+  func leaderReport(id: Int) throws -> CrewLeaderReport {
+    guard let base = SampleCrewReportFixture.leaderReport(id: id) else {
+      throw SampleUnavailableError(function: "fetchLeaderReport(\(id))")
+    }
+    return CrewLeaderReport(
+      id: base.id,
+      crewScheduleId: base.crewScheduleId,
+      scheduleTitle: base.scheduleTitle,
+      crewLeaderUserId: base.crewLeaderUserId,
+      leaderName: base.leaderName,
+      propertyId: base.propertyId,
+      targetName: base.targetName,
+      title: base.title,
+      previewText: base.previewText,
+      likeCount: likeCounts[id] ?? base.likeCount,
+      price: base.price,
+      memberPrice: base.memberPrice,
+      applicablePrice: base.applicablePrice,
+      isPurchased: purchasedIDs.contains(id),
+      isLiked: likedIDs.contains(id),
+      createdAt: base.createdAt,
+      pageCount: base.pageCount,
+      previewPageCount: base.previewPageCount,
+      fileName: base.fileName,
+      fileSize: base.fileSize,
+      sales: base.sales
+    )
+  }
+
+  func joinedLeaderReports() throws -> [CrewLeaderReport] {
+    try SampleCrewReportFixture.joinedLeaderReportIDs.map { try leaderReport(id: $0) }
+  }
+
+  /// 미리보기는 앞 n쪽만 담은 파일. 전체는 산 보고서, 올린 크루장, 볼 수 있는 크루원 보고서만 연다.
+  func fileURL(reportID: Int, isPreview: Bool) throws -> CrewReportFileURL {
+    if let report = SampleCrewReportFixture.memberReport(id: reportID) {
+      if reportID == SampleCrewReportFixture.lockedMemberReportID {
+        throw CrewServerError(code: .reportLocked, statusCode: 403)
+      }
+      let url = try SampleReportPDF.fileURL(name: "sample-member-report-\(reportID)", title: report.title, pageCount: 8)
+      return CrewReportFileURL(url: url, expiresAt: nil, pageCount: 8)
+    }
+    let report = try leaderReport(id: reportID)
+    let canViewAll = report.isPurchased || report.sales != nil
+    if !isPreview, !canViewAll {
+      throw CrewServerError(code: .unknown, statusCode: 402)
+    }
+    let pageCount = isPreview ? report.previewPageCount : (report.pageCount ?? report.previewPageCount)
+    let url = try SampleReportPDF.fileURL(
+      name: "sample-leader-report-\(reportID)-\(isPreview ? "preview" : "full")",
+      title: report.title,
+      pageCount: pageCount
+    )
+    return CrewReportFileURL(url: url, expiresAt: nil, pageCount: pageCount)
+  }
+
+  func download(reportID: Int) throws -> Data {
+    let report = try leaderReport(id: reportID)
+    guard report.isPurchased || report.sales != nil else {
+      throw CrewServerError(code: .unknown, statusCode: 402)
+    }
+    return SampleReportPDF.data(title: report.title, pageCount: report.pageCount ?? report.previewPageCount)
+  }
+
+  /// 좋아요는 산 보고서만 누를 수 있어 응답은 크루원 보고서 모양(CrewReport)으로 개수만 돌려준다.
+  func setLike(reportID: Int, isOn: Bool) throws -> CrewReport {
+    let report = try leaderReport(id: reportID)
+    let wasOn = likedIDs.contains(reportID)
+    if isOn != wasOn {
+      if isOn { likedIDs.insert(reportID) } else { likedIDs.remove(reportID) }
+      likeCounts[reportID] = max(report.likeCount + (isOn ? 1 : -1), 0)
+    }
+    return CrewReport(
+      id: report.id,
+      crewScheduleId: report.crewScheduleId,
+      crewLeaderUserId: report.crewLeaderUserId,
+      userId: report.crewLeaderUserId,
+      authorType: .crewLeader,
+      nickname: report.leaderName,
+      propertyId: report.propertyId,
+      targetName: report.targetName,
+      title: report.title,
+      previewText: report.previewText,
+      description: nil,
+      likeCount: likeCounts[reportID] ?? report.likeCount,
+      fileName: report.fileName,
+      fileSize: report.fileSize,
+      status: .uploaded,
+      visibility: .public,
+      createdAt: report.createdAt,
+      scheduleTitle: report.scheduleTitle
+    )
+  }
+
+  // MARK: - 구매, 결제
+
+  /// 구매 요청: 결제할 주문을 만든다. 이미 결제 전 주문이 있으면 그 주문을 돌려준다.
+  func purchase(reportID: Int) async throws -> CrewReportPurchase {
+    try await Task.sleep(for: .milliseconds(300))
+    let report = try leaderReport(id: reportID)
+    if report.isPurchased {
+      return CrewReportPurchase(purchaseId: 9_000 + reportID, reportId: reportID, orderId: 8_000 + reportID, price: report.applicablePrice, status: .paid, purchasedAt: Date())
+    }
+    let orderID = SampleAccountFixture.reportOrders.first { $0.reportId == reportID && $0.status == .ready }?.id ?? 8_000 + reportID
+    if order(id: orderID) == nil {
+      orders[orderID] = makeOrder(id: orderID, report: report, status: .ready, pointAmount: 0, paidAt: nil)
+    }
+    return CrewReportPurchase(purchaseId: 9_000 + reportID, reportId: reportID, orderId: orderID, price: report.applicablePrice, status: .pending, purchasedAt: nil)
+  }
+
+  func order(id: Int) -> CrewOrder? {
+    orders[id] ?? SampleAccountFixture.reportOrders.first { $0.id == id }
+  }
+
+  func preparePayment(orderID: Int, usePoint: Int) async throws -> CrewPaymentPreparation {
+    try await Task.sleep(for: .milliseconds(300))
+    guard let order = order(id: orderID) else { throw SampleUnavailableError(function: "preparePayment(\(orderID))") }
+    guard usePoint % 100 == 0, usePoint <= SampleAccountFixture.balance.balance, usePoint <= order.amount else {
+      throw CrewServerError(code: .pointInvalidAmount, statusCode: 400)
+    }
+    let cashAmount = order.amount - usePoint
+    preparedPoints[orderID] = usePoint
+    return CrewPaymentPreparation(
+      paymentNo: cashAmount > 0 ? "PAY-R\(orderID)" : nil,
+      orderId: orderID,
+      orderNo: order.orderNo,
+      orderName: order.report?.title,
+      amount: order.amount,
+      pointAmount: usePoint,
+      cashAmount: cashAmount,
+      expiresAt: nil,
+      provider: "manual"
+    )
+  }
+
+  func pay(orderID: Int, usePoint: Int?) async throws -> CrewOrder {
+    try await Task.sleep(for: .milliseconds(300))
+    guard let order = order(id: orderID), let reportID = order.reportId else {
+      throw SampleUnavailableError(function: "pay(\(orderID))")
+    }
+    let report = try leaderReport(id: reportID)
+    let paid = makeOrder(id: orderID, report: report, status: .paid, pointAmount: usePoint ?? preparedPoints[orderID] ?? 0, paidAt: Date())
+    orders[orderID] = paid
+    purchasedIDs.insert(reportID)
+    return paid
+  }
+
+  // MARK: - private
+
+  private func makeOrder(id: Int, report: CrewLeaderReport, status: CrewOrderStatusType, pointAmount: Int, paidAt: Date?) -> CrewOrder {
+    CrewOrder(
+      id: id,
+      orderNo: "R\(id)",
+      productType: .reportPurchase,
+      crewScheduleId: report.crewScheduleId,
+      crewMatchId: nil,
+      reportId: report.id,
+      amount: report.applicablePrice,
+      pointAmount: pointAmount,
+      cashAmount: report.applicablePrice - pointAmount,
+      status: status,
+      paidAt: paidAt,
+      createdAt: Date(),
+      report: CrewOrderReport(
+        reportId: report.id,
+        crewScheduleId: report.crewScheduleId,
+        title: report.title,
+        targetName: report.targetName,
+        leaderName: report.leaderName,
+        priceType: report.isMemberPriceApplied ? .member : .list
+      )
+    )
+  }
+}

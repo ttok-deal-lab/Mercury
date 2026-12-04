@@ -222,7 +222,8 @@ extension SampleCatalogEntry {
           destination: .route(.report(ReportRoute(route: .crewReviewEdit(scheduleID: SampleCrewCompletedFixture.reviewHiddenID, reviewID: 8_413))))
         )
       ]
-    )
+    ),
+    ("크루장 · 크루원 보고서 (C7, C8, C8-1, C8-3)", crewReportEntries)
   ]
 
   private static func cancelJoin(_ id: String, _ title: String, _ matchID: Int) -> SampleCatalogEntry {
