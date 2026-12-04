@@ -37,6 +37,8 @@ public struct ReportRoute: Hashable {
     case reportPurchaseHistory
     /// 알림 (C10)
     case notificationList
+    /// 크루장 보고서 등록 (E7). 임장 완료 처리 직후(E6-2), 크루장 센터 임장 완료 크루(D4)에서 연다.
+    case crewLeaderReportRegister(scheduleID: Int)
   }
   
   public func hash(into hasher: inout Hasher) {

@@ -71,6 +71,12 @@ extension SampleCatalogEntry {
         SampleCatalogEntry(id: "a11.reportOnly", title: "A11 크루장 보고서만", destination: .root(.propertyDetail(salesID: SamplePropertyCrewFixture.reportOnlySalesID))),
         SampleCatalogEntry(id: "a11.empty", title: "A11 둘 다 없음 (섹션 없음)", destination: .root(.propertyDetail(salesID: SamplePropertyCrewFixture.emptySalesID)))
       ]
+    ),
+    (
+      "크루장 보고서 (E7)",
+      [
+        SampleCatalogEntry(id: "e7", title: "E7 크루장 보고서 등록 (실행 인자 -reportRegisterPreset YES 면 채워 연다)", destination: .route(.report(ReportRoute(route: .crewLeaderReportRegister(scheduleID: 102)))))
+      ]
     )
   ]
 

@@ -71,6 +71,12 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       ReportPurchaseHistoryView(orderUsecase: crewUsecases.order)
     case .notificationList:
       NotificationListView(notificationUsecase: crewUsecases.notification)
+    case .crewLeaderReportRegister(let scheduleID):
+      CrewLeaderReportRegisterView(
+        scheduleID: scheduleID,
+        crewScheduleUsecase: crewScheduleUsecase,
+        crewReportUsecase: crewUsecases.report
+      )
     }
   }
 }
