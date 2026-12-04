@@ -41,11 +41,13 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func fetchMyMemberReports(cursor: Int?) async throws -> CrewCursorPage<CrewReport> {
-    throw SampleUnavailableError(function: "fetchMyMemberReports")
+    try await Task.sleep(for: .milliseconds(300))
+    return CrewCursorPage(items: SampleCrewMyReportListFixture.myMemberReports, hasNext: false, cursor: nil)
   }
 
   func fetchJoinedLeaderReports(cursor: Int?) async throws -> CrewCursorPage<CrewLeaderReport> {
-    throw SampleUnavailableError(function: "fetchJoinedLeaderReports")
+    try await Task.sleep(for: .milliseconds(300))
+    return CrewCursorPage(items: SampleCrewMyReportListFixture.joinedLeaderReports, hasNext: false, cursor: nil)
   }
 
   func uploadMemberReport(_ request: CrewMemberReportUploadRequest) async throws -> CrewReport {

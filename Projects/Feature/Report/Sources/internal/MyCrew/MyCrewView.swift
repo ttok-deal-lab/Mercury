@@ -18,8 +18,12 @@ struct MyCrewView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: MyCrewModelData
 
-  init(initialChip: MyCrewChipType, crewMatchUsecase: CrewMatchUsecasable) {
-    self.modelData = MyCrewModelData(initialChip: initialChip, crewMatchUsecase: crewMatchUsecase)
+  init(initialChip: MyCrewChipType, crewMatchUsecase: CrewMatchUsecasable, crewReportUsecase: CrewReportUsecasable) {
+    self.modelData = MyCrewModelData(
+      initialChip: initialChip,
+      crewMatchUsecase: crewMatchUsecase,
+      crewReportUsecase: crewReportUsecase
+    )
   }
 
   var body: some View {
@@ -69,10 +73,10 @@ struct MyCrewView: View {
         Task { await modelData.openCompleted() }
       }
       MyCrewTileView(title: L10n.crewMycrewMyReport, count: modelData.summary?.myReportCount ?? 0) {
-        modelData.select(.myReport)
+        Task { await modelData.select(MyCrewTabType.myReport) }
       }
       MyCrewTileView(title: L10n.crewMycrewLeaderReport, count: modelData.summary?.leaderReportCount ?? 0) {
-        modelData.select(.leaderReport)
+        Task { await modelData.select(MyCrewTabType.leaderReport) }
       }
     }
     .padding(.horizontal, 20)
@@ -86,7 +90,7 @@ struct MyCrewView: View {
         tabs: MyCrewTabType.allCases,
         selected: Binding(
           get: { modelData.selectedTab },
-          set: { modelData.select($0) }
+          set: { tab in Task { await modelData.select(tab) } }
         ),
         title: { $0.title }
       )
@@ -126,13 +130,41 @@ struct MyCrewView: View {
         }
       }
     case .myReport:
-      // 올린 보고서 목록(C2-5)은 보고서 story(US-016)에서 채운다.
-      emptyText(L10n.crewMycrewEmptyMyReport)
+      if modelData.hasLoadedMyReports, modelData.myReports.isEmpty {
+        emptyText(L10n.crewMycrewEmptyMyReport)
+      }
+      ForEach(modelData.myReports) { report in
+        MyCrewMemberReportCardView(report: report, showsReward: modelData.rewardedReportIDs.contains(report.id)) {
+          push(.crewMemberReport(scheduleID: report.crewScheduleId, reportID: report.id))
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
+        .task {
+          await modelData.loadMoreMyReportsIfNeeded(current: report)
+        }
+      }
+      .padding(.top, reportListTopPadding)
     case .leaderReport:
-      // 크루장 보고서 목록(C2-6)은 보고서 story(US-016)에서 채운다.
-      emptyText(L10n.crewMycrewEmptyLeaderReport)
+      if modelData.hasLoadedLeaderReports, modelData.leaderReports.isEmpty {
+        emptyText(L10n.crewMycrewEmptyLeaderReport)
+      }
+      ForEach(modelData.leaderReports) { report in
+        // 산 보고서는 구매 후(C8), 아니면 크루원 할인가(C7)를 같은 화면이 보여준다.
+        MyCrewLeaderReportCardView(report: report) {
+          push(.crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
+        .task {
+          await modelData.loadMoreLeaderReportsIfNeeded(current: report)
+        }
+      }
+      .padding(.top, reportListTopPadding)
     }
   }
+
+  /// 보고서 탭에는 칩이 없어 탭 줄 아래 16 을 띄운다.
+  private var reportListTopPadding: CGFloat { 16 }
 
   private func emptyText(_ text: String) -> some View {
     Text(text)
@@ -147,8 +179,23 @@ struct MyCrewView: View {
       confirmCancelApply(item)
       return
     }
+    if action == .leaderReport {
+      openLeaderReport(item)
+      return
+    }
     guard let route = MyCrewCardNavigation.route(for: action, item: item, isInMyCrew: true) else { return }
     push(route)
+  }
+
+  /// 크루장 보고서가 하나면 바로 그 보고서(C7, 산 뒤 C8)로, 여럿이면 상세 보고서 탭에서 고르게 한다.
+  private func openLeaderReport(_ item: MyCrewCardItem) {
+    Task {
+      if let report = await modelData.singleLeaderReport(scheduleID: item.match.crewScheduleId) {
+        push(.crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))
+      } else if let route = MyCrewCardNavigation.route(for: .leaderReport, item: item, isInMyCrew: true) {
+        push(route)
+      }
+    }
   }
 
   /// C4-2 신청 취소: 결제 전이라 바로 취소되고, 취소/환불 칩으로 바꿔 '내가 취소' 카드를 보여준다.

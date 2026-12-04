@@ -71,6 +71,10 @@ public struct ReportRoute: Hashable {
     case crewReviewEdit(scheduleID: Int, reviewID: Int)
     /// 크루원 보고서 제출 (C6). 임장 완료 크루원
     case crewReportSubmit(scheduleID: Int)
+    /// 크루장 보고서 (C7 크루원 할인가, C7-1 정가, C7-2 올린 크루장 판매 현황, C8 구매 후). 화면은 US-016
+    case crewLeaderReport(scheduleID: Int, reportID: Int)
+    /// 크루원 보고서 보기 (C8-3). 화면은 US-016
+    case crewMemberReport(scheduleID: Int, reportID: Int)
   }
   
   public func hash(into hasher: inout Hasher) {

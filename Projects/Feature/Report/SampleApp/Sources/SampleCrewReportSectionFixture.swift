@@ -24,12 +24,14 @@ enum SampleCrewReportSectionFixture {
   static let submitNotPDFID = 9575
   /// C6 제출: 고를 수 없는 대상 (REPORT_TARGET_INVALID)
   static let submitTargetInvalidID = 9576
+  /// 내 크루 완료 카드 '봉천 두산과 우성 아파트 비교 임장' (SampleCrewMyCrewFixture). 크루장 보고서 한 건
+  static let myCrewCompletedID = 9551
 
   private static let myReportID = 95_721
 
   static func schedule(id: Int) -> CrewSchedule? {
     switch id {
-    case beforeSubmitID, submitExistsID, submitNotPDFID, submitTargetInvalidID:
+    case beforeSubmitID, submitExistsID, submitNotPDFID, submitTargetInvalidID, myCrewCompletedID:
       return completedSchedule(id: id, viewer: memberViewer(id: id, myReports: []))
     case afterSubmitID:
       return completedSchedule(id: id, viewer: memberViewer(id: id, myReports: [myReport]))
@@ -43,7 +45,7 @@ enum SampleCrewReportSectionFixture {
   /// 보고서 섹션 응답. 낸 뒤에는 크루원만 공개 보고서도 열리고 내 보고서가 목록에 들어 있다.
   static func reportTab(scheduleID: Int) -> CrewReportTab? {
     switch scheduleID {
-    case beforeSubmitID, submitExistsID, submitNotPDFID, submitTargetInvalidID:
+    case beforeSubmitID, submitExistsID, submitNotPDFID, submitTargetInvalidID, myCrewCompletedID:
       return CrewReportTab(
         leaderReports: [leaderReport(scheduleID: scheduleID, isMember: true)],
         memberReports: [memberReport(1, scheduleID: scheduleID, nickname: "신림러", targetIndex: 0, visibility: .public)],
