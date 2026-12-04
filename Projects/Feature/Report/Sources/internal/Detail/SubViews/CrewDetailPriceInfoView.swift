@@ -15,6 +15,8 @@ struct CrewDetailPriceInfoView: View {
 
   let schedule: CrewSchedule
   let status: CrewMemberDisplayStatusType
+  /// 취소된 크루 상세(C2-4)는 인원 줄을 숨긴다.
+  var showsParticipants = true
 
   var body: some View {
     VStack(spacing: .zero) {
@@ -31,7 +33,9 @@ struct CrewDetailPriceInfoView: View {
             .foregroundStyle(Asset.Colors.neutral.color)
         }
 
-        participantInfo()
+        if showsParticipants {
+          participantInfo()
+        }
       }
       .padding(16)
 

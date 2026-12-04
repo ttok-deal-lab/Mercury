@@ -15,7 +15,11 @@ import UIComponent
 final class CrewDetailModelData {
   // MARK: - internal property
   let scheduleID: Int
+  /// 내 크루 취소/환불 카드에서 들어온 상세 (C2-4). 기록을 보는 화면이라 하단 버튼이 없다.
+  let isCancelRecord: Bool
   var schedule: CrewSchedule?
+  /// 취소 기록의 환불 내역. 상세 응답에 없어 참가 상세에서 받는다.
+  var refund: CrewMatchRefund?
   var isLoading = false
   var error: Error?
 
@@ -31,7 +35,35 @@ final class CrewDetailModelData {
 
   var bottomAction: CrewDetailBottomActionType {
     guard let schedule, let displayStatus else { return .none }
-    return CrewDetailBottomActionType(status: displayStatus, schedule: schedule)
+    return CrewDetailBottomActionType(status: displayStatus, schedule: schedule, isCancelRecord: isCancelRecord)
+  }
+
+  /// 제목 아래 최신 공지 (C3). 서버는 크루장과 참가 확정 크루원에게만 준다.
+  var latestNotice: CrewScheduleNotice? {
+    isCancelRecord ? nil : schedule?.latestNotice
+  }
+
+  /// 취소 기록에는 위쪽 대상 물건 요약이 없다 (C2-4).
+  var showsPropertySummary: Bool {
+    !isCancelRecord && schedule?.properties.isEmpty == false
+  }
+
+  /// 모임 장소가 공개됐고 지도나 주소가 있으면 크루 소개 아래에 지도와 주소 복사를 둔다 (C3).
+  var showsMeetingPlace: Bool {
+    guard let schedule, schedule.meetingPlace?.isEmpty == false else { return false }
+    let hasCoordinate = schedule.meetingPlaceLatitude != nil && schedule.meetingPlaceLongitude != nil
+    return hasCoordinate || schedule.meetingPlaceAddress?.isEmpty == false
+  }
+
+  /// 환불 안내 상자의 환불 문장. 날짜 다음에 줄을 바꾼다.
+  var refundText: String? {
+    CrewRefundText.sentence(refund, separator: "\n")
+  }
+
+  /// 환불 안내 상자의 사유 줄
+  var cancelReasonText: String? {
+    guard isCancelRecord, let schedule, let displayStatus else { return nil }
+    return CrewCancelReasonText.text(schedule: schedule, status: displayStatus)
   }
 
   /// 보여줄 내용이 있는 탭. 대상 물건도 글도 없는 크루는 대상 물건 탭이 없다.
@@ -50,12 +82,20 @@ final class CrewDetailModelData {
 
   // MARK: - private property
   private let crewScheduleUsecase: CrewScheduleUsecasable
+  private let crewUsecases: ReportCrewUsecases
   @ObservationIgnored private var isUpdatingOpenAlarm = false
 
   // MARK: - life cycle
-  init(scheduleID: Int, crewScheduleUsecase: CrewScheduleUsecasable) {
+  init(
+    scheduleID: Int,
+    isCancelRecord: Bool,
+    crewScheduleUsecase: CrewScheduleUsecasable,
+    crewUsecases: ReportCrewUsecases
+  ) {
     self.scheduleID = scheduleID
+    self.isCancelRecord = isCancelRecord
     self.crewScheduleUsecase = crewScheduleUsecase
+    self.crewUsecases = crewUsecases
   }
 
   // MARK: - internal method
@@ -102,7 +142,15 @@ final class CrewDetailModelData {
     } catch {
       guard !Self.isCancellation(error) else { return }
       self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      return
     }
+    await loadRefundIfNeeded()
+  }
+
+  /// 환불 내역을 못 받아도 크루 정보는 보여줄 수 있어 오류 팝업을 띄우지 않는다.
+  private func loadRefundIfNeeded() async {
+    guard isCancelRecord, let matchID = schedule?.viewer?.match?.matchId else { return }
+    refund = try? await crewUsecases.match.fetchMatch(id: matchID).refund
   }
 
   private static func isCancellation(_ error: Error) -> Bool {

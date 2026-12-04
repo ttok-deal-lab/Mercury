@@ -12,10 +12,12 @@ import Domain
 import Router
 import UIComponent
 
-/// 크루 상세 (B1, B1-2).
+/// 크루 상세 (B1, B1-2, C3, C2-4).
 /// 골격은 모든 상태가 같다: 이미지 → 상세정보 → 탭 → 크루 소개 → 크루장 → 대상 물건 → 보고서 → 댓글.
 /// 큰 라벨, 가격정보 보조 문구, 하단 버튼만 상태에 따라 바뀐다.
-struct CrewDetailView: View {
+/// 참가 확정이면 공지 줄과 모임 장소 지도가, 취소 기록(C2-4)이면 환불 안내가 더해진다.
+/// LocationPicker: 모임 장소 지도 (앱에서는 Map 모듈 구현을 주입)
+struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: CrewDetailModelData
   @State private var selectedSection: CrewDetailSectionType = .intro
@@ -28,11 +30,22 @@ struct CrewDetailView: View {
   @State private var scrollLockTask: Task<Void, Never>?
   @State private var viewportHeight: CGFloat = 0
 
-  private static let scrollSpace = "crewDetailScroll"
-  private static let tabBarHeight: CGFloat = 50
+  // 제네릭 타입은 저장 static 속성을 가질 수 없어 계산 속성으로 둔다.
+  private static var scrollSpace: String { "crewDetailScroll" }
+  private static var tabBarHeight: CGFloat { 50 }
 
-  init(scheduleID: Int, crewScheduleUsecase: CrewScheduleUsecasable) {
-    self.modelData = CrewDetailModelData(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
+  init(
+    scheduleID: Int,
+    isCancelRecord: Bool,
+    crewScheduleUsecase: CrewScheduleUsecasable,
+    crewUsecases: ReportCrewUsecases
+  ) {
+    self.modelData = CrewDetailModelData(
+      scheduleID: scheduleID,
+      isCancelRecord: isCancelRecord,
+      crewScheduleUsecase: crewScheduleUsecase,
+      crewUsecases: crewUsecases
+    )
   }
 
   var body: some View {
@@ -98,15 +111,27 @@ struct CrewDetailView: View {
             .padding(.horizontal, 20)
             .padding(.top, 20)
 
-          if !schedule.properties.isEmpty {
+          if let notice = modelData.latestNotice {
+            CrewDetailNoticeRowView(notice: notice, onTap: openNotices)
+              .padding(.horizontal, 20)
+              .padding(.top, 16)
+          }
+
+          if modelData.showsPropertySummary {
             CrewDetailPropertySummaryView(properties: schedule.properties, onSelect: openProperty)
               .padding(.top, 16)
           }
 
-          CrewDetailPriceInfoView(schedule: schedule, status: status)
+          CrewDetailPriceInfoView(schedule: schedule, status: status, showsParticipants: !modelData.isCancelRecord)
             .padding(.horizontal, 20)
             .padding(.top, 16)
             .padding(.bottom, 20)
+
+          if modelData.refundText != nil || modelData.cancelReasonText != nil {
+            CrewDetailRefundInfoView(refundText: modelData.refundText, reasonText: modelData.cancelReasonText)
+              .padding(.horizontal, 20)
+              .padding(.bottom, 20)
+          }
 
           tabBar(proxy: proxy)
             .onGeometryChange(for: Bool.self) { geometry in
@@ -140,6 +165,15 @@ struct CrewDetailView: View {
   private func sections(schedule: CrewSchedule) -> some View {
     anchor(.intro)
     CrewDetailIntroSectionView(schedule: schedule)
+
+    if modelData.showsMeetingPlace {
+      CrewDetailMeetingPlaceView<LocationPicker>(
+        latitude: schedule.meetingPlaceLatitude,
+        longitude: schedule.meetingPlaceLongitude,
+        address: schedule.meetingPlaceAddress,
+        onCopyAddress: copyAddress
+      )
+    }
 
     CrewDetailDividerView()
     CrewDetailLeaderSectionView(leader: schedule.leader, intro: schedule.leaderIntro) {
@@ -211,6 +245,15 @@ struct CrewDetailView: View {
       guard !Task.isCancelled else { return }
       isScrollingToSection = false
     }
+  }
+
+  private func openNotices() {
+    coordinator.push(.report(ReportRoute(route: .crewNoticeList(scheduleID: modelData.scheduleID))))
+  }
+
+  private func copyAddress(_ address: String) {
+    MercuryClipboard.copy(address)
+    MercuryToast.shared.present(title: L10n.crewDetailAddressCopied, toastType: .common)
   }
 
   private func openProperty(_ property: CrewProperty) {

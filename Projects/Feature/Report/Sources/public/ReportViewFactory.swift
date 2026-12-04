@@ -54,14 +54,21 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       )
     case .crewLeaderCenter:
       CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewScheduleUsecase: crewScheduleUsecase)
-    case .crewDetail(let scheduleID):
-      CrewDetailView(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
+    case .crewDetail(let scheduleID, let isCancelRecord):
+      CrewDetailView<LocationPicker>(
+        scheduleID: scheduleID,
+        isCancelRecord: isCancelRecord,
+        crewScheduleUsecase: crewScheduleUsecase,
+        crewUsecases: crewUsecases
+      )
     case .crewSearch:
       CrewSearchView(
         crewScheduleUsecase: crewScheduleUsecase,
         auctionSearchFilterUsecase: auctionSearchFilterUsecase,
         localStorageUsecase: localStorageUsecase
       )
+    case .crewNoticeList(let scheduleID):
+      CrewNoticeListView(scheduleID: scheduleID, crewNoticeUsecase: crewUsecases.notice)
     }
   }
 }

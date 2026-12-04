@@ -26,7 +26,10 @@ final class SampleCrewMatchUsecase: CrewMatchUsecasable, @unchecked Sendable {
   }
 
   func fetchMatch(id: Int) async throws -> CrewMatch {
-    throw SampleUnavailableError(function: "fetchMatch")
+    guard let match = SampleCrewMemberFixture.match(id: id) else {
+      throw SampleUnavailableError(function: "fetchMatch")
+    }
+    return match
   }
 
   func fetchRefundPreview(matchId: Int) async throws -> CrewRefundPreview {
