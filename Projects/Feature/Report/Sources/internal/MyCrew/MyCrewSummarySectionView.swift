@@ -17,8 +17,9 @@ struct MyCrewSummarySectionView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: MyCrewSummaryModelData
 
-  init(crewMatchUsecase: CrewMatchUsecasable) {
-    self.modelData = MyCrewSummaryModelData(crewMatchUsecase: crewMatchUsecase)
+  /// 탭 화면이 역할 칩(D3-1)을 정하려고 같은 상태를 보므로 바깥에서 받는다.
+  init(modelData: MyCrewSummaryModelData) {
+    self.modelData = modelData
   }
 
   var body: some View {
