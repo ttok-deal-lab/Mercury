@@ -13,8 +13,11 @@ import Domain
 final class SampleCrewPointUsecase: CrewPointUsecasable, @unchecked Sendable {
   static let shared = SampleCrewPointUsecase()
 
+  /// 실행 인자 `-pointBalance <정수>` 로 보유 포인트를 바꾼다 (결제 B4-1 샘플은 16000).
   func fetchBalance() async throws -> CrewPointBalance {
-    CrewPointBalance(balance: SampleCrewJoinFixture.pointBalance, expiringSoonAmount: 0, expiringSoonAt: nil)
+    let defaults = UserDefaults.standard
+    let balance = defaults.object(forKey: "pointBalance") == nil ? SampleCrewJoinFixture.pointBalance : defaults.integer(forKey: "pointBalance")
+    return CrewPointBalance(balance: balance, expiringSoonAmount: 0, expiringSoonAt: nil)
   }
 
   func fetchEntries(type: CrewPointEntryType?, cursor: Int?) async throws -> CrewCursorPage<CrewPointEntry> {
