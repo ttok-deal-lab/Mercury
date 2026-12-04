@@ -248,7 +248,8 @@ extension SampleCatalogEntry {
         manage("e6.notice", "E6-4 크루장 공지 작성", .crewNoticeWrite(scheduleID: SampleCrewManageFixture.recruitingID)),
         manage("e6.edit", "E6-6 모집 글 수정 (모집 중)", .crewPostEdit(scheduleID: SampleCrewManageFixture.recruitingID)),
         manage("e6.editUpcoming", "E6-6 모집 글 수정 (모집예정, 전체 항목. 제목에 '겹침' 이면 409)", .crewPostEdit(scheduleID: SampleCrewManageFixture.upcomingID)),
-        manage("e6.editLocked", "E6-6 모집 글 수정 (임장 내일: 저장하면 잠금 팝업)", .crewPostEdit(scheduleID: SampleCrewManageFixture.lockedID))
+        manage("e6.editLocked", "E6-6 모집 글 수정 (임장 내일: 저장하면 잠금 팝업)", .crewPostEdit(scheduleID: SampleCrewManageFixture.lockedID)),
+        manage("e6.noticeList", "C3-1 크루장이 보는 공지 전체 (크루장 공지만 ⋯ 수정, 삭제)", .crewNoticeList(scheduleID: SampleCrewManageFixture.successID))
       ]
     )
   ]
