@@ -103,6 +103,13 @@ extension SampleCatalogEntry {
         cancelJoin("unable", "C4-2 취소할 수 없어요 (들어올 때)", SampleCrewCancelFixture.notCancellableMatchID),
         cancelJoin("closedWhileCancelling", "C4-2 취소할 수 없어요 (취소하는 사이 마감)", SampleCrewCancelFixture.closedWhileCancellingMatchID)
       ]
+    ),
+    (
+      "내 크루 (C1, C2-1~C2-3)",
+      [
+        SampleCatalogEntry(id: "myCrew", title: "C2-1 내 크루 (진행 중)", destination: .route(.report(ReportRoute(route: .myCrew)))),
+        SampleCatalogEntry(id: "myCrew.cancelled", title: "C2-3 내 크루 (취소/환불)", destination: .route(.report(ReportRoute(route: .myCrewCancelRecords))))
+      ]
     )
   ]
 

@@ -17,17 +17,21 @@ import Router
 public struct ReportView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: ReportModelData
+  /// 위쪽 '참여 중인 크루' (C1). 없으면 섹션을 그리지 않는다.
+  private let crewMatchUsecase: CrewMatchUsecasable?
 
   public init(
     crewLeaderUsecase: CrewLeaderUsecasable,
     crewScheduleUsecase: CrewScheduleUsecasable,
-    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
+    crewMatchUsecase: CrewMatchUsecasable? = nil
   ) {
     self.modelData = ReportModelData(
       crewLeaderUsecase: crewLeaderUsecase,
       crewScheduleUsecase: crewScheduleUsecase,
       auctionSearchFilterUsecase: auctionSearchFilterUsecase
     )
+    self.crewMatchUsecase = crewMatchUsecase
   }
 
   public var body: some View {
@@ -51,6 +55,10 @@ public struct ReportView: View {
           #if DEBUG
           ReportDebugPanelView(crewLeaderStatus: $modelData.crewLeaderStatus)
           #endif
+
+          if let crewMatchUsecase {
+            MyCrewSummarySectionView(crewMatchUsecase: crewMatchUsecase)
+          }
 
           ReportCrewApplyBannerView(bannerType: modelData.bannerType) {
             guard let route = modelData.bannerType.destination else { return }

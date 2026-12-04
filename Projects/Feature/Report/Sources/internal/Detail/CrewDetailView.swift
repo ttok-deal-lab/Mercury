@@ -339,6 +339,8 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     case .cancelled:
       MercuryToast.shared.present(title: L10n.crewCancelApplyDoneToast, toastType: .common)
       NotificationCenter.default.post(name: .crewMatchDidCancel, object: nil)
+      // 취소 뒤 내 크루 취소/환불(C2-3)의 '내가 취소' 카드로 보낸다.
+      coordinator.push(.report(ReportRoute(route: .myCrewCancelRecords)))
     case .notCancellable:
       CrewAlert.confirm(title: L10n.crewCancelUnableTitle, description: L10n.crewCancelUnableDesc) {
         Task { await modelData.refresh() }

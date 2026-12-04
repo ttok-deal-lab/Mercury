@@ -72,7 +72,8 @@ struct ReportSampleApp: App {
       ReportView(
         crewLeaderUsecase: SampleCrewLeaderUsecase(),
         crewScheduleUsecase: SampleCrewScheduleUsecase.shared,
-        auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase()
+        auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase(),
+        crewMatchUsecase: SampleCrewMatchUsecase.shared
       )
       .overlay(alignment: .bottomLeading) { catalogButton() }
     case .gallery(let page):

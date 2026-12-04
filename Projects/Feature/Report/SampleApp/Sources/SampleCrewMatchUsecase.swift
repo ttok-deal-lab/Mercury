@@ -53,11 +53,12 @@ final class SampleCrewMatchUsecase: CrewMatchUsecasable, @unchecked Sendable {
   }
 
   func fetchMatches(tab: CrewMatchTabType?, cursor: Int?) async throws -> CrewCursorPage<CrewMatch> {
-    throw SampleUnavailableError(function: "fetchMatches")
+    try await Task.sleep(for: .milliseconds(300))
+    return CrewCursorPage(items: SampleCrewMyCrewFixture.matches(tab: tab), hasNext: false, cursor: nil)
   }
 
   func fetchMatchSummary() async throws -> CrewMatchSummary {
-    throw SampleUnavailableError(function: "fetchMatchSummary")
+    SampleCrewMyCrewFixture.summary
   }
 
   func fetchMatch(id: Int) async throws -> CrewMatch {

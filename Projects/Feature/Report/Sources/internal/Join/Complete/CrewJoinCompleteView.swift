@@ -72,8 +72,7 @@ struct CrewJoinCompleteView: View {
         }
 
         CrewButtonView(title: L10n.crewJoinMyCrew) {
-          // 내 크루(C2-1) 화면이 생기기 전까지는 탭 처음 화면으로 돌아간다.
-          coordinator.popToRoot()
+          coordinator.push(.report(ReportRoute(route: .myCrew)))
         }
       }
     }
