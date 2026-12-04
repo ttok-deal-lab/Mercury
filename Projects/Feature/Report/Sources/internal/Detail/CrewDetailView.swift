@@ -33,6 +33,12 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
   @State private var isApplySheetPresented = false
   /// 신청 뒤 갈 화면. 시트가 내려가는 중에 push 하면 이동이 어긋나 시트가 닫힌 뒤에 보낸다.
   @State private var routeAfterApplySheet: ReportRoute.Route?
+  /// 댓글 미리보기와 ⋯ 메뉴 (B1-3 과 같은 동작)
+  @State private var commentPreview: CrewCommentListModelData
+  private let crewUsecases: ReportCrewUsecases
+  /// 처음 열 때 보여줄 섹션 (크루장 프로필의 완료된 임장 카드는 보고서)
+  private let initialSection: CrewDetailSectionType
+  @State private var hasShownInitialSection = false
 
   // 제네릭 타입은 저장 static 속성을 가질 수 없어 계산 속성으로 둔다.
   private static var scrollSpace: String { "crewDetailScroll" }
@@ -42,13 +48,23 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     scheduleID: Int,
     isCancelRecord: Bool,
     crewScheduleUsecase: CrewScheduleUsecasable,
-    crewUsecases: ReportCrewUsecases
+    crewUsecases: ReportCrewUsecases,
+    initialSection: CrewDetailSectionType = .intro
   ) {
     self.modelData = CrewDetailModelData(
       scheduleID: scheduleID,
       isCancelRecord: isCancelRecord,
       crewScheduleUsecase: crewScheduleUsecase,
       crewUsecases: crewUsecases
+    )
+    self.crewUsecases = crewUsecases
+    self.initialSection = initialSection
+    self.commentPreview = CrewCommentListModelData(
+      scheduleID: scheduleID,
+      loadsViewer: false,
+      crewScheduleUsecase: crewScheduleUsecase,
+      commentUsecase: crewUsecases.comment,
+      communityUsecase: crewUsecases.community
     )
   }
 
@@ -70,6 +86,7 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
+    .crewCommentActions(commentPreview, communityUsecase: crewUsecases.community)
     .loading(modelData.isLoading)
     .alert(error: $modelData.error) {
       // 처음부터 불러오지 못했으면 보여줄 내용이 없어 화면을 닫는다.
@@ -176,7 +193,18 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
             .background(Asset.Colors.neutralWhite.color)
         }
       }
+      .task {
+        await showInitialSectionIfNeeded(proxy: proxy)
+      }
     }
+  }
+
+  /// 다른 섹션에서 시작해야 하면 처음 한 번만 그 섹션으로 내린다. 화면 높이를 잰 뒤에 내려야 탭 줄 아래에 맞는다.
+  private func showInitialSectionIfNeeded(proxy: ScrollViewProxy) async {
+    guard initialSection != .intro, !hasShownInitialSection else { return }
+    hasShownInitialSection = true
+    try? await Task.sleep(for: .milliseconds(300))
+    scroll(to: initialSection, proxy: proxy)
   }
 
   @ViewBuilder
@@ -195,7 +223,7 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
 
     CrewDetailDividerView()
     CrewDetailLeaderSectionView(leader: schedule.leader, intro: schedule.leaderIntro) {
-      // 크루장 프로필(B2) 화면이 생기면 연결한다.
+      coordinator.push(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: schedule.crewLeaderUserId))))
     }
 
     if modelData.hasTarget {
@@ -214,8 +242,11 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
 
     CrewDetailDividerView()
     anchor(.comment)
-    CrewDetailCommentSectionView {
-      // 댓글 전체(B1-3) 화면이 생기면 연결한다.
+    CrewDetailCommentSectionView(
+      modelData: commentPreview,
+      context: CrewCommentViewerContext(schedule: schedule)
+    ) { focusesInput in
+      coordinator.push(.report(ReportRoute(route: .crewComments(scheduleID: schedule.id, focusesInput: focusesInput))))
     }
   }
 
@@ -288,11 +319,23 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
       openPayment()
     case .cancelJoin:
       openCancelJoin()
-    case .submitReport, .writeReview, .editReview:
-      // 보고서 제출(C6), 리뷰(C9) 화면이 생기면 연결한다.
+    case .writeReview, .editReview:
+      openReview()
+    case .submitReport:
+      // 보고서 제출(C6) 화면이 생기면 연결한다.
       break
     case .none, .seatFull, .recruitClosed, .blocked:
       break
+    }
+  }
+
+  /// 리뷰를 아직 안 썼으면 작성(C9), 썼으면 쓴 리뷰 수정(C9-1). 돌아오면 상세를 다시 받아 버튼이 바뀐다.
+  private func openReview() {
+    guard let schedule = modelData.schedule, let viewer = schedule.viewer else { return }
+    if viewer.isReviewWritten, let reviewID = viewer.reviewId {
+      coordinator.push(.report(ReportRoute(route: .crewReviewEdit(scheduleID: schedule.id, reviewID: reviewID))))
+    } else if let matchID = viewer.match?.matchId {
+      coordinator.push(.report(ReportRoute(route: .crewReviewWrite(scheduleID: schedule.id, matchID: matchID))))
     }
   }
 

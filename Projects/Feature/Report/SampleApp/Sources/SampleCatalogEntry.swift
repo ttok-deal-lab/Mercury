@@ -139,6 +139,89 @@ extension SampleCatalogEntry {
         SampleCatalogEntry(id: "myCrew", title: "C2-1 내 크루 (진행 중)", destination: .route(.report(ReportRoute(route: .myCrew)))),
         SampleCatalogEntry(id: "myCrew.cancelled", title: "C2-3 내 크루 (취소/환불)", destination: .route(.report(ReportRoute(route: .myCrewCancelRecords))))
       ]
+    ),
+    (
+      "댓글 (B1-3, B1-4, B1-5, E6-7)",
+      [
+        SampleCatalogEntry(
+          id: "comment.list",
+          title: "B1-3 댓글 전체 (⋯ 신고, 차단, 내 댓글 수정, 삭제)",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: 102, focusesInput: false))))
+        ),
+        SampleCatalogEntry(
+          id: "comment.leader",
+          title: "E6-7 댓글 (크루장, 답글 달기)",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: SampleCrewDetailFixture.myCrewID, focusesInput: false))))
+        ),
+        SampleCatalogEntry(
+          id: "comment.blocked",
+          title: "B1-3 크루장이 차단 (입력 막힘)",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: SampleCrewDetailFixture.blockedID, focusesInput: false))))
+        ),
+        SampleCatalogEntry(
+          id: "comment.empty",
+          title: "B1-3 댓글 없음",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: 105, focusesInput: true))))
+        )
+      ]
+    ),
+    (
+      "크루장 프로필 (B2, B2-1, B2-2)",
+      [
+        SampleCatalogEntry(
+          id: "leaderProfile.recruiting",
+          title: "B2 크루장 프로필 (모집중)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.bongcheonKing.crewLeaderUserId))))
+        ),
+        SampleCatalogEntry(
+          id: "leaderProfile.reviews",
+          title: "B2-2 리뷰 (남의 프로필, 답글 달기 없음)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.bongcheonKing.crewLeaderUserId, opensReviews: true))))
+        ),
+        SampleCatalogEntry(
+          id: "leaderProfile.mine",
+          title: "B2-2 리뷰 (내 프로필, 답글 달기)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleSignInInformation.myUserID, opensReviews: true))))
+        ),
+        SampleCatalogEntry(
+          id: "leaderProfile.new",
+          title: "B2 신규 크루장 (리뷰 없음, SNS 없음)",
+          destination: .route(.report(ReportRoute(route: .crewLeaderProfile(leaderUserID: SampleCrewFixture.noryangjinNewbie.crewLeaderUserId))))
+        )
+      ]
+    ),
+    (
+      "임장 리뷰 (C9, C9-1)",
+      [
+        SampleCatalogEntry(
+          id: "review.detailWrite",
+          title: "상세 하단 '리뷰 작성' (임장 완료, 보고서 제출)",
+          destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewCompletedFixture.reviewWriteID))))
+        ),
+        SampleCatalogEntry(
+          id: "review.write",
+          title: "C9 임장 리뷰 작성",
+          destination: .route(.report(ReportRoute(route: .crewReviewWrite(
+            scheduleID: SampleCrewCompletedFixture.reviewWriteID,
+            matchID: SampleCrewCompletedFixture.reviewWriteID
+          ))))
+        ),
+        SampleCatalogEntry(
+          id: "review.detailEdit",
+          title: "상세 하단 '리뷰 수정'",
+          destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewCompletedFixture.reviewEditID))))
+        ),
+        SampleCatalogEntry(
+          id: "review.edit",
+          title: "C9-1 임장 리뷰 수정 (쓴 값으로 채움)",
+          destination: .route(.report(ReportRoute(route: .crewReviewEdit(scheduleID: SampleCrewCompletedFixture.reviewEditID, reviewID: 8_412))))
+        ),
+        SampleCatalogEntry(
+          id: "review.hidden",
+          title: "C9-1 신고로 숨겨진 리뷰 (수정 불가 안내)",
+          destination: .route(.report(ReportRoute(route: .crewReviewEdit(scheduleID: SampleCrewCompletedFixture.reviewHiddenID, reviewID: 8_413))))
+        )
+      ]
     )
   ]
 

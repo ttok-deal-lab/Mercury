@@ -128,6 +128,43 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       MyCrewView(initialChip: .inProgress, crewMatchUsecase: crewUsecases.match)
     case .myCrewCancelRecords:
       MyCrewView(initialChip: .cancelled, crewMatchUsecase: crewUsecases.match)
+    case .crewComments(let scheduleID, let focusesInput):
+      CrewCommentListView(
+        scheduleID: scheduleID,
+        focusesInput: focusesInput,
+        crewScheduleUsecase: crewScheduleUsecase,
+        commentUsecase: crewUsecases.comment,
+        communityUsecase: crewUsecases.community
+      )
+    case .crewLeaderProfile(let leaderUserID, let opensReviews):
+      CrewLeaderProfileView(
+        leaderUserID: leaderUserID,
+        opensReviews: opensReviews,
+        crewLeaderUsecase: crewLeaderUsecase,
+        reviewUsecase: crewUsecases.review
+      )
+    case .crewDetailReport(let scheduleID):
+      CrewDetailView<LocationPicker>(
+        scheduleID: scheduleID,
+        isCancelRecord: false,
+        crewScheduleUsecase: crewScheduleUsecase,
+        crewUsecases: crewUsecases,
+        initialSection: .report
+      )
+    case .crewReviewWrite(let scheduleID, let matchID):
+      CrewReviewFormView(
+        scheduleID: scheduleID,
+        mode: .write(matchID: matchID),
+        crewScheduleUsecase: crewScheduleUsecase,
+        reviewUsecase: crewUsecases.review
+      )
+    case .crewReviewEdit(let scheduleID, let reviewID):
+      CrewReviewFormView(
+        scheduleID: scheduleID,
+        mode: .edit(reviewID: reviewID),
+        crewScheduleUsecase: crewScheduleUsecase,
+        reviewUsecase: crewUsecases.review
+      )
     }
   }
 }
