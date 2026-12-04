@@ -12,4 +12,8 @@ public protocol CrewLeaderUsecasable {
   func fetchMyCrewLeaderInfo() async throws -> CrewLeaderInfo?
   /// 크루장 신청 · 재신청 (multipart). 이미 신청·활동 중이면 crewLeaderAlreadyApplied.
   func applyCrewLeader(_ request: CrewLeaderApplyRequest) async throws -> CrewLeaderInfo
+  /// 크루장 공개 프로필 (B2)
+  func fetchCrewLeader(userId: Int) async throws -> CrewLeaderInfo
+  /// 크루장 프로필의 크루 목록: 모집중 또는 완료된 임장
+  func fetchLeaderSchedules(leaderUserId: Int, tab: CrewLeaderProfileTabType, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule>
 }

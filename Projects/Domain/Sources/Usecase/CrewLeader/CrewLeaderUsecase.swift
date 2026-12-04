@@ -11,6 +11,8 @@ import AppFoundation
 
 public final class CrewLeaderUsecase: CrewLeaderUsecasable {
   
+  /// 스펙 기본값과 같은 페이지 크기
+  private let schedulePageSize = 20
   private let repository: CrewLeaderRepositoriable
   
   public init(repository: CrewLeaderRepositoriable) {
@@ -26,5 +28,17 @@ public final class CrewLeaderUsecase: CrewLeaderUsecasable {
       throw MercuryError(.crewFileTooLarge)
     }
     return try await repository.applyCrewLeader(request)
+  }
+  
+  public func fetchCrewLeader(userId: Int) async throws -> CrewLeaderInfo {
+    try await repository.fetchCrewLeader(userId: userId)
+  }
+  
+  public func fetchLeaderSchedules(
+    leaderUserId: Int,
+    tab: CrewLeaderProfileTabType,
+    cursor: Int?
+  ) async throws -> CrewCursorPage<CrewSchedule> {
+    try await repository.fetchLeaderSchedules(leaderUserId: leaderUserId, tab: tab, cursor: cursor, size: schedulePageSize)
   }
 }

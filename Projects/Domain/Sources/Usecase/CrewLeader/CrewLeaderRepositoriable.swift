@@ -12,4 +12,11 @@ public protocol CrewLeaderRepositoriable {
   func fetchMyCrewLeaderInfo() async throws -> CrewLeaderInfo?
   /// 크루장 신청 · 재신청 (multipart). 이미 신청·활동 중이면 crewLeaderAlreadyApplied.
   func applyCrewLeader(_ request: CrewLeaderApplyRequest) async throws -> CrewLeaderInfo
+  func fetchCrewLeader(userId: Int) async throws -> CrewLeaderInfo
+  func fetchLeaderSchedules(
+    leaderUserId: Int,
+    tab: CrewLeaderProfileTabType,
+    cursor: Int?,
+    size: Int
+  ) async throws -> CrewCursorPage<CrewSchedule>
 }

@@ -19,12 +19,18 @@ struct CrewLeaderInfoDTO: Decodable {
   let statusReason: String?
   let averageRating: Double?
   let reviewCount: Int?
-  let snsLinks: [String]?
+  let snsLinks: [CrewSnsLinkDTO]?
   let activityRegion: String?
   let certifications: String?
   let contact: String?
   let investmentAssets: Int?
   let investmentYears: Int?
+  let createdAt: String?
+  let updatedAt: String?
+  let profileImageUrl: String?
+  let crewCount: Int?
+  let portfolioFileName: String?
+  let portfolioUrl: String?
   
   func toCrewLeaderInfo(fallbackUserId: Int) -> CrewLeaderInfo {
     CrewLeaderInfo(
@@ -35,12 +41,17 @@ struct CrewLeaderInfoDTO: Decodable {
       statusReason: statusReason,
       averageRating: averageRating,
       reviewCount: reviewCount,
-      snsLinks: snsLinks ?? [],
+      snsLinks: (snsLinks ?? []).map(\.url),
       activityRegion: activityRegion,
       certifications: certifications,
       contact: contact,
       investmentAssets: investmentAssets,
-      investmentYears: investmentYears
+      investmentYears: investmentYears,
+      links: (snsLinks ?? []).map { CrewSnsLink(name: $0.name, url: $0.url) },
+      profileImageURL: profileImageUrl.flatMap(URL.init(string:)),
+      crewCount: crewCount,
+      portfolioFileName: portfolioFileName?.nilIfEmpty,
+      portfolioURL: portfolioUrl.flatMap(URL.init(string:))
     )
   }
 }

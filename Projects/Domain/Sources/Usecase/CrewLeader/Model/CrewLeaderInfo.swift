@@ -22,6 +22,15 @@ public struct CrewLeaderInfo: Sendable {
   public let contact: String?
   public let investmentAssets: Int?
   public let investmentYears: Int?
+  /// SNS 링크 (버튼 이름과 주소). snsLinks 는 이 중 주소만 모은 값이다.
+  public let links: [CrewSnsLink]
+  /// 프로필 이미지 서명 URL (1시간)
+  public let profileImageURL: URL?
+  /// 진행 크루 수 (모집 중, 성사, 완료). 공개 프로필에서 온다.
+  public let crewCount: Int?
+  /// 올린 포트폴리오 파일 이름과 서명 URL. 본인 응답에만 온다.
+  public let portfolioFileName: String?
+  public let portfolioURL: URL?
   
   /// 승인된 크루장인지
   public var isActive: Bool {
@@ -41,7 +50,12 @@ public struct CrewLeaderInfo: Sendable {
     certifications: String?,
     contact: String?,
     investmentAssets: Int?,
-    investmentYears: Int?
+    investmentYears: Int?,
+    links: [CrewSnsLink] = [],
+    profileImageURL: URL? = nil,
+    crewCount: Int? = nil,
+    portfolioFileName: String? = nil,
+    portfolioURL: URL? = nil
   ) {
     self.userId = userId
     self.name = name
@@ -56,5 +70,10 @@ public struct CrewLeaderInfo: Sendable {
     self.contact = contact
     self.investmentAssets = investmentAssets
     self.investmentYears = investmentYears
+    self.links = links
+    self.profileImageURL = profileImageURL
+    self.crewCount = crewCount
+    self.portfolioFileName = portfolioFileName
+    self.portfolioURL = portfolioURL
   }
 }

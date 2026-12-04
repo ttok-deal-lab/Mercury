@@ -57,4 +57,35 @@ public final class CrewLeaderRepository: CrewLeaderRepositoriable {
       throw CrewHTTPErrorMapper.map(error, conflict: .crewLeaderAlreadyApplied)
     }
   }
+  
+  public func fetchCrewLeader(userId: Int) async throws -> CrewLeaderInfo {
+    do {
+      return try await CrewLeaderAPI.publicProfile(leaderUserID: userId)
+        .request(CrewLeaderInfoDTO.self)
+        .toCrewLeaderInfo(fallbackUserId: userId)
+    } catch {
+      throw CrewErrorMapper.map(error)
+    }
+  }
+  
+  public func fetchLeaderSchedules(
+    leaderUserId: Int,
+    tab: CrewLeaderProfileTabType,
+    cursor: Int?,
+    size: Int
+  ) async throws -> CrewCursorPage<CrewSchedule> {
+    do {
+      return try await CrewLeaderAPI.leaderSchedules(
+        viewerUserID: signInInformation.userInfo?.id,
+        leaderUserID: leaderUserId,
+        tab: tab.rawValue,
+        cursor: cursor,
+        size: size
+      )
+      .request(CrewCursorPageDTO<CrewScheduleDTO>.self)
+      .toPage { $0.toCrewSchedule() }
+    } catch {
+      throw CrewErrorMapper.map(error)
+    }
+  }
 }
