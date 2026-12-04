@@ -20,7 +20,11 @@ struct SampleCrewLeaderUsecase: CrewLeaderUsecasable {
       contact: "010-1234-5678",
       investmentAssets: nil,
       investmentYears: 7,
-      links: [CrewSnsLink(name: "블로그", url: "https://blog.naver.com/bongcheon")],
+      links: [
+        CrewSnsLink(name: "블로그", url: "https://blog.naver.com/bongcheon"),
+        CrewSnsLink(name: "유튜브", url: "https://youtube.com/@bongcheon")
+      ],
+      crewCount: 8,
       portfolioFileName: "포트폴리오.pdf",
       appliedAt: SampleCrewFixture.day(-3, hour: 10)
     )
@@ -36,6 +40,26 @@ struct SampleCrewLeaderUsecase: CrewLeaderUsecasable {
       statusReason: nil,
       averageRating: nil,
       reviewCount: nil,
+      snsLinks: request.snsLinks.map(\.url),
+      activityRegion: request.activityRegions.joined(separator: ", "),
+      certifications: request.certifications,
+      contact: request.contact,
+      investmentAssets: nil,
+      investmentYears: request.investmentYears,
+      links: request.snsLinks
+    )
+  }
+  
+  func updateCrewLeader(_ request: CrewLeaderUpdateRequest) async throws -> CrewLeaderInfo {
+    try await Task.sleep(for: .milliseconds(300))
+    return CrewLeaderInfo(
+      userId: 0,
+      name: request.leaderName,
+      introduction: nil,
+      status: .active,
+      statusReason: nil,
+      averageRating: 4.8,
+      reviewCount: 12,
       snsLinks: request.snsLinks.map(\.url),
       activityRegion: request.activityRegions.joined(separator: ", "),
       certifications: request.certifications,

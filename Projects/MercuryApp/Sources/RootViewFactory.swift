@@ -79,20 +79,7 @@ struct RootViewFactory: ViewFactory {
         crewLeaderUsecase: CrewLeaderUsecase(repository: CrewLeaderRepository()),
         crewScheduleUsecase: CrewScheduleUsecase(repository: CrewScheduleRepository()),
         localStorageUsecase: LocalStorageUsecase(repository: UserDefaultsStoreRepository()),
-        crewUsecases: ReportCrewUsecases(
-          match: CrewMatchUsecase(repository: CrewMatchRepository()),
-          order: CrewOrderUsecase(repository: CrewOrderRepository()),
-          point: CrewPointUsecase(repository: CrewPointRepository()),
-          notice: CrewNoticeUsecase(repository: CrewNoticeRepository()),
-          comment: CrewCommentUsecase(repository: CrewCommentRepository()),
-          community: CrewCommunityUsecase(repository: CrewCommunityRepository()),
-          review: CrewReviewUsecase(repository: CrewReviewRepository()),
-          report: CrewReportUsecase(repository: CrewReportRepository()),
-          introTemplate: CrewIntroTemplateUsecase(repository: CrewIntroTemplateRepository()),
-          settlement: CrewSettlementUsecase(repository: CrewSettlementRepository()),
-          operation: CrewOperationUsecase(repository: CrewOperationRepository()),
-          notification: UserNotificationUsecase(repository: UserNotificationRepository())
-        )
+        crewUsecases: .live()
       )
         .makeView(reportStep)
     }

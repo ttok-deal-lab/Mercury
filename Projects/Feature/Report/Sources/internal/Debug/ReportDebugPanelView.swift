@@ -17,8 +17,6 @@ struct ReportDebugPanelView: View {
   /// 배너 크루장 상태. 목록 화면만 넘긴다.
   var crewLeaderStatus: Binding<CrewLeaderStatusType?>?
   @State private var isPresented = false
-  private let options = ReportDebugOptions.shared
-
   var body: some View {
     HStack(spacing: 8) {
       Button {
@@ -50,24 +48,12 @@ struct ReportDebugPanelView: View {
               }
             }
           }
-
-          Section("서버 API 없음") {
-            Toggle("소개 템플릿 개수 (#326)", isOn: optionalBinding(\.templateCount, defaultValue: 3))
-            Toggle("정산 예정 금액 (#332)", isOn: optionalBinding(\.expectedSettlement, defaultValue: 215_820))
-          }
         }
         .navigationTitle("DEBUG")
         .navigationBarTitleDisplayMode(.inline)
       }
       .presentationDetents([.medium, .large])
     }
-  }
-
-  private func optionalBinding(_ keyPath: ReferenceWritableKeyPath<ReportDebugOptions, Int?>, defaultValue: Int) -> Binding<Bool> {
-    Binding(
-      get: { options[keyPath: keyPath] != nil },
-      set: { options[keyPath: keyPath] = $0 ? defaultValue : nil }
-    )
   }
 }
 #endif

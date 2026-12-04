@@ -14,6 +14,8 @@ import UIComponent
 struct CrewLeaderProfileImagePickerView: View {
   
   @Binding var imageData: Data?
+  /// 이미 올린 프로필 이미지 (프로필 수정). 새로 고르기 전까지 보여준다.
+  var existingURL: URL?
   @State private var selectedItem: PhotosPickerItem?
   @State private var previewImage: Image?
   
@@ -27,6 +29,14 @@ struct CrewLeaderProfileImagePickerView: View {
           previewImage
             .resizable()
             .scaledToFill()
+        } else if let existingURL {
+          CachedAsyncImage(url: existingURL) { image in
+            image
+              .resizable()
+              .scaledToFill()
+          } placeholder: {
+            Asset.Colors.neutralLight.color
+          }
         } else {
           Asset.Images.camera.image
             .renderingMode(.template)

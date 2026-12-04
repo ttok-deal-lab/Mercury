@@ -63,6 +63,37 @@ public final class CrewLeaderRepository: CrewLeaderRepositoriable {
     }
   }
   
+  public func updateCrewLeader(_ request: CrewLeaderUpdateRequest) async throws -> CrewLeaderInfo {
+    guard let userID = signInInformation.userInfo?.id else {
+      throw MercuryError(.notFoundUser)
+    }
+    // 보낸 항목만 바뀐다. snsLinks 는 전체 목록 교체. 소개(신청서 소개)는 보내지 않는다.
+    var body: [String: Any] = [
+      "leaderName": request.leaderName,
+      "activityRegion": request.activityRegions.joined(separator: ", "),
+      "snsLinks": request.snsLinks.map { ["name": $0.name, "url": $0.url] },
+      "contact": request.contact,
+      "certifications": request.certifications ?? ""
+    ]
+    body["investmentYears"] = request.investmentYears
+    
+    var form = MultipartFormData()
+    try form.appendJSON(name: "request", object: body)
+    if let file = request.portfolioFile {
+      form.appendFile(name: "portfolio", fileName: file.fileName, mimeType: file.mimeType, data: file.data)
+    }
+    if let file = request.profileImageFile {
+      form.appendFile(name: "profileImage", fileName: file.fileName, mimeType: file.mimeType, data: file.data)
+    }
+    do {
+      return try await CrewLeaderAPI.update(userID: userID, form: form)
+        .request(CrewLeaderInfoDTO.self)
+        .toCrewLeaderInfo(fallbackUserId: userID)
+    } catch {
+      throw CrewErrorMapper.map(error)
+    }
+  }
+  
   public func fetchCrewLeader(userId: Int) async throws -> CrewLeaderInfo {
     do {
       return try await CrewLeaderAPI.publicProfile(leaderUserID: userId)

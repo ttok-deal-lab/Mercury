@@ -14,13 +14,19 @@ import UIComponent
 struct CrewLeaderReportFilePickerView: View {
   
   @Binding var fileURL: URL?
+  /// 이미 올린 파일 이름 (프로필 수정). 새로 고르기 전까지 보여준다.
+  var existingFileName: String?
   @State private var isImporterPresented: Bool = false
+  
+  private var fileName: String? {
+    fileURL?.lastPathComponent ?? existingFileName
+  }
   
   var body: some View {
     HStack(spacing: 8) {
-      Text(fileURL?.lastPathComponent ?? L10n.reportLeaderProfileReportPlaceholder)
+      Text(fileName ?? L10n.reportLeaderProfileReportPlaceholder)
         .fonts(.bodySmallMedium)
-        .foregroundStyle(fileURL == nil ? Asset.Colors.neutralSubtle.color : Asset.Colors.neutral.color)
+        .foregroundStyle(fileName == nil ? Asset.Colors.neutralSubtle.color : Asset.Colors.neutral.color)
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)

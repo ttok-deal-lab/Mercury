@@ -12,22 +12,29 @@ import Domain
 import UIComponent
 import Router
 
-/// 크루장 신청 (D2, 피그마 v10)
+/// 크루장 신청 (D2) 과 크루장 프로필 수정 (D7). 피그마 v10
 struct CrewLeaderApplyDetailView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: CrewLeaderApplyDetailModelData
   @FocusState private var focusedField: CrewLeaderApplyFieldType?
   
-  init(crewLeaderUsecase: CrewLeaderUsecasable, auctionSearchFilterUsecase: AuctionSearchFilterUsecasable) {
+  init(
+    mode: CrewLeaderFormModeType = .apply,
+    crewLeaderUsecase: CrewLeaderUsecasable,
+    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
+    introTemplateUsecase: CrewIntroTemplateUsecasable? = nil
+  ) {
     self.modelData = CrewLeaderApplyDetailModelData(
+      mode: mode,
       crewLeaderUsecase: crewLeaderUsecase,
-      auctionSearchFilterUsecase: auctionSearchFilterUsecase
+      auctionSearchFilterUsecase: auctionSearchFilterUsecase,
+      introTemplateUsecase: introTemplateUsecase
     )
   }
   
   var body: some View {
     VStack(spacing: .zero) {
-      MercuryNavigationBar(L10n.crewLeaderApplyTitle) {
+      MercuryNavigationBar(modelData.mode == .apply ? L10n.crewLeaderApplyTitle : L10n.reportLeaderCenterEditProfile) {
         Button {
           coordinator.pop()
         } label: {
@@ -38,7 +45,10 @@ struct CrewLeaderApplyDetailView: View {
       ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: 28) {
           CrewLeaderFormSectionView(title: L10n.crewLeaderApplyProfileImage, isOptional: true) {
-            CrewLeaderProfileImagePickerView(imageData: $modelData.profileImageData)
+            CrewLeaderProfileImagePickerView(
+              imageData: $modelData.profileImageData,
+              existingURL: modelData.existingProfileImageURL
+            )
           }
           
           CrewLeaderFormSectionView(title: L10n.crewLeaderApplyName) {
@@ -57,18 +67,35 @@ struct CrewLeaderApplyDetailView: View {
             )
           }
           
-          CrewLeaderFormSectionView(
-            title: L10n.crewLeaderApplyIntro,
-            isOptional: true,
-            helpTexts: [L10n.crewLeaderApplyIntroHelp]
-          ) {
-            CrewLeaderIntroEditorView(
-              text: $modelData.introduction,
-              placeholder: L10n.crewLeaderApplyIntroPlaceholder,
-              maxLength: CrewLeaderApplyDetailModelData.introMaxLength,
-              height: 160
-            )
-            .formFocusField($focusedField, equals: .introduction)
+          if modelData.mode == .apply {
+            CrewLeaderFormSectionView(
+              title: L10n.crewLeaderApplyIntro,
+              isOptional: true,
+              helpTexts: [L10n.crewLeaderApplyIntroHelp]
+            ) {
+              CrewLeaderIntroEditorView(
+                text: $modelData.introduction,
+                placeholder: L10n.crewLeaderApplyIntroPlaceholder,
+                maxLength: CrewLeaderApplyDetailModelData.introMaxLength,
+                height: 160
+              )
+              .formFocusField($focusedField, equals: .introduction)
+            }
+          } else {
+            // 소개는 대표 소개 템플릿이 크루장 프로필 소개가 된다. 고치려면 소개 템플릿으로 간다.
+            CrewLeaderFormSectionView(title: L10n.crewLeaderApplyIntro, helpTexts: [L10n.crewLeaderEditIntroHelp]) {
+              if let template = modelData.representativeTemplate {
+                Button {
+                  coordinator.push(.report(ReportRoute(route: .crewIntroTemplates)))
+                } label: {
+                  CrewIntroTemplateCardView(template: template) {
+                    Asset.Images.arrowRightNoShaftGray.image
+                      .resizable()
+                      .frame(width: 20, height: 20)
+                  }
+                }
+              }
+            }
           }
           
           CrewLeaderFormSectionView(title: L10n.crewLeaderApplySns, trailingText: L10n.crewLeaderApplySnsMax) {
@@ -107,7 +134,10 @@ struct CrewLeaderApplyDetailView: View {
             isOptional: true,
             helpTexts: [L10n.crewLeaderApplyPortfolioHelp, L10n.crewLeaderApplyFileRule]
           ) {
-            CrewLeaderReportFilePickerView(fileURL: $modelData.portfolioURL)
+            CrewLeaderReportFilePickerView(
+              fileURL: $modelData.portfolioURL,
+              existingFileName: modelData.existingPortfolioFileName
+            )
           }
         }
         .padding(.horizontal, 20)
@@ -119,14 +149,18 @@ struct CrewLeaderApplyDetailView: View {
       
       CrewBottomButtonBarView {
         CrewButtonView(
-          title: L10n.crewLeaderApplySubmit,
+          title: modelData.mode == .apply ? L10n.crewLeaderApplySubmit : L10n.crewCommonSave,
           isEnabled: modelData.isSubmittable && !modelData.isLoading
         ) {
           focusedField = nil
           Task {
             guard await modelData.submit() else { return }
-            // 완료 화면에서 뒤로가기로 폼에 돌아오지 않도록 스택을 완료 화면 하나로 교체한다.
-            coordinator.replaceStack(with: .report(ReportRoute(route: .crewLeaderApplyComplete)))
+            if modelData.mode == .edit {
+              coordinator.pop()
+            } else {
+              // 완료 화면에서 뒤로가기로 폼에 돌아오지 않도록 스택을 완료 화면 하나로 교체한다.
+              coordinator.replaceStack(with: .report(ReportRoute(route: .crewLeaderApplyComplete)))
+            }
           }
         }
       }
@@ -136,6 +170,9 @@ struct CrewLeaderApplyDetailView: View {
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
     .navigationBarBackButtonHidden()
+    .task {
+      await modelData.onAppear()
+    }
     .sheet(isPresented: $modelData.isRegionSheetPresented) {
       ReportCrewRegionSheetView(
         regions: modelData.regions.map(\.selectItem),

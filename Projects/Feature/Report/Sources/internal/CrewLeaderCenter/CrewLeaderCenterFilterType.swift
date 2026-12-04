@@ -10,7 +10,7 @@ import Foundation
 import Domain
 import UIComponent
 
-/// 크루장 센터 내 크루 칩. 미성사는 취소 쪽으로 묶는다 (내 크루 취소/환불과 같은 기준).
+/// 내가 만든 크루 칩 (서버 탭과 1:1)
 enum CrewLeaderCenterFilterType: CaseIterable {
   case draft
   case recruiting
@@ -26,12 +26,12 @@ enum CrewLeaderCenterFilterType: CaseIterable {
     }
   }
 
-  func contains(_ status: CrewScheduleStatusType?) -> Bool {
+  var tab: CrewLeaderScheduleTabType {
     switch self {
-    case .draft: status == .draft
-    case .recruiting: status == .recruiting
-    case .done: status == .closed || status == .completed
-    case .cancelled: status == .cancelled || status == .failed
+    case .draft: .draft
+    case .recruiting: .recruiting
+    case .done: .done
+    case .cancelled: .cancelled
     }
   }
 }

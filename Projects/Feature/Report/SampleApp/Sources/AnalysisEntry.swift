@@ -28,20 +28,7 @@ struct ReportSampleApp: App {
                   crewLeaderUsecase: SampleCrewLeaderUsecase(),
                   crewScheduleUsecase: SampleCrewScheduleUsecase.shared,
                   localStorageUsecase: SampleLocalStorageUsecase.shared,
-                  crewUsecases: ReportCrewUsecases(
-                    match: SampleCrewMatchUsecase.shared,
-                    order: SampleCrewOrderUsecase.shared,
-                    point: SampleCrewPointUsecase.shared,
-                    notice: SampleCrewNoticeUsecase.shared,
-                    comment: SampleCrewCommentUsecase.shared,
-                    community: SampleCrewCommunityUsecase.shared,
-                    review: SampleCrewReviewUsecase.shared,
-                    report: SampleCrewReportUsecase.shared,
-                    introTemplate: SampleCrewIntroTemplateUsecase.shared,
-                    settlement: SampleCrewSettlementUsecase.shared,
-                    operation: SampleCrewOperationUsecase.shared,
-                    notification: SampleUserNotificationUsecase.shared
-                  )
+                  crewUsecases: .sample
                 )
                 .makeView(reportRoute)
               } else {
@@ -72,7 +59,8 @@ struct ReportSampleApp: App {
       ReportView(
         crewLeaderUsecase: SampleCrewLeaderUsecase(),
         crewScheduleUsecase: SampleCrewScheduleUsecase.shared,
-        auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase()
+        auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase(),
+        crewUsecases: .sample
       )
       .overlay(alignment: .bottomLeading) { catalogButton() }
     case .gallery(let page):

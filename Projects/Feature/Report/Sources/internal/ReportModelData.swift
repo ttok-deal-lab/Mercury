@@ -22,6 +22,8 @@ final class ReportModelData {
   var crewLeaderStatus: CrewLeaderStatusType?
   /// 운영팀이 거절·휴면·정지 처리할 때 남긴 사유.
   var crewLeaderStatusReason: String?
+  /// 승인된 크루장의 크루 요약 (D3-1). 크루장이 아니면 nil
+  var leaderSummary: CrewLeaderScheduleSummary?
   var isLoading: Bool = false
   var error: Error?
   /// 필터 칩, 정렬, 시트 상태
@@ -29,6 +31,13 @@ final class ReportModelData {
 
   var bannerType: ReportCrewLeaderBannerType {
     ReportCrewLeaderBannerType(status: crewLeaderStatus, reason: crewLeaderStatusReason)
+  }
+
+  /// 승인 뒤 첫 크루를 만들면 배너 대신 운영 중인 크루를 보여준다 (D3, D3-1).
+  var operatingSummary: CrewLeaderScheduleSummary? {
+    guard crewLeaderStatus == .active, let leaderSummary else { return nil }
+    let createdCount = leaderSummary.statusCounts.values.reduce(0, +)
+    return createdCount > 0 ? leaderSummary : nil
   }
 
   var isEmpty: Bool {
@@ -44,6 +53,7 @@ final class ReportModelData {
   // MARK: - private property
   private let crewLeaderUsecase: CrewLeaderUsecasable
   private let crewScheduleUsecase: CrewScheduleUsecasable
+  private let crewOperationUsecase: CrewOperationUsecasable
   private var nextCursor: Int?
   private var hasNext: Bool = false
   private var isLoadingNextPage: Bool = false
@@ -54,10 +64,12 @@ final class ReportModelData {
   init(
     crewLeaderUsecase: CrewLeaderUsecasable,
     crewScheduleUsecase: CrewScheduleUsecasable,
-    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
+    crewOperationUsecase: CrewOperationUsecasable
   ) {
     self.crewLeaderUsecase = crewLeaderUsecase
     self.crewScheduleUsecase = crewScheduleUsecase
+    self.crewOperationUsecase = crewOperationUsecase
     self.filter = CrewFilterModelData(
       crewScheduleUsecase: crewScheduleUsecase,
       auctionSearchFilterUsecase: auctionSearchFilterUsecase,
@@ -147,9 +159,12 @@ final class ReportModelData {
       let info = try await crewLeaderUsecase.fetchMyCrewLeaderInfo()
       crewLeaderStatus = info?.status
       crewLeaderStatusReason = info?.statusReason
+      // 크루장이면 운영 중인 크루 요약을 받는다. 실패하면 배너로 남긴다.
+      leaderSummary = info?.status == .active ? try? await crewOperationUsecase.fetchSummary() : nil
     } catch {
       crewLeaderStatus = nil
       crewLeaderStatusReason = nil
+      leaderSummary = nil
       Log.debug("크루장 정보 조회 실패: \(error)")
     }
   }

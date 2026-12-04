@@ -31,6 +31,14 @@ public struct ReportRoute: Hashable {
     case crewDetail(scheduleID: Int)
     /// 크루장 신청 내용 (D2-1, 심사 중)
     case crewLeaderApplication
+    /// 크루장 프로필 수정 (D7)
+    case crewLeaderProfileEdit
+    /// 소개 템플릿 관리 (D5)
+    case crewIntroTemplates
+    /// 소개 템플릿 편집 (D6). nil 이면 새 템플릿
+    case crewIntroTemplateEdit(templateID: Int?)
+    /// 크루장 정산 내역 (D8)
+    case crewLeaderSettlements
   }
   
   public func hash(into hasher: inout Hasher) {

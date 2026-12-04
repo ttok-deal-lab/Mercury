@@ -12,11 +12,16 @@ import AppFoundation
 import Domain
 import UIComponent
 
-/// 크루장 신청 (D2, 피그마 v10, API 5판)
+/// 크루장 신청 (D2) 과 프로필 수정 (D7). 피그마 v10, API 5판
 @Observable
 final class CrewLeaderApplyDetailModelData {
   // MARK: - internal property
+  let mode: CrewLeaderFormModeType
   var profileImageData: Data?
+  /// 프로필 수정: 이미 올린 이미지, 포트폴리오 이름, 대표 소개 템플릿
+  var existingProfileImageURL: URL?
+  var existingPortfolioFileName: String?
+  var representativeTemplate: CrewIntroTemplate?
   var leaderName: String = ""
   /// 활동 지역 (시·도 전체 또는 시·군·구)
   var regionSelections: [ReportCrewRegionSelection] = []
@@ -55,18 +60,50 @@ final class CrewLeaderApplyDetailModelData {
   // MARK: - private property
   private let crewLeaderUsecase: CrewLeaderUsecasable
   private let auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+  private let introTemplateUsecase: CrewIntroTemplateUsecasable?
+  @ObservationIgnored private var hasLoaded = false
 
   private var filledLinks: [CrewLeaderLinkInput] {
     links.filter { !$0.trimmedURL.isEmpty }
   }
 
   // MARK: - life cycle
-  init(crewLeaderUsecase: CrewLeaderUsecasable, auctionSearchFilterUsecase: AuctionSearchFilterUsecasable) {
+  init(
+    mode: CrewLeaderFormModeType = .apply,
+    crewLeaderUsecase: CrewLeaderUsecasable,
+    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
+    introTemplateUsecase: CrewIntroTemplateUsecasable? = nil
+  ) {
+    self.mode = mode
     self.crewLeaderUsecase = crewLeaderUsecase
     self.auctionSearchFilterUsecase = auctionSearchFilterUsecase
+    self.introTemplateUsecase = introTemplateUsecase
   }
 
   // MARK: - internal method
+
+  /// 프로필 수정이면 지금 값으로 채운다. 대표 소개 템플릿은 돌아올 때마다 다시 받는다 (D5 에서 고치고 돌아옴).
+  func onAppear() async {
+    guard mode == .edit else { return }
+    if let introTemplateUsecase {
+      representativeTemplate = try? await introTemplateUsecase.fetchTemplates().templates.first(where: \.isRepresentative)
+    }
+    guard !hasLoaded else { return }
+    isLoading = true
+    defer { isLoading = false }
+    do {
+      async let infoTask = crewLeaderUsecase.fetchMyCrewLeaderInfo()
+      async let regionsTask = auctionSearchFilterUsecase.fetchAuctionSearchFilters()
+      let info = try await infoTask
+      regions = (try? await regionsTask)?.regions ?? []
+      if let info {
+        fill(with: info)
+      }
+      hasLoaded = true
+    } catch {
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+    }
+  }
 
   /// 칩과 서버에 보내는 지역 이름. 예) 서울 관악구, 시·도 전체는 서울
   static func regionName(_ selection: ReportCrewRegionSelection) -> String {
@@ -134,12 +171,29 @@ final class CrewLeaderApplyDetailModelData {
     isRegionSheetPresented = false
   }
 
-  /// 신청 성공 여부. 실패하면 이유에 맞는 팝업을 띄운다.
+  /// 신청, 저장 성공 여부. 실패하면 이유에 맞는 팝업을 띄운다.
   func submit() async -> Bool {
     guard isSubmittable, !isLoading else { return false }
     isLoading = true
     defer { isLoading = false }
     do {
+      if mode == .edit {
+        let request = CrewLeaderUpdateRequest(
+          leaderName: leaderName.trimmingCharacters(in: .whitespacesAndNewlines),
+          activityRegions: regionSelections.map(Self.regionName),
+          snsLinks: filledLinks.map(snsLink),
+          contact: contact.trimmingCharacters(in: .whitespacesAndNewlines),
+          investmentYears: Int(career),
+          certifications: certification.trimmedOrNil,
+          portfolioFile: try portfolioURL.map(Self.loadPortfolio),
+          profileImageFile: profileImageData.map {
+            CrewAttachmentFile(fileName: "profile.jpg", mimeType: "image/jpeg", data: $0)
+          }
+        )
+        _ = try await crewLeaderUsecase.updateCrewLeader(request)
+        MercuryToast.shared.present(title: L10n.crewLeaderEditSaved, toastType: .common)
+        return true
+      }
       let request = CrewLeaderApplyRequest(
         leaderName: leaderName.trimmingCharacters(in: .whitespacesAndNewlines),
         activityRegions: regionSelections.map(Self.regionName),
@@ -164,7 +218,47 @@ final class CrewLeaderApplyDetailModelData {
   // MARK: - private method
 
   private func snsLink(_ input: CrewLeaderLinkInput) -> CrewSnsLink {
-    CrewSnsLink(name: input.name.title, url: input.trimmedURL)
+    CrewSnsLink(name: input.name, url: input.trimmedURL)
+  }
+
+  private func fill(with info: CrewLeaderInfo) {
+    leaderName = info.name ?? ""
+    contact = info.contact ?? ""
+    career = info.investmentYears.map(String.init) ?? ""
+    certification = info.certifications ?? ""
+    existingProfileImageURL = info.profileImageURL
+    existingPortfolioFileName = info.portfolioFileName
+    if !info.links.isEmpty {
+      links = info.links.map { CrewLeaderLinkInput(name: $0.name, url: $0.url) }
+    }
+    regionSelections = Self.selections(from: info.activityRegion, regions: regions)
+  }
+
+  /// 서버에는 '서울 관악구, 서울 동작구' 처럼 이어 붙여 저장된다. 지역 목록에서 같은 이름을 찾아 칩으로 되돌린다.
+  /// 목록에 없는 이름은 글자 그대로 칩으로 남겨 저장할 때 잃지 않게 한다.
+  static func selections(from text: String?, regions: [Region]) -> [ReportCrewRegionSelection] {
+    let names = (text ?? "")
+      .split(separator: ",")
+      .map { $0.trimmingCharacters(in: .whitespaces) }
+      .filter { !$0.isEmpty }
+    return names.map { name in
+      let parts = name.split(separator: " ", maxSplits: 1).map(String.init)
+      let matchesProvince: (Region) -> Bool = { CrewFormat.shortProvinceName($0.displayName) == parts.first || $0.displayName == parts.first }
+      if let province = regions.first(where: matchesProvince) {
+        if parts.count == 1 {
+          return ReportCrewRegionSelection(provinceID: province.id, provinceName: province.displayName, districtID: nil, districtName: nil)
+        }
+        if let district = province.districts.first(where: { $0.displayName == parts[1] }) {
+          return ReportCrewRegionSelection(
+            provinceID: province.id,
+            provinceName: province.displayName,
+            districtID: district.id,
+            districtName: district.displayName
+          )
+        }
+      }
+      return ReportCrewRegionSelection(provinceID: name, provinceName: name, districtID: nil, districtName: nil)
+    }
   }
 
   private func presentFailure(_ error: Error) {

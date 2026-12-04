@@ -21,12 +21,14 @@ public struct ReportView: View {
   public init(
     crewLeaderUsecase: CrewLeaderUsecasable,
     crewScheduleUsecase: CrewScheduleUsecasable,
-    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
+    crewUsecases: ReportCrewUsecases
   ) {
     self.modelData = ReportModelData(
       crewLeaderUsecase: crewLeaderUsecase,
       crewScheduleUsecase: crewScheduleUsecase,
-      auctionSearchFilterUsecase: auctionSearchFilterUsecase
+      auctionSearchFilterUsecase: auctionSearchFilterUsecase,
+      crewOperationUsecase: crewUsecases.operation
     )
   }
 
@@ -52,7 +54,18 @@ public struct ReportView: View {
           ReportDebugPanelView(crewLeaderStatus: $modelData.crewLeaderStatus)
           #endif
 
-          if modelData.bannerType.isVisible {
+          if let summary = modelData.operatingSummary {
+            ReportLeaderOperatingSectionView(
+              summary: summary,
+              onCenter: { coordinator.push(.report(ReportRoute(route: .crewLeaderCenter))) },
+              // 모집 관리(E6) 화면이 생기면 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
+              onSelect: { coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: $0.id)))) }
+            )
+
+            Rectangle()
+              .fill(Asset.Colors.neutralWeak.color)
+              .frame(height: 10)
+          } else if modelData.bannerType.isVisible {
             ReportCrewApplyBannerView(bannerType: modelData.bannerType) {
               guard let route = modelData.bannerType.destination else { return }
               coordinator.push(.report(ReportRoute(route: route)))

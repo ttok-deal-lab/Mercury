@@ -17,6 +17,8 @@ enum CrewLeaderAPI {
   case myCrewLeaderInfo(userID: Int)
   /// POST /v1/users/{userId}/crew-leaders (multipart: request JSON + portfolio 파일)
   case apply(userID: Int, form: MultipartFormData)
+  /// PUT /v1/users/{userId}/crew-leaders (multipart: request JSON + portfolio, profileImage 파일)
+  case update(userID: Int, form: MultipartFormData)
   /// GET /v1/crew-leaders/{crewLeaderUserId} (common)
   case publicProfile(leaderUserID: Int)
   /// GET /v1/crew-leaders/{crewLeaderUserId}/schedules (common)
@@ -26,7 +28,7 @@ enum CrewLeaderAPI {
 extension CrewLeaderAPI: BaseAPI {
   var baseURL: String {
     switch self {
-    case .myCrewLeaderInfo, .apply:
+    case .myCrewLeaderInfo, .apply, .update:
       return RestAPIDefine.base(.auth)
     case .publicProfile, .leaderSchedules:
       return RestAPIDefine.base(.common)
@@ -39,7 +41,7 @@ extension CrewLeaderAPI: BaseAPI {
   
   var path: String {
     switch self {
-    case let .myCrewLeaderInfo(userID), let .apply(userID, _):
+    case let .myCrewLeaderInfo(userID), let .apply(userID, _), let .update(userID, _):
       return "users/\(userID)/crew-leaders"
     case let .publicProfile(leaderUserID):
       return "crew-leaders/\(leaderUserID)"
@@ -54,6 +56,8 @@ extension CrewLeaderAPI: BaseAPI {
       return .get
     case .apply:
       return .post
+    case .update:
+      return .put
     }
   }
   
@@ -62,7 +66,7 @@ extension CrewLeaderAPI: BaseAPI {
     switch self {
     case .myCrewLeaderInfo, .publicProfile:
       return ["Authorization": authorization]
-    case let .apply(_, form):
+    case let .apply(_, form), let .update(_, form):
       return ["Authorization": authorization, "Content-Type": form.contentType]
     case let .leaderSchedules(viewerUserID, _, _, _, _):
       var headers = ["Authorization": authorization]
@@ -80,7 +84,7 @@ extension CrewLeaderAPI: BaseAPI {
       var params: [String: Any] = ["tab": tab, "size": size]
       params["cursor"] = cursor
       return params
-    case .myCrewLeaderInfo, .apply, .publicProfile:
+    case .myCrewLeaderInfo, .apply, .update, .publicProfile:
       return nil
     }
   }
@@ -89,7 +93,7 @@ extension CrewLeaderAPI: BaseAPI {
     switch self {
     case .myCrewLeaderInfo, .publicProfile, .leaderSchedules:
       return nil
-    case let .apply(_, form):
+    case let .apply(_, form), let .update(_, form):
       return form.finalized()
     }
   }

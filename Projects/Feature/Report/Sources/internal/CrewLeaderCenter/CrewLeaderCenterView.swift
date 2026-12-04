@@ -12,16 +12,13 @@ import Domain
 import Router
 import UIComponent
 
-/// 크루장 센터 (v3 D4)
+/// 크루장 센터 (D4, 피그마 v10)
 struct CrewLeaderCenterView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: CrewLeaderCenterModelData
 
-  init(crewLeaderUsecase: CrewLeaderUsecasable, crewScheduleUsecase: CrewScheduleUsecasable) {
-    self.modelData = CrewLeaderCenterModelData(
-      crewLeaderUsecase: crewLeaderUsecase,
-      crewScheduleUsecase: crewScheduleUsecase
-    )
+  init(crewLeaderUsecase: CrewLeaderUsecasable, crewUsecases: ReportCrewUsecases) {
+    self.modelData = CrewLeaderCenterModelData(crewLeaderUsecase: crewLeaderUsecase, crewUsecases: crewUsecases)
   }
 
   var body: some View {
@@ -35,26 +32,25 @@ struct CrewLeaderCenterView: View {
       }
 
       ScrollView(.vertical) {
-        VStack(spacing: .zero) {
-          #if DEBUG
-          ReportDebugPanelView()
-          #endif
-
-          // 크루장 프로필(B2) · 프로필 수정(D7) 화면이 아직 없어 버튼만 둔다.
+        LazyVStack(spacing: .zero) {
           CrewLeaderCenterProfileView(
             name: modelData.leaderName,
+            imageURL: modelData.leaderInfo?.profileImageURL,
             ratingText: modelData.ratingText,
-            reviewCount: modelData.reviewCount,
             activeCount: modelData.activeCount,
-            onEditProfile: { }
+            onEditProfile: { push(.crewLeaderProfileEdit) }
           )
 
           divider()
 
-          // 소개 템플릿(D5) · 정산 내역(D8) · 받은 리뷰(B2-2) 화면이 아직 없다.
           VStack(spacing: .zero) {
-            CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterTemplate, value: modelData.templateCountText) { }
-            CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterSettlement, value: modelData.settlementText) { }
+            CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterTemplate, value: modelData.templateCountText) {
+              push(.crewIntroTemplates)
+            }
+            CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterSettlement, value: modelData.settlementText) {
+              push(.crewLeaderSettlements)
+            }
+            // 받은 리뷰 → 크루장 프로필의 리뷰 탭(B2-2)은 크루장 프로필 화면과 함께 연결한다.
             CrewLeaderCenterMenuRowView(title: L10n.reportLeaderCenterReviews, value: "\(modelData.reviewCount)") { }
           }
           .padding(.vertical, 8)
@@ -65,18 +61,17 @@ struct CrewLeaderCenterView: View {
         }
       }
 
-      MercuryButton(L10n.reportLeaderBannerButton) {
-        coordinator.push(.report(ReportRoute(route: .createCrewRoom)))
+      CrewBottomButtonBarView {
+        CrewButtonView(title: L10n.reportLeaderBannerButton) {
+          push(.createCrewRoom)
+        }
       }
-      .padding(.horizontal, 20)
       .padding(.top, 8)
-      .padding(.bottom, 20)
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
-    // 크루 만들기 후 돌아오면 건수와 목록을 다시 받는다.
     .task {
       await modelData.onAppear()
     }
@@ -84,15 +79,20 @@ struct CrewLeaderCenterView: View {
 
   // MARK: - private method
 
+  private func push(_ route: ReportRoute.Route) {
+    coordinator.push(.report(ReportRoute(route: route)))
+  }
+
   private func divider() -> some View {
     Rectangle()
       .fill(Asset.Colors.neutralWeak.color)
       .frame(height: 10)
   }
 
+  @ViewBuilder
   private func myCrewSection() -> some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text(L10n.reportLeaderCenterMyCrew)
+      Text(L10n.crewLeaderCenterMyCrews)
         .fonts(.titleMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
         .padding(.horizontal, 20)
@@ -101,11 +101,11 @@ struct CrewLeaderCenterView: View {
         HStack(spacing: 6) {
           ForEach(CrewLeaderCenterFilterType.allCases, id: \.self) { filter in
             ReportCrewFilterChipView(
-              title: "\(filter.title) \(modelData.count(for: filter))",
+              title: [filter.title, modelData.count(for: filter).map(String.init)].compactMap { $0 }.joined(separator: " "),
               isSelected: modelData.selectedFilter == filter,
               showsChevron: false
             ) {
-              modelData.selectedFilter = filter
+              Task { await modelData.select(filter) }
             }
           }
         }
@@ -114,22 +114,29 @@ struct CrewLeaderCenterView: View {
       }
       .scrollIndicators(.hidden)
 
-      // 카드 → 모집 관리(E6) 화면이 아직 없어 누를 수 없다.
-      LazyVStack(spacing: 12) {
-        if modelData.filteredItems.isEmpty, !modelData.isLoading {
-          Text(L10n.reportLeaderCenterEmpty)
-            .fonts(.bodySmallMedium)
-            .foregroundStyle(Asset.Colors.neutralSubtler.color)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 40)
-        }
+      if modelData.items.isEmpty, !modelData.isLoading {
+        Text(L10n.reportLeaderCenterEmpty)
+          .fonts(.bodySmallMedium)
+          .foregroundStyle(Asset.Colors.neutralSubtler.color)
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 40)
+      }
+    }
+    .padding(.top, 24)
+    .padding(.bottom, 16)
 
-        ForEach(modelData.filteredItems) { item in
-          ReportCrewItemView(item: item, footer: .crewMember)
-        }
+    // 모집 관리(E6) 화면이 생기면 카드에서 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
+    ForEach(modelData.items) { item in
+      Button {
+        push(.crewDetail(scheduleID: item.id))
+      } label: {
+        ReportCrewItemView(item: item, footer: .crewMember)
       }
       .padding(.horizontal, 20)
+      .padding(.bottom, 12)
+      .task {
+        await modelData.loadNextPageIfNeeded(currentItem: item)
+      }
     }
-    .padding(.vertical, 24)
   }
 }

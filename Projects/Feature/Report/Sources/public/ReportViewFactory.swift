@@ -46,6 +46,19 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       CrewLeaderApplyDetailView(crewLeaderUsecase: crewLeaderUsecase, auctionSearchFilterUsecase: auctionSearchFilterUsecase)
     case .crewLeaderApplication:
       CrewLeaderApplicationView(crewLeaderUsecase: crewLeaderUsecase)
+    case .crewLeaderProfileEdit:
+      CrewLeaderApplyDetailView(
+        mode: .edit,
+        crewLeaderUsecase: crewLeaderUsecase,
+        auctionSearchFilterUsecase: auctionSearchFilterUsecase,
+        introTemplateUsecase: crewUsecases.introTemplate
+      )
+    case .crewIntroTemplates:
+      CrewIntroTemplatesView(introTemplateUsecase: crewUsecases.introTemplate)
+    case .crewIntroTemplateEdit(let templateID):
+      CrewIntroTemplateEditView(templateID: templateID, introTemplateUsecase: crewUsecases.introTemplate)
+    case .crewLeaderSettlements:
+      CrewLeaderSettlementView(settlementUsecase: crewUsecases.settlement)
     case .crewLeaderApplyComplete:
       CrewLeaderApplyCompleteView()
     case .createCrewRoom:
@@ -55,7 +68,7 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         crewScheduleUsecase: crewScheduleUsecase
       )
     case .crewLeaderCenter:
-      CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewScheduleUsecase: crewScheduleUsecase)
+      CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewUsecases: crewUsecases)
     case .crewDetail(let scheduleID):
       CrewDetailView(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
     case .crewSearch:

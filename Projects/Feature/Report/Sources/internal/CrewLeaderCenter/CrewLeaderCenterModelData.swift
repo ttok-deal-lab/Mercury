@@ -11,10 +11,14 @@ import AppFoundation
 import Domain
 import UIComponent
 
+/// 크루장 센터 (D4)
 @Observable
 final class CrewLeaderCenterModelData {
   // MARK: - internal property
   var leaderInfo: CrewLeaderInfo?
+  var summary: CrewLeaderScheduleSummary?
+  var templateCount: Int?
+  var settlement: CrewLeaderSettlement?
   var schedules: [CrewSchedule] = []
   var selectedFilter: CrewLeaderCenterFilterType = .recruiting
   var isLoading: Bool = false
@@ -29,83 +33,109 @@ final class CrewLeaderCenterModelData {
     guard let rating = leaderInfo?.averageRating, (leaderInfo?.reviewCount ?? 0) > 0 else {
       return L10n.reportCrewListLeaderNew
     }
-    return L10n.reportCrewListRating(String(format: "%.1f", rating))
+    return CrewFormat.rating(rating)
+  }
+
+  /// 진행 크루 = 모집중 + 성사 + 임장 완료 (서버 값)
+  var activeCount: Int {
+    leaderInfo?.crewCount ?? summary?.operatingCount ?? 0
   }
 
   var reviewCount: Int {
     leaderInfo?.reviewCount ?? 0
   }
 
-  /// 진행 크루 = 모집중 + 성사
-  var activeCount: Int {
-    schedules.filter { $0.status == .recruiting || $0.status == .closed }.count
+  var items: [ReportCrewItem] {
+    schedules.map { ReportCrewItem(schedule: $0) }
   }
 
-  var filteredItems: [ReportCrewItem] {
-    schedules
-      .filter { selectedFilter.contains($0.status) }
-      .map { ReportCrewItem(schedule: $0) }
-  }
-
-  /// 소개 템플릿 개수. 서버 API 가 없어(#326) DEBUG 값만 쓴다.
   var templateCountText: String? {
-    #if DEBUG
-    return ReportDebugOptions.shared.templateCount.map { L10n.reportLeaderCenterTemplateCount($0) }
-    #else
-    return nil
-    #endif
+    templateCount.map { L10n.reportLeaderCenterTemplateCount($0) }
   }
 
-  /// 이번 달 정산 예정 금액. 서버 API 가 없어(#332) DEBUG 값만 쓴다. 예) 11월 예정 215,820원
+  /// 예) 11월 예정 322,920원
   var settlementText: String? {
-    #if DEBUG
-    guard let amount = ReportDebugOptions.shared.expectedSettlement else { return nil }
-    let month = Calendar.current.component(.month, from: Date())
-    return L10n.reportLeaderCenterSettlementExpected(month, L10n.commonWon(amount.toKoreanWon))
-    #else
-    return nil
-    #endif
+    guard let settlement, let month = Int(settlement.yearMonth.suffix(2)) else { return nil }
+    return L10n.reportLeaderCenterSettlementExpected(month, CrewFormat.won(settlement.expectedPayoutAmount))
   }
 
   // MARK: - private property
   private let crewLeaderUsecase: CrewLeaderUsecasable
-  private let crewScheduleUsecase: CrewScheduleUsecasable
-  /// 상태별 건수 API 가 없어(#330) 내 크루를 모두 받아 센다. 서버가 같은 커서를 계속 줘도 끝나도록 제한한다.
-  private let maxPageFetch = 20
+  private let crewUsecases: ReportCrewUsecases
+  @ObservationIgnored private var nextCursor: Int?
+  @ObservationIgnored private var hasNext = false
+  @ObservationIgnored private var isLoadingNextPage = false
+  @ObservationIgnored private var latestRequestID = UUID()
 
   // MARK: - life cycle
-  init(crewLeaderUsecase: CrewLeaderUsecasable, crewScheduleUsecase: CrewScheduleUsecasable) {
+  init(crewLeaderUsecase: CrewLeaderUsecasable, crewUsecases: ReportCrewUsecases) {
     self.crewLeaderUsecase = crewLeaderUsecase
-    self.crewScheduleUsecase = crewScheduleUsecase
+    self.crewUsecases = crewUsecases
   }
 
   // MARK: - internal method
+
+  /// 크루를 만들거나 고치고 돌아오면 건수와 목록이 바뀌어 있어 들어올 때마다 다시 받는다.
   func onAppear() async {
-    isLoading = true
+    isLoading = leaderInfo == nil
     defer { isLoading = false }
     do {
       leaderInfo = try await crewLeaderUsecase.fetchMyCrewLeaderInfo()
-      schedules = try await fetchAllMySchedules()
+    } catch {
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      return
+    }
+    // 요약, 템플릿 수, 정산은 없어도 화면을 보여줄 수 있어 실패해도 넘어간다.
+    async let summaryTask = try? crewUsecases.operation.fetchSummary()
+    async let templatesTask = try? crewUsecases.introTemplate.fetchTemplates()
+    async let settlementTask = try? crewUsecases.settlement.fetchSettlement(year: nil, month: nil)
+    summary = await summaryTask
+    templateCount = await templatesTask?.templates.count
+    settlement = await settlementTask
+    await loadFirstPage()
+  }
+
+  func select(_ filter: CrewLeaderCenterFilterType) async {
+    guard selectedFilter != filter else { return }
+    selectedFilter = filter
+    schedules = []
+    await loadFirstPage()
+  }
+
+  func count(for filter: CrewLeaderCenterFilterType) -> Int? {
+    summary?.tabCounts[filter.tab]
+  }
+
+  func loadNextPageIfNeeded(currentItem: ReportCrewItem) async {
+    guard hasNext, !isLoadingNextPage, currentItem.id == schedules.last?.id else { return }
+    let requestID = latestRequestID
+    isLoadingNextPage = true
+    defer { isLoadingNextPage = false }
+    do {
+      let page = try await crewUsecases.operation.fetchMySchedules(tab: selectedFilter.tab, cursor: nextCursor)
+      guard requestID == latestRequestID else { return }
+      schedules += page.items
+      nextCursor = page.cursor
+      hasNext = page.hasNext
     } catch {
       self.error = error.toMercuryError() ?? MercuryError(.unknown)
     }
   }
 
-  func count(for filter: CrewLeaderCenterFilterType) -> Int {
-    schedules.filter { filter.contains($0.status) }.count
-  }
-
   // MARK: - private method
 
-  private func fetchAllMySchedules() async throws -> [CrewSchedule] {
-    var cursor: Int?
-    var result: [CrewSchedule] = []
-    for _ in 0..<maxPageFetch {
-      let page = try await crewScheduleUsecase.fetchMySchedules(cursor: cursor)
-      result += page.items
-      guard page.hasNext, let next = page.cursor, next != cursor else { break }
-      cursor = next
+  private func loadFirstPage() async {
+    let requestID = UUID()
+    latestRequestID = requestID
+    do {
+      let page = try await crewUsecases.operation.fetchMySchedules(tab: selectedFilter.tab, cursor: nil)
+      guard requestID == latestRequestID else { return }
+      schedules = page.items
+      nextCursor = page.cursor
+      hasNext = page.hasNext
+    } catch {
+      guard requestID == latestRequestID else { return }
+      self.error = error.toMercuryError() ?? MercuryError(.unknown)
     }
-    return result
   }
 }

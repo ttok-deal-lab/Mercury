@@ -33,19 +33,12 @@ struct CrewLeaderApplicationView: View {
 
       if let info = modelData.info {
         ScrollView(.vertical) {
-          VStack(alignment: .leading, spacing: .zero) {
-            header(info)
-              .padding(.horizontal, 20)
-              .padding(.vertical, 24)
-
-            Rectangle()
-              .fill(Asset.Colors.neutralWeak.color)
-              .frame(height: 10)
-
+          VStack(alignment: .leading, spacing: 24) {
+            pendingBox()
             rows(info)
-              .padding(.horizontal, 20)
-              .padding(.vertical, 24)
           }
+          .padding(.horizontal, 20)
+          .padding(.vertical, 20)
         }
       } else {
         Spacer(minLength: 0)
@@ -62,38 +55,26 @@ struct CrewLeaderApplicationView: View {
 
   // MARK: - private method
 
-  private func header(_ info: CrewLeaderInfo) -> some View {
-    HStack(spacing: 16) {
-      CachedAsyncImage(url: info.profileImageURL) { image in
-        image
-          .resizable()
-          .scaledToFill()
-      } placeholder: {
-        Asset.Images.person.image
-          .renderingMode(.template)
-          .resizable()
-          .scaledToFit()
-          .foregroundStyle(Asset.Colors.neutralSubtle.color)
-          .padding(14)
-          .background(Asset.Colors.neutralWeak.color)
-      }
-      .frame(width: 64, height: 64)
-      .clipShape(Circle())
+  /// 심사 중 안내 (D2-1 위쪽 상자)
+  private func pendingBox() -> some View {
+    HStack(alignment: .top, spacing: 8) {
+      Asset.Images.clock.image
+        .resizable()
+        .frame(width: 16, height: 16)
+        .padding(.top, 2)
 
-      VStack(alignment: .leading, spacing: 4) {
-        Text(info.name ?? "")
-          .fonts(.titleMediumBold)
-          .foregroundStyle(Asset.Colors.neutral.color)
-
+      VStack(alignment: .leading, spacing: 2) {
         Text(L10n.crewLeaderApplicationPending)
-          .fonts(.bodyMiniMedium)
-          .foregroundStyle(Asset.Colors.primary.color)
-
         Text(L10n.crewLeaderBannerPendingDesc)
-          .fonts(.bodyMicroRegular)
-          .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
+      .fonts(.bodyMicroRegular)
+      .foregroundStyle(Asset.Colors.neutralSubtle.color)
+
+      Spacer(minLength: 0)
     }
+    .padding(16)
+    .background(Asset.Colors.neutralLight.color)
+    .clipShape(RoundedRectangle(cornerRadius: 8))
   }
 
   private func rows(_ info: CrewLeaderInfo) -> some View {
@@ -125,7 +106,16 @@ struct CrewLeaderApplicationView: View {
       row(L10n.crewLeaderApplyCertification, info.certifications)
       row(L10n.crewLeaderApplyPortfolio, info.portfolioFileName)
       row(L10n.crewLeaderApplyIntro, info.introduction)
-      row(L10n.crewLeaderApplicationDate, info.appliedAt.map(CrewFormat.shortDate))
+
+      if let appliedAt = info.appliedAt {
+        HStack(spacing: 10) {
+          Text(L10n.crewLeaderApplicationDate)
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
+          Text(CrewFormat.shortDate(appliedAt))
+            .foregroundStyle(Asset.Colors.neutralSubtle.color)
+        }
+        .fonts(.bodyMicroRegular)
+      }
     }
   }
 
@@ -135,7 +125,7 @@ struct CrewLeaderApplicationView: View {
     if let value, !value.isEmpty {
       labeled(label) {
         Text(value)
-          .fonts(.bodyMiniRegular)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
           .lineSpacing(4)
           .fixedSize(horizontal: false, vertical: true)
@@ -146,8 +136,8 @@ struct CrewLeaderApplicationView: View {
   private func labeled<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(label)
-        .fonts(.bodyMicroMedium)
-        .foregroundStyle(Asset.Colors.neutralSubtler.color)
+        .fonts(.bodyMiniBold)
+        .foregroundStyle(Asset.Colors.neutral.color)
       content()
     }
     .frame(maxWidth: .infinity, alignment: .leading)

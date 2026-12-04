@@ -34,6 +34,22 @@ public final class CrewLeaderUsecase: CrewLeaderUsecasable {
     return try await repository.applyCrewLeader(request)
   }
   
+  public func updateCrewLeader(_ request: CrewLeaderUpdateRequest) async throws -> CrewLeaderInfo {
+    let files = [request.portfolioFile, request.profileImageFile].compactMap { $0 }
+    if files.contains(where: { $0.data.count > CrewAttachmentFile.maxByteCount }) {
+      throw CrewServerError(code: .fileTooLarge, statusCode: 413)
+    }
+    let isBlank: (String) -> Bool = { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    guard !isBlank(request.leaderName),
+          !request.activityRegions.isEmpty,
+          !isBlank(request.contact),
+          (1...10).contains(request.snsLinks.count),
+          request.snsLinks.allSatisfy(Self.isValidLink) else {
+      throw MercuryError(.crewInvalidRequest)
+    }
+    return try await repository.updateCrewLeader(request)
+  }
+  
   /// 서버가 400 으로 거절하는 조건을 미리 거른다 (API 5판 크루장 신청).
   static func isValid(_ request: CrewLeaderApplyRequest) -> Bool {
     let isBlank: (String) -> Bool = { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

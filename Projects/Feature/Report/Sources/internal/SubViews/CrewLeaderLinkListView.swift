@@ -82,12 +82,12 @@ struct CrewLeaderLinkListView: View {
     Menu {
       ForEach(CrewSnsNameType.allCases, id: \.self) { name in
         Button(name.title) {
-          link.wrappedValue.name = name
+          link.wrappedValue.name = name.title
         }
       }
     } label: {
       HStack(spacing: 4) {
-        Text(link.wrappedValue.name.title)
+        Text(link.wrappedValue.name)
           .fonts(.bodySmallMedium)
           .foregroundStyle(Asset.Colors.neutral.color)
           .lineLimit(1)
