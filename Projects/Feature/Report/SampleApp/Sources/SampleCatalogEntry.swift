@@ -57,10 +57,11 @@ extension SampleCatalogEntry {
       ]
     ),
     (
-      "계정 (D0-2, C8-2)",
+      "계정, 알림 (D0-2, C8-2, C10)",
       [
         SampleCatalogEntry(id: "account.points", title: "D0-2 포인트 내역", destination: .route(.report(ReportRoute(route: .pointHistory)))),
-        SampleCatalogEntry(id: "account.purchases", title: "C8-2 보고서 구매 내역", destination: .route(.report(ReportRoute(route: .reportPurchaseHistory))))
+        SampleCatalogEntry(id: "account.purchases", title: "C8-2 보고서 구매 내역", destination: .route(.report(ReportRoute(route: .reportPurchaseHistory)))),
+        SampleCatalogEntry(id: "notifications", title: "C10 알림", destination: .route(.report(ReportRoute(route: .notificationList))))
       ]
     )
   ]

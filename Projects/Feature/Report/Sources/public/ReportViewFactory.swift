@@ -69,6 +69,8 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       PointHistoryView(pointUsecase: crewUsecases.point)
     case .reportPurchaseHistory:
       ReportPurchaseHistoryView(orderUsecase: crewUsecases.order)
+    case .notificationList:
+      NotificationListView(notificationUsecase: crewUsecases.notification)
     }
   }
 }

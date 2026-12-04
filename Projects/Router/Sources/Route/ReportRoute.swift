@@ -35,6 +35,8 @@ public struct ReportRoute: Hashable {
     case pointHistory
     /// 보고서 구매 내역 (C8-2)
     case reportPurchaseHistory
+    /// 알림 (C10)
+    case notificationList
   }
   
   public func hash(into hasher: inout Hasher) {

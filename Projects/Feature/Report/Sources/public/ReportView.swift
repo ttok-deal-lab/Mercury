@@ -17,22 +17,27 @@ import Router
 public struct ReportView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: ReportModelData
+  /// 알림 아이콘의 미확인 표시. 탭에 들어올 때마다 다시 센다.
+  @State private var hasUnreadNotification = false
+  private let notificationUsecase: UserNotificationUsecasable?
 
+  /// notificationUsecase 가 없으면 알림 아이콘에 미확인 표시를 하지 않는다.
   public init(
     crewLeaderUsecase: CrewLeaderUsecasable,
     crewScheduleUsecase: CrewScheduleUsecasable,
-    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable
+    auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
+    notificationUsecase: UserNotificationUsecasable? = nil
   ) {
     self.modelData = ReportModelData(
       crewLeaderUsecase: crewLeaderUsecase,
       crewScheduleUsecase: crewScheduleUsecase,
       auctionSearchFilterUsecase: auctionSearchFilterUsecase
     )
+    self.notificationUsecase = notificationUsecase
   }
 
   public var body: some View {
     VStack(spacing: .zero) {
-      // 알림(C10) 화면은 아직 없어 버튼 자리만 둔다.
       MercuryNavigationBar(L10n.reportTitle, titleFont: .titleLargeBold, rightButtons: {
         HStack(spacing: 16) {
           Button {
@@ -40,7 +45,25 @@ public struct ReportView: View {
           } label: {
             navigationIcon(Asset.Images.search.image)
           }
-          navigationIcon(Asset.Images.notification.image)
+          // 알림 (C10). 확인하지 않은 알림이 있으면 아이콘 오른쪽 위에 점을 찍는다.
+          Button {
+            coordinator.push(.report(ReportRoute(route: .notificationList)))
+          } label: {
+            navigationIcon(Asset.Images.notification.image)
+              .overlay(alignment: .topTrailing) {
+                if hasUnreadNotification {
+                  // 알림 목록의 미확인 점과 같은 색
+                  Circle()
+                    .fill(Asset.Colors.primary.color)
+                    .frame(width: 6, height: 6)
+                }
+              }
+          }
+          .accessibilityLabel(L10n.settingNoti)
+          .task {
+            guard let notificationUsecase else { return }
+            hasUnreadNotification = ((try? await notificationUsecase.fetchUnreadCount()) ?? 0) > 0
+          }
         }
       })
       .padding(.leading, 20)
