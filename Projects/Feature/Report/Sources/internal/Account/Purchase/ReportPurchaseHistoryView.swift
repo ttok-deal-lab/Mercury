@@ -65,8 +65,10 @@ struct ReportPurchaseHistoryView: View {
     }
   }
 
-  /// 카드 → 크루장 보고서(C8, 열기와 다운로드). C8 화면은 US-016 에서 만들어 그때 연결한다.
+  /// 카드 → 크루장 보고서(C8, 열기와 다운로드). 결제 전 주문이면 같은 화면이 사기 전(C7)으로 보인다.
   private func open(_ order: CrewOrder) {
-    _ = order
+    guard let scheduleID = order.report?.crewScheduleId ?? order.crewScheduleId,
+          let reportID = order.report?.reportId ?? order.reportId else { return }
+    coordinator.push(.report(ReportRoute(route: .crewLeaderReport(scheduleID: scheduleID, reportID: reportID))))
   }
 }

@@ -194,10 +194,11 @@ struct CrewLeaderReportRegisterView: View {
   private func submit() {
     Task {
       do {
-        guard try await modelData.submit() else { return }
+        guard let reportID = try await modelData.submit() else { return }
         MercuryToast.shared.present(title: L10n.crewReportRegisterDone, toastType: .common)
-        // 연결 대기: 등록 뒤 판매 현황(C7-2, US-016)으로 가야 하지만 화면이 아직 없어 닫는다.
+        // 등록 화면은 돌아올 일이 없어 판매 현황(C7-2)으로 바꿔 끼운다.
         coordinator.pop()
+        coordinator.push(.report(ReportRoute(route: .crewLeaderReport(scheduleID: modelData.scheduleID, reportID: reportID))))
       } catch let error as CrewServerError where error.code == .reportAlreadyExists {
         MercuryAlert.shared.present(
           type: .confirmable(

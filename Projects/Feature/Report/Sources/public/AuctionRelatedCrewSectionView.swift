@@ -79,8 +79,8 @@ public struct AuctionRelatedCrewSectionView: View {
     }
   }
 
-  /// 연결 대기: 보는 사람 역할에 맞는 크루장 보고서 화면 (크루원 아님 C7-1, 크루원 C7, 구매 후 C8). US-016 에서 라우트가 생기면 연결한다.
+  /// 보는 사람 역할에 맞는 크루장 보고서 화면 (크루원 아님 C7-1, 크루원 C7, 구매 후 C8). 역할은 화면이 보고서를 받아 가린다.
   private func open(_ report: CrewLeaderReport) {
-    _ = report
+    coordinator.push(.report(ReportRoute(route: .crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))))
   }
 }

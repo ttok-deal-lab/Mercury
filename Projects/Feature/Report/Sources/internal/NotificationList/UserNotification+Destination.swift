@@ -20,9 +20,9 @@ extension UserNotification {
       return .crewDetail(scheduleID: scheduleID)
     case .crewReports(let scheduleID):
       return .crewDetailReport(scheduleID: scheduleID)
-    case .crewReport(let scheduleID, _):
-      // 연결 대기: 크루장 보고서 (C7, C7-2, US-016)
-      return .crewDetail(scheduleID: scheduleID)
+    case .crewReport(let scheduleID, let reportID):
+      // 크루장 보고서 등록 알림(크루원 → C7)과 판매 알림(올린 크루장 → C7-2). 처지는 화면이 가린다.
+      return .crewLeaderReport(scheduleID: scheduleID, reportID: reportID)
     case .crewNotices(let scheduleID):
       return .crewNoticeList(scheduleID: scheduleID)
     case .crewComments(let scheduleID):
