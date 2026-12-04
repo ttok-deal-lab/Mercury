@@ -226,8 +226,12 @@ final class SampleCrewOperationUsecase: CrewOperationUsecasable, @unchecked Send
   func cancelSchedule(scheduleId: Int, reason: String?) async throws {
     let mine = mySchedules.firstIndex(where: { $0.id == scheduleId })
     let cancelled = try SampleCrewManageStore.shared.cancel(scheduleID: scheduleId, base: mine.map { mySchedules[$0] })
-    // 크루장 센터 '취소' 칩과 건수에도 바로 보이게 한다.
-    if let mine { mySchedules[mine] = cancelled }
+    // 크루장 센터 '취소' 칩과 건수에도 바로 보이게 한다 (모집 관리 샘플 크루는 목록 맨 앞에 넣는다).
+    if let mine {
+      mySchedules[mine] = cancelled
+    } else {
+      mySchedules.insert(cancelled, at: 0)
+    }
   }
 
   func completeSchedule(scheduleId: Int) async throws {

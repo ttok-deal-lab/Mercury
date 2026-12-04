@@ -71,6 +71,8 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       )
     case .crewLeaderCenter:
       CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewUsecases: crewUsecases)
+    case .crewLeaderCenterCancelled:
+      CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewUsecases: crewUsecases, initialFilter: .cancelled)
     case .crewDetail(let scheduleID, let isCancelRecord):
       CrewDetailView<LocationPicker>(
         scheduleID: scheduleID,

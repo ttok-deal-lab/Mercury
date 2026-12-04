@@ -175,16 +175,19 @@ final class CrewManageModelData {
     await load(showsLoading: false)
   }
 
-  /// 크루 취소 (E6-3). 크루원은 전액 환불, 결제 대기 신청은 취소된다. 끝나면 같은 화면이 취소 상태(E6-8)로 바뀐다.
-  func cancelRecruit() async {
+  /// 크루 취소 (E6-3). 크루원은 전액 환불, 결제 대기 신청은 취소된다.
+  /// 성공하면 true: 화면은 크루장 센터 '취소' 칩으로 간다 (취소 화면 E6-8 은 그 카드에서 연다).
+  func cancelRecruit() async -> Bool {
     isLoading = true
     defer { isLoading = false }
     do {
       try await operationUsecase.cancelSchedule(scheduleId: scheduleID, reason: nil)
       MercuryToast.shared.present(title: L10n.crewManageCancelDone, toastType: .common)
-      await load(showsLoading: false)
+      NotificationCenter.default.post(name: .crewScheduleDidCancel, object: scheduleID)
+      return true
     } catch {
       self.error = error.toMercuryError() ?? MercuryError(.unknown)
+      return false
     }
   }
 

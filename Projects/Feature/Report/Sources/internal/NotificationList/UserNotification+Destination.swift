@@ -12,7 +12,6 @@ import Router
 
 extension UserNotification {
   /// 누르면 갈 화면. link 는 Router 의 파서가 읽고, 아직 없는 화면은 가장 가까운 화면(크루 상세)으로 보낸다.
-  /// '연결 대기' 주석의 화면이 생기면 그 줄만 바꾼다.
   var destination: ReportRoute.Route? {
     guard let link, let parsed = CrewNotificationLinkParser.parse(link) else { return nil }
     switch parsed {

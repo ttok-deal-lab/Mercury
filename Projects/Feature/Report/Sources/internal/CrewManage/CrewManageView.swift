@@ -265,12 +265,29 @@ struct CrewManageView: View {
           confirmButtonTitle: L10n.crewManageMenuCancel,
           cancelButtonTitle: L10n.commonClose,
           onConfirm: {
-            Task { await modelData.cancelRecruit() }
+            Task {
+              guard await modelData.cancelRecruit() else { return }
+              moveToCenterAfterCancel()
+            }
           },
           onCancel: { }
         )
       )
     )
+  }
+
+  /// 모집 취소 뒤 크루장 센터 '취소' 칩으로 (E6-3 → D4). 센터가 바로 아래면 닫기만 한다 (센터는 알림을 받아 칩을 바꾼다).
+  private func moveToCenterAfterCancel() {
+    let centers: [FeatureRoute] = [
+      .report(ReportRoute(route: .crewLeaderCenter)),
+      .report(ReportRoute(route: .crewLeaderCenterCancelled))
+    ]
+    // pop 은 다음 실행 주기에 반영되므로 닫기 전에 아래 화면을 본다.
+    let isFromCenter = coordinator.rootStack.dropLast().last.map(centers.contains) ?? false
+    coordinator.pop()
+    if !isFromCenter {
+      coordinator.push(.report(ReportRoute(route: .crewLeaderCenterCancelled)))
+    }
   }
 
   private func confirmDeleteNotice(_ notice: CrewScheduleNotice) {

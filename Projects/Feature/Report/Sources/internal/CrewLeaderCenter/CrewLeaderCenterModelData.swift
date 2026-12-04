@@ -70,9 +70,14 @@ final class CrewLeaderCenterModelData {
   @ObservationIgnored private var latestRequestID = UUID()
 
   // MARK: - life cycle
-  init(crewLeaderUsecase: CrewLeaderUsecasable, crewUsecases: ReportCrewUsecases) {
+  init(
+    crewLeaderUsecase: CrewLeaderUsecasable,
+    crewUsecases: ReportCrewUsecases,
+    initialFilter: CrewLeaderCenterFilterType = .recruiting
+  ) {
     self.crewLeaderUsecase = crewLeaderUsecase
     self.crewUsecases = crewUsecases
+    self.selectedFilter = initialFilter
   }
 
   // MARK: - internal method
@@ -101,6 +106,14 @@ final class CrewLeaderCenterModelData {
     guard selectedFilter != filter else { return }
     selectedFilter = filter
     schedules = []
+    await loadFirstPage()
+  }
+
+  /// 모집을 취소한 뒤: '취소' 칩으로 바꾸고 건수와 목록을 다시 받는다.
+  func showCancelled() async {
+    selectedFilter = .cancelled
+    schedules = []
+    summary = try? await crewUsecases.operation.fetchSummary()
     await loadFirstPage()
   }
 

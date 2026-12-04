@@ -17,8 +17,16 @@ struct CrewLeaderCenterView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: CrewLeaderCenterModelData
 
-  init(crewLeaderUsecase: CrewLeaderUsecasable, crewUsecases: ReportCrewUsecases) {
-    self.modelData = CrewLeaderCenterModelData(crewLeaderUsecase: crewLeaderUsecase, crewUsecases: crewUsecases)
+  init(
+    crewLeaderUsecase: CrewLeaderUsecasable,
+    crewUsecases: ReportCrewUsecases,
+    initialFilter: CrewLeaderCenterFilterType = .recruiting
+  ) {
+    self.modelData = CrewLeaderCenterModelData(
+      crewLeaderUsecase: crewLeaderUsecase,
+      crewUsecases: crewUsecases,
+      initialFilter: initialFilter
+    )
   }
 
   var body: some View {
@@ -79,6 +87,10 @@ struct CrewLeaderCenterView: View {
     .alert(error: $modelData.error)
     .task {
       await modelData.onAppear()
+    }
+    // 모집 관리에서 크루를 취소하고 돌아오면 '취소' 칩으로 바꿔 그 카드를 보여준다 (E6-3 → D4).
+    .onReceive(NotificationCenter.default.publisher(for: .crewScheduleDidCancel)) { _ in
+      Task { await modelData.showCancelled() }
     }
   }
 

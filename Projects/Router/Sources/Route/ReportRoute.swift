@@ -88,6 +88,8 @@ public struct ReportRoute: Hashable {
     case crewReportViewer(scheduleID: Int, reportID: Int, isPreview: Bool)
     /// 크루장 보고서 결제 (B4 화면 재사용). 구매 요청으로 만든 주문을 결제한다.
     case crewReportPayment(scheduleID: Int, reportID: Int, orderID: Int)
+    /// 크루장 센터를 '취소' 칩으로 연다 (모집 취소 E6-3 직후, 센터가 바로 아래에 없을 때)
+    case crewLeaderCenterCancelled
   }
   
   public func hash(into hasher: inout Hasher) {
