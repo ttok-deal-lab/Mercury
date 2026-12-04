@@ -883,6 +883,42 @@ public enum L10n {
   public static func crewLeaderPublicYears(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_leader_public_years", String(describing: p1), fallback: "투자 %@년차")
   }
+  /// %@건
+  public static func crewLeaderReportCount(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_leader_report_count", String(describing: p1), fallback: "%@건")
+  }
+  /// 정가 %@보다 %@ 저렴해요.
+  public static func crewLeaderReportDiscount(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "crew_leader_report_discount", String(describing: p1), String(describing: p2), fallback: "정가 %@보다 %@ 저렴해요.")
+  }
+  /// 다운로드
+  public static let crewLeaderReportDownload = L10n.tr("Localizable", "crew_leader_report_download", fallback: "다운로드")
+  /// 파일을 저장했어요.
+  public static let crewLeaderReportDownloaded = L10n.tr("Localizable", "crew_leader_report_downloaded", fallback: "파일을 저장했어요.")
+  /// 판매 중
+  public static let crewLeaderReportOnSale = L10n.tr("Localizable", "crew_leader_report_on_sale", fallback: "판매 중")
+  /// 열기
+  public static let crewLeaderReportOpen = L10n.tr("Localizable", "crew_leader_report_open", fallback: "열기")
+  /// 보고서 열기
+  public static let crewLeaderReportOpenReport = L10n.tr("Localizable", "crew_leader_report_open_report", fallback: "보고서 열기")
+  /// 앞 %@쪽 보기
+  public static func crewLeaderReportPreviewPages(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_leader_report_preview_pages", String(describing: p1), fallback: "앞 %@쪽 보기")
+  }
+  /// 구매하기
+  public static let crewLeaderReportPurchase = L10n.tr("Localizable", "crew_leader_report_purchase", fallback: "구매하기")
+  /// 구매 후 전체 보고서 파일을
+  /// 다운받으실 수 있습니다.
+  public static let crewLeaderReportPurchaseGuide = L10n.tr("Localizable", "crew_leader_report_purchase_guide", fallback: "구매 후 전체 보고서 파일을\n다운받으실 수 있습니다.")
+  /// 구매 완료
+  public static let crewLeaderReportPurchased = L10n.tr("Localizable", "crew_leader_report_purchased", fallback: "구매 완료")
+  /// 판매 금액
+  public static let crewLeaderReportSalesAmount = L10n.tr("Localizable", "crew_leader_report_sales_amount", fallback: "판매 금액")
+  /// 판매 금액의 90%%를 정산해 드려요.
+  public static let crewLeaderReportSettlementGuide = L10n.tr("Localizable", "crew_leader_report_settlement_guide", fallback: "판매 금액의 90%%를 정산해 드려요.")
+  /// 무단으로 배포하면
+  /// 서비스 이용이 제한될 수 있어요.
+  public static let crewLeaderReportWarning = L10n.tr("Localizable", "crew_leader_report_warning", fallback: "무단으로 배포하면\n서비스 이용이 제한될 수 있어요.")
   /// %@ 크루장 취소
   public static func crewManageCancelByLeader(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_manage_cancel_by_leader", String(describing: p1), fallback: "%@ 크루장 취소")
@@ -978,6 +1014,10 @@ public enum L10n {
   }
   /// 올린 보고서
   public static let crewMycrewMyReport = L10n.tr("Localizable", "crew_mycrew_my_report", fallback: "올린 보고서")
+  /// %@ 제출
+  public static func crewMycrewReportSubmitted(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_mycrew_report_submitted", String(describing: p1), fallback: "%@ 제출")
+  }
   /// 보고서를 제출해 %@가 적립됐어요.
   public static func crewMycrewRewardDone(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_mycrew_reward_done", String(describing: p1), fallback: "보고서를 제출해 %@가 적립됐어요.")
@@ -1128,6 +1168,8 @@ public enum L10n {
   public static let crewPayUnsupportedDesc = L10n.tr("Localizable", "crew_pay_unsupported_desc", fallback: "지금은 앱에서 결제할 수 없어요.\n잠시 후 다시 시도해주세요.")
   /// 결제 준비 중이에요
   public static let crewPayUnsupportedTitle = L10n.tr("Localizable", "crew_pay_unsupported_title", fallback: "결제 준비 중이에요")
+  /// 파일을 열 수 없어요.
+  public static let crewPdfLoadFailed = L10n.tr("Localizable", "crew_pdf_load_failed", fallback: "파일을 열 수 없어요.")
   /// 보유 포인트
   public static let crewPointBalance = L10n.tr("Localizable", "crew_point_balance", fallback: "보유 포인트")
   /// 포인트 내역이 없어요.
@@ -1252,6 +1294,22 @@ public enum L10n {
   public static let crewReportSubmitVisibility = L10n.tr("Localizable", "crew_report_submit_visibility", fallback: "공개 범위")
   /// 기본 설정은 크루원만이에요.
   public static let crewReportSubmitVisibilityHelp = L10n.tr("Localizable", "crew_report_submit_visibility_help", fallback: "기본 설정은 크루원만이에요.")
+  /// 내 보고서를 제출하면 볼 수 있어요.
+  public static let crewReportViewerLockedDesc = L10n.tr("Localizable", "crew_report_viewer_locked_desc", fallback: "내 보고서를 제출하면 볼 수 있어요.")
+  /// 크루원만 공개한 보고서예요
+  public static let crewReportViewerLockedTitle = L10n.tr("Localizable", "crew_report_viewer_locked_title", fallback: "크루원만 공개한 보고서예요")
+  /// 미리보기는 앞 %@쪽까지예요.
+  public static func crewReportViewerPreviewLimit(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_report_viewer_preview_limit", String(describing: p1), fallback: "미리보기는 앞 %@쪽까지예요.")
+  }
+  /// %@에 구매하기
+  public static func crewReportViewerPurchase(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_report_viewer_purchase", String(describing: p1), fallback: "%@에 구매하기")
+  }
+  /// 크루원만
+  public static let crewReportViewerVisibilityCrewOnly = L10n.tr("Localizable", "crew_report_viewer_visibility_crew_only", fallback: "크루원만")
+  /// 전체 공개
+  public static let crewReportViewerVisibilityPublic = L10n.tr("Localizable", "crew_report_viewer_visibility_public", fallback: "전체 공개")
   /// 크루원만
   public static let crewReportVisibilityCrew = L10n.tr("Localizable", "crew_report_visibility_crew", fallback: "크루원만")
   /// 전체 공개
