@@ -27,12 +27,23 @@ struct CrewDetailView: View {
   @State private var isScrollingToSection = false
   @State private var scrollLockTask: Task<Void, Never>?
   @State private var viewportHeight: CGFloat = 0
+  /// 댓글 미리보기와 ⋯ 메뉴 (B1-3 과 같은 동작)
+  @State private var commentPreview: CrewCommentListModelData
+  private let crewUsecases: ReportCrewUsecases
 
   private static let scrollSpace = "crewDetailScroll"
   private static let tabBarHeight: CGFloat = 50
 
-  init(scheduleID: Int, crewScheduleUsecase: CrewScheduleUsecasable) {
+  init(scheduleID: Int, crewScheduleUsecase: CrewScheduleUsecasable, crewUsecases: ReportCrewUsecases) {
     self.modelData = CrewDetailModelData(scheduleID: scheduleID, crewScheduleUsecase: crewScheduleUsecase)
+    self.crewUsecases = crewUsecases
+    self.commentPreview = CrewCommentListModelData(
+      scheduleID: scheduleID,
+      loadsViewer: false,
+      crewScheduleUsecase: crewScheduleUsecase,
+      commentUsecase: crewUsecases.comment,
+      communityUsecase: crewUsecases.community
+    )
   }
 
   var body: some View {
@@ -53,6 +64,7 @@ struct CrewDetailView: View {
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
+    .crewCommentActions(commentPreview, communityUsecase: crewUsecases.community)
     .loading(modelData.isLoading)
     .alert(error: $modelData.error) {
       // 처음부터 불러오지 못했으면 보여줄 내용이 없어 화면을 닫는다.
@@ -162,8 +174,11 @@ struct CrewDetailView: View {
 
     CrewDetailDividerView()
     anchor(.comment)
-    CrewDetailCommentSectionView {
-      // 댓글 전체(B1-3) 화면이 생기면 연결한다.
+    CrewDetailCommentSectionView(
+      modelData: commentPreview,
+      context: CrewCommentViewerContext(schedule: schedule)
+    ) { focusesInput in
+      coordinator.push(.report(ReportRoute(route: .crewComments(scheduleID: schedule.id, focusesInput: focusesInput))))
     }
   }
 

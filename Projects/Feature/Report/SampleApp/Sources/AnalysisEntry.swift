@@ -14,6 +14,10 @@ struct ReportSampleApp: App {
   /// 실행 인자로 화면을 바로 연 경우(스크린샷 자동화)에는 화면을 가리는 카탈로그 버튼을 숨긴다.
   @State private var isOpenedByLaunchArgument = false
   
+  init() {
+    SampleSignInInformation.register()
+  }
+  
   var body: some Scene {
     WindowGroup {
       // 앱과 같이 알림창, 토스트, 로딩이 화면 위에 뜨게 한다.

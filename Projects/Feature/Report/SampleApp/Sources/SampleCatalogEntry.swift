@@ -55,6 +55,31 @@ extension SampleCatalogEntry {
         SampleCatalogEntry(id: "leader.center", title: "D4 크루장 센터", destination: .route(.report(ReportRoute(route: .crewLeaderCenter)))),
         SampleCatalogEntry(id: "crew.create", title: "크루 만들기 (구버전 1장 폼)", destination: .route(.report(ReportRoute(route: .createCrewRoom))))
       ]
+    ),
+    (
+      "댓글 (B1-3, B1-4, B1-5, E6-7)",
+      [
+        SampleCatalogEntry(
+          id: "comment.list",
+          title: "B1-3 댓글 전체 (⋯ 신고, 차단, 내 댓글 수정, 삭제)",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: 102, focusesInput: false))))
+        ),
+        SampleCatalogEntry(
+          id: "comment.leader",
+          title: "E6-7 댓글 (크루장, 답글 달기)",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: SampleCrewDetailFixture.myCrewID, focusesInput: false))))
+        ),
+        SampleCatalogEntry(
+          id: "comment.blocked",
+          title: "B1-3 크루장이 차단 (입력 막힘)",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: SampleCrewDetailFixture.blockedID, focusesInput: false))))
+        ),
+        SampleCatalogEntry(
+          id: "comment.empty",
+          title: "B1-3 댓글 없음",
+          destination: .route(.report(ReportRoute(route: .crewComments(scheduleID: 105, focusesInput: true))))
+        )
+      ]
     )
   ]
 

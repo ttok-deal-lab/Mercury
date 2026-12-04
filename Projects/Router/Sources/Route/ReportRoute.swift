@@ -29,6 +29,8 @@ public struct ReportRoute: Hashable {
     case crewSearch
     /// 크루 상세 (B1, B1-2)
     case crewDetail(scheduleID: Int)
+    /// 댓글 전체 (B1-3, 크루장은 E6-7). focusesInput 이면 들어오자마자 입력 칸에 커서를 둔다.
+    case crewComments(scheduleID: Int, focusesInput: Bool)
   }
   
   public func hash(into hasher: inout Hasher) {
