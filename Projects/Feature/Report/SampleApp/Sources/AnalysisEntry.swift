@@ -79,6 +79,9 @@ struct ReportSampleApp: App {
     case .gallery(let page):
       ReportDebugGalleryView(page: page)
         .overlay(alignment: .bottomLeading) { catalogButton() }
+    case .propertyDetail(let salesID):
+      SamplePropertyDetailView(salesID: salesID)
+        .overlay(alignment: .bottomLeading) { catalogButton() }
     }
   }
   

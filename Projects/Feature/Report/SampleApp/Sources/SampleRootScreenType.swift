@@ -15,4 +15,6 @@ enum SampleRootScreenType: Hashable {
   /// 임장크루 탭 (앱에서는 탭 루트라 라우트가 없다)
   case reportTab
   case gallery(ReportDebugGalleryPageType)
+  /// 매물 상세(A11) 흉내와 임장크루 섹션
+  case propertyDetail(salesID: Int)
 }

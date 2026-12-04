@@ -35,7 +35,7 @@ struct RootViewFactory: ViewFactory {
       )
       .makeView(signInStep)
     case .auctionDetail(let auctionStep):
-      AuctionDetailViewFactory<MapViewWrapperView>(
+      AuctionDetailViewFactory<MapViewWrapperView, AuctionRelatedCrewSectionWrapperView>(
         auctionDetailUsecase: AuctionDetailUsecase(auctionDetailRepositorable: AuctionDetailRepository()),
         auctionInterestUsecase: AuctionInterestUsecase(repository: AuctionInterestRepository())
       )

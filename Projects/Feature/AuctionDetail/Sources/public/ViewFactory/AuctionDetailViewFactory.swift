@@ -12,7 +12,8 @@ import Combine
 import Router
 import Domain
 
-public struct AuctionDetailViewFactory<MapView: MapViewable>: ViewFactory {
+/// CrewSection: 매물 상세 아래 임장크루 섹션 (A11). 앱이 임장크루 모듈 구현을 주입한다.
+public struct AuctionDetailViewFactory<MapView: MapViewable, CrewSection: AuctionRelatedCrewSectionViewable>: ViewFactory {
   
   private let auctionDetailUsecase: AuctionDetailUsecase
   private let auctionInterestUsecase: any AuctionInterestUsecasable
@@ -30,7 +31,7 @@ public struct AuctionDetailViewFactory<MapView: MapViewable>: ViewFactory {
   ) -> some View {
     switch auctionRoute.route {
     case .auctionDetail(let auctionID):
-      AuctionDetailView<MapView>(
+      AuctionDetailView<MapView, CrewSection>(
         auctionID: auctionID,
         auctionDetailUsecase: self.auctionDetailUsecase,
         auctionInterestUsecase: self.auctionInterestUsecase

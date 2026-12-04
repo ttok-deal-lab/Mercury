@@ -144,7 +144,7 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func fetchSchedules(salesId: Int) async throws -> [CrewSchedule] {
-    []
+    SamplePropertyCrewFixture.schedules(salesID: salesId)
   }
   
   func setOpenAlarm(scheduleId: Int, isOn: Bool) async throws -> Bool {
