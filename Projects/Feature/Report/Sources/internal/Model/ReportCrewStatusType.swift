@@ -9,8 +9,9 @@ import SwiftUI
 
 import UIComponent
 
-/// 라벨 색은 v3 상태 규칙: primary = 진행 중 · 참여 가능, neutral = 대기 · 종료, critical = 실패
-enum ReportCrewStatusType {
+/// 크루 자체의 상태 (v10 상태 표의 크루장 7행). 목록 카드와 크루장 화면이 쓴다.
+/// 보는 사람의 신청까지 반영한 상태는 CrewMemberDisplayStatusType 이다.
+enum ReportCrewStatusType: CaseIterable {
   /// 크루장 본인에게만 보이는 작성 중 크루
   case draft
   /// 게시했지만 모집 기간 시작 전 (#320)
@@ -25,7 +26,7 @@ enum ReportCrewStatusType {
 
   var title: String {
     switch self {
-    case .draft: return L10n.reportCrewStatusDraft
+    case .draft: return L10n.crewStatusDraft
     case .upcoming: return L10n.reportCrewListUpcoming
     case .recruiting: return L10n.reportCrewStatusRecruiting
     case .success: return L10n.reportCrewStatusSuccess
@@ -35,19 +36,11 @@ enum ReportCrewStatusType {
     }
   }
 
-  var textColor: Color {
+  var tone: CrewLabelToneType {
     switch self {
-    case .recruiting, .success: return Asset.Colors.primary.color
-    case .draft, .upcoming, .completed: return Asset.Colors.neutralSubtler.color
-    case .failed, .cancelled: return Asset.Colors.critical.color
-    }
-  }
-
-  var backgroundColor: Color {
-    switch self {
-    case .recruiting, .success: return Asset.Colors.primaryLight.color
-    case .draft, .upcoming, .completed: return Asset.Colors.neutralWeak.color
-    case .failed, .cancelled: return Asset.Colors.criticalWeak.color
+    case .recruiting, .success: .primary
+    case .draft, .upcoming, .completed: .neutral
+    case .failed, .cancelled: .critical
     }
   }
 }

@@ -1,0 +1,32 @@
+//
+//  CrewSeatBarView.swift
+//  Report
+//
+//  Created by 최수훈 on 12/4/26.
+//
+
+import SwiftUI
+
+import UIComponent
+
+/// 모집 막대 (48). 남은 자리가 적으면 critical 로 채운다.
+struct CrewSeatBarView: View {
+
+  /// 확정 인원 / 정원 (0~1). nil 이면 빈 막대 (모집예정)
+  let filledRatio: Double?
+  var isCritical: Bool = false
+  var width: CGFloat = 48
+
+  var body: some View {
+    Capsule()
+      .fill(Asset.Colors.neutralWeak.color)
+      .frame(width: width, height: 4)
+      .overlay(alignment: .leading) {
+        if let filledRatio {
+          Capsule()
+            .fill(isCritical ? Asset.Colors.critical.color : Asset.Colors.primary.color)
+            .frame(width: width * min(max(filledRatio, 0), 1))
+        }
+      }
+  }
+}
