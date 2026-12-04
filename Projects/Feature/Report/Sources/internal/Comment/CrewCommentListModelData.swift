@@ -13,6 +13,8 @@ import UIComponent
 
 /// 크루 댓글. 댓글 전체(B1-3, 크루장은 E6-7)와 크루 상세의 댓글 미리보기(B1)가 같이 쓴다.
 /// ⋯ 메뉴(신고, 차단, 수정, 삭제)와 답글, 수정 입력까지 여기서 처리해 두 화면의 동작을 같게 둔다.
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewCommentListModelData {
   // MARK: - internal property

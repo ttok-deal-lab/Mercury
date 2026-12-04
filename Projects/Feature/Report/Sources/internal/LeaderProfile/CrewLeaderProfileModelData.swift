@@ -12,6 +12,8 @@ import Domain
 import UIComponent
 
 /// 크루장 프로필 (B2, B2-1, B2-2)
+// 비동기 메서드가 메인 스레드 밖에서 상태를 바꾸면 화면 갱신이 빠질 수 있어 메인 액터에 묶는다.
+@MainActor
 @Observable
 final class CrewLeaderProfileModelData {
   // MARK: - internal property
@@ -114,22 +116,19 @@ final class CrewLeaderProfileModelData {
     }
   }
 
-  /// 지금 탭의 마지막 항목이 보이면 다음 페이지를 받는다.
-  func loadMoreIfNeeded(afterItemID id: Int) async {
-    guard !isLoadingMore else { return }
+  /// 목록 끝 근처까지 내려오면 지금 탭의 다음 페이지를 받는다.
+  func loadMore() async {
+    guard !isLoadingMore, hasNext(selectedSection) else { return }
     let section = selectedSection
     isLoadingMore = true
     defer { isLoadingMore = false }
     do {
       switch section {
       case .recruiting:
-        guard recruiting.hasNext, recruiting.items.last?.id == id else { return }
         recruiting.append(try await fetchSchedules(tab: .recruiting, cursor: recruiting.cursor))
       case .completed:
-        guard completed.hasNext, completed.items.last?.id == id else { return }
         completed.append(try await fetchSchedules(tab: .completed, cursor: completed.cursor))
       case .review:
-        guard reviews.hasNext, reviews.items.last?.id == id else { return }
         reviews.append(try await reviewUsecase.fetchReviews(leaderUserId: leaderUserID, cursor: reviews.cursor))
       }
     } catch {
@@ -175,6 +174,14 @@ final class CrewLeaderProfileModelData {
     case .recruiting: recruiting.hasLoaded
     case .completed: completed.hasLoaded
     case .review: reviews.hasLoaded
+    }
+  }
+
+  private func hasNext(_ section: CrewLeaderProfileSectionType) -> Bool {
+    switch section {
+    case .recruiting: recruiting.hasNext
+    case .completed: completed.hasNext
+    case .review: reviews.hasNext
     }
   }
 

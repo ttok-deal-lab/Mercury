@@ -19,6 +19,11 @@ struct CrewLeaderProfileView: View {
   @Environment(\.openURL) private var openURL
   @State private var modelData: CrewLeaderProfileModelData
   @FocusState private var isReplyFocused: Bool
+  /// 본문의 탭 줄이 화면 위로 지나가면 상단에 고정해 보여준다 (크루 상세와 같은 방식).
+  @State private var isTabBarPinned = false
+
+  private static let scrollSpace = "crewLeaderProfileScroll"
+  private static let loadMoreThreshold: CGFloat = 300
 
   init(
     leaderUserID: Int,
@@ -109,9 +114,10 @@ struct CrewLeaderProfileView: View {
     )
   }
 
+  /// 탭 줄 고정과 다음 페이지는 스크롤 위치로 처리한다 (크루 상세의 탭 고정과 같은 방식).
   private func content(leader: CrewLeaderInfo) -> some View {
     ScrollView(.vertical) {
-      LazyVStack(alignment: .leading, spacing: .zero, pinnedViews: [.sectionHeaders]) {
+      VStack(alignment: .leading, spacing: .zero) {
         CrewLeaderProfileHeaderView(leader: leader) { link in
           guard let url = URL(string: link.url) else { return }
           openURL(url)
@@ -121,21 +127,14 @@ struct CrewLeaderProfileView: View {
           .fill(Asset.Colors.neutralWeak.color)
           .frame(height: 10)
 
-        Section {
-          sectionContent(leaderName: leader.name ?? "")
-        } header: {
-          UnderlineTabBar(
-            tabs: CrewLeaderProfileSectionType.allCases,
-            selected: Binding(
-              get: { modelData.selectedSection },
-              set: { section in
-                Task { await modelData.select(section) }
-              }
-            ),
-            title: { $0.title }
-          )
-          .background(Asset.Colors.neutralWhite.color)
-        }
+        tabBar()
+          .onGeometryChange(for: Bool.self) { geometry in
+            geometry.frame(in: .named(Self.scrollSpace)).minY <= 0
+          } action: { isPinned in
+            isTabBarPinned = isPinned
+          }
+
+        sectionContent(leaderName: leader.name ?? "")
       }
       .padding(.bottom, 24)
       // 입력 칸 밖을 누르면 키보드를 내린다.
@@ -144,22 +143,50 @@ struct CrewLeaderProfileView: View {
         isReplyFocused = false
       }
     }
+    .coordinateSpace(.named(Self.scrollSpace))
     .scrollDismissesKeyboard(.interactively)
     .refreshable {
       await modelData.refresh()
     }
+    // 목록 끝 근처까지 내리면 다음 페이지를 받는다.
+    .onScrollGeometryChange(for: Bool.self) { geometry in
+      geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - Self.loadMoreThreshold
+    } action: { _, isNearBottom in
+      guard isNearBottom else { return }
+      Task { await modelData.loadMore() }
+    }
+    .overlay(alignment: .top) {
+      if isTabBarPinned {
+        tabBar()
+      }
+    }
   }
 
-  @ViewBuilder
-  private func sectionContent(leaderName: String) -> some View {
-    ForEach(modelData.rows) { row in
-      rowView(row, leaderName: leaderName)
-    }
+  private func tabBar() -> some View {
+    UnderlineTabBar(
+      tabs: CrewLeaderProfileSectionType.allCases,
+      selected: Binding(
+        get: { modelData.selectedSection },
+        set: { section in
+          Task { await modelData.select(section) }
+        }
+      ),
+      title: { $0.title }
+    )
+    .background(Asset.Colors.neutralWhite.color)
+  }
 
-    if modelData.isLoadingMore {
-      ProgressView()
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+  private func sectionContent(leaderName: String) -> some View {
+    VStack(alignment: .leading, spacing: .zero) {
+      ForEach(modelData.rows) { row in
+        rowView(row, leaderName: leaderName)
+      }
+
+      if modelData.isLoadingMore {
+        ProgressView()
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 16)
+      }
     }
   }
 
@@ -181,9 +208,6 @@ struct CrewLeaderProfileView: View {
       .buttonStyle(.plain)
       .padding(.horizontal, 20)
       .padding(.top, 12)
-      .onAppear {
-        Task { await modelData.loadMoreIfNeeded(afterItemID: schedule.id) }
-      }
     case .review(let review):
       CrewLeaderReviewRowView(
         review: review,
@@ -194,9 +218,6 @@ struct CrewLeaderProfileView: View {
       }
       .padding(.horizontal, 20)
       .padding(.top, 20)
-      .onAppear {
-        Task { await modelData.loadMoreIfNeeded(afterItemID: review.id) }
-      }
     }
   }
 
