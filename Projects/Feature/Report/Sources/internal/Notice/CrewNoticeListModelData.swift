@@ -10,7 +10,9 @@ import Foundation
 import AppFoundation
 import Domain
 
+// 비동기 응답이 화면 상태를 메인 밖에서 동시에 바꾸지 않게 메인 액터에서 갱신한다.
 @Observable
+@MainActor
 final class CrewNoticeListModelData {
   // MARK: - internal property
   var notices: [CrewScheduleNotice] = []
