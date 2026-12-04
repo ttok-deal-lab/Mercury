@@ -18,6 +18,7 @@ public struct SettingView: View {
   // MARK: - private property
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   private let items: [SettingItemType] = [
+    .blockedUsers,
     .terms,
     .settingLogout,
     .signOut
@@ -44,28 +45,15 @@ public struct SettingView: View {
         }
         
         ForEach(items, id: \.self) { item in
-          
-          if item == .terms {
-            MercuryMenuItemView(
-              item: item.title,
-              left: .textLabel,
-              rightView: {
-                Asset.Images.arrowRightNoShaftGray.image
-              }) {
-                onTapItem(item)
-              }
-              .padding(.bottom, 10)
-          } else {
-            MercuryMenuItemView(
-              item: item.title,
-              left: .textLabel,
-              rightView: {
-                Asset.Images.arrowRightNoShaftGray.image
-              }) {
-                onTapItem(item)
-              }
-          }
-          
+          MercuryMenuItemView(
+            item: item.title,
+            left: .textLabel,
+            rightView: {
+              Asset.Images.arrowRightNoShaftGray.image
+            }) {
+              onTapItem(item)
+            }
+            .padding(.bottom, item.hasSectionGapBelow ? 10 : 0)
         }
         
         VStack(alignment: .leading, spacing: 0) {
@@ -121,6 +109,8 @@ public struct SettingView: View {
       // MARK: - 1차 MVP 이후
       //    case .notification:
       //      navigationStream.send(.push(.setting(.init(route: .notification))))
+    case .blockedUsers:
+      coordinator.push(.setting(SettingRoute(route: .blockedUsers)))
     case .terms:
       coordinator.push(.terms(TermsRoute(route: .termsList)))
     case .settingLogout:
