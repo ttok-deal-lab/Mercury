@@ -53,11 +53,4 @@ struct ReportCrewItem: Identifiable {
     guard capacity > 0 else { return 0 }
     return min(Double(currentCount) / Double(capacity), 1)
   }
-
-  func replacingLeader(name: String?, rating: Double?) -> ReportCrewItem {
-    var item = self
-    item.leaderName = name
-    item.leaderRating = rating
-    return item
-  }
 }
