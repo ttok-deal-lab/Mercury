@@ -18,17 +18,20 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
   private let addressSearchUsecase: AddressSearchUsecasable
   private let crewLeaderUsecase: CrewLeaderUsecasable
   private let crewScheduleUsecase: CrewScheduleUsecasable
+  private let localStorageUsecase: LocalStorageUsecasable
   
   public init(
     auctionSearchFilterUsecase: AuctionSearchFilterUsecasable,
     addressSearchUsecase: AddressSearchUsecasable,
     crewLeaderUsecase: CrewLeaderUsecasable,
-    crewScheduleUsecase: CrewScheduleUsecasable
+    crewScheduleUsecase: CrewScheduleUsecasable,
+    localStorageUsecase: LocalStorageUsecasable
   ) {
     self.auctionSearchFilterUsecase = auctionSearchFilterUsecase
     self.addressSearchUsecase = addressSearchUsecase
     self.crewLeaderUsecase = crewLeaderUsecase
     self.crewScheduleUsecase = crewScheduleUsecase
+    self.localStorageUsecase = localStorageUsecase
   }
   
   public func makeView(_ reportRouter: ReportRoute) -> some View {
@@ -47,6 +50,12 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
       )
     case .crewLeaderCenter:
       CrewLeaderCenterView(crewLeaderUsecase: crewLeaderUsecase, crewScheduleUsecase: crewScheduleUsecase)
+    case .crewSearch:
+      CrewSearchView(
+        crewScheduleUsecase: crewScheduleUsecase,
+        auctionSearchFilterUsecase: auctionSearchFilterUsecase,
+        localStorageUsecase: localStorageUsecase
+      )
     }
   }
 }

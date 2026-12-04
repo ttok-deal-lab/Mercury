@@ -28,7 +28,8 @@ extension SampleCatalogEntry {
     (
       "탐색",
       [
-        SampleCatalogEntry(id: "tab", title: "A1 임장크루 탭", destination: .root(.reportTab))
+        SampleCatalogEntry(id: "tab", title: "A1 임장크루 탭", destination: .root(.reportTab)),
+        SampleCatalogEntry(id: "search", title: "A7 크루 검색", destination: .route(.report(ReportRoute(route: .crewSearch))))
       ]
     ),
     (

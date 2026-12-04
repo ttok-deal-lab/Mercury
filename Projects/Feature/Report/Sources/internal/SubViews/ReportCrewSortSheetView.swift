@@ -12,6 +12,8 @@ import UIComponent
 /// 정렬 시트. 항목을 누르면 바로 적용된다.
 struct ReportCrewSortSheetView: View {
 
+  /// 목록은 6개, 검색 결과는 정확도순을 더한 7개
+  let options: [ReportCrewSortType]
   let selectedSort: ReportCrewSortType
   let onSelect: (ReportCrewSortType) -> Void
 
@@ -24,7 +26,7 @@ struct ReportCrewSortSheetView: View {
         .padding(.top, 8)
         .padding(.bottom, 16)
 
-      ForEach(ReportCrewSortType.allCases, id: \.self) { sort in
+      ForEach(options, id: \.self) { sort in
         let isSelected = sort == selectedSort
         Button {
           onSelect(sort)

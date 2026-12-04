@@ -17,10 +17,6 @@ import Router
 public struct ReportView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: ReportModelData
-  @State private var isSortSheetPresented = false
-  @State private var isRegionSheetPresented = false
-  @State private var isFeeSheetPresented = false
-  @State private var isVisitDateSheetPresented = false
 
   public init(
     crewLeaderUsecase: CrewLeaderUsecasable,
@@ -36,10 +32,14 @@ public struct ReportView: View {
 
   public var body: some View {
     VStack(spacing: .zero) {
-      // 검색(A7), 알림(C10) 화면은 아직 없어 버튼 자리만 둔다.
+      // 알림(C10) 화면은 아직 없어 버튼 자리만 둔다.
       MercuryNavigationBar(L10n.reportTitle, titleFont: .titleLargeBold, rightButtons: {
         HStack(spacing: 16) {
-          navigationIcon(Asset.Images.search.image)
+          Button {
+            coordinator.push(.report(ReportRoute(route: .crewSearch)))
+          } label: {
+            navigationIcon(Asset.Images.search.image)
+          }
           navigationIcon(Asset.Images.notification.image)
         }
       })
@@ -80,7 +80,7 @@ public struct ReportView: View {
                 }
             }
           } header: {
-            listHeader()
+            CrewFilterHeaderView(filter: modelData.filter, title: modelData.listTitle, totalCount: modelData.totalCount)
           }
         }
       }
@@ -91,53 +91,10 @@ public struct ReportView: View {
     .background(Asset.Colors.neutralWhite.color)
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
+    .crewFilterSheets(modelData.filter)
     // 크루 만들기, 신청 후 돌아왔을 때 배너 상태와 목록을 다시 받도록 화면이 보일 때마다 불러온다.
     .task {
       await modelData.onAppear()
-    }
-    .sheet(isPresented: $isSortSheetPresented) {
-      ReportCrewSortSheetView(selectedSort: modelData.selectedSort) { sort in
-        isSortSheetPresented = false
-        Task { await modelData.selectSort(sort) }
-      }
-    }
-    .sheet(isPresented: $isRegionSheetPresented) {
-      ReportCrewRegionSheetView(
-        regions: modelData.regions.map(\.selectItem),
-        focusedRegionID: modelData.focusedRegionID,
-        selections: modelData.regionDraft,
-        applyTitle: modelData.applyTitle,
-        onFocusRegion: { modelData.focusRegion(id: $0) },
-        onToggle: { modelData.toggleRegion($0) },
-        onReset: { modelData.resetRegionDraft() },
-        onApply: {
-          isRegionSheetPresented = false
-          Task { await modelData.applyRegion() }
-        }
-      )
-    }
-    .sheet(isPresented: $isFeeSheetPresented) {
-      ReportCrewFeeSheetView(
-        initialRange: modelData.feeRange,
-        applyTitle: modelData.applyTitle,
-        onChange: { modelData.previewFee($0) },
-        onApply: { range in
-          isFeeSheetPresented = false
-          Task { await modelData.applyFee(range) }
-        }
-      )
-    }
-    .sheet(isPresented: $isVisitDateSheetPresented) {
-      ReportCrewVisitDateSheetView(
-        initialRange: modelData.visitDateRange,
-        calendar: modelData.calendar,
-        applyTitle: modelData.applyTitle,
-        onChange: { modelData.previewVisitDate($0) },
-        onApply: { range in
-          isVisitDateSheetPresented = false
-          Task { await modelData.applyVisitDate(range) }
-        }
-      )
     }
   }
 
@@ -147,62 +104,5 @@ public struct ReportView: View {
     image
       .resizable()
       .frame(width: 28, height: 28)
-  }
-
-  /// 필터 칩 줄 + 건수, 정렬 줄
-  private func listHeader() -> some View {
-    VStack(alignment: .leading, spacing: .zero) {
-      ReportCrewFilterBarView(
-        isUpcomingIncluded: modelData.isUpcomingIncluded,
-        regionTitle: modelData.regionChipTitle,
-        feeTitle: modelData.feeChipTitle,
-        visitDateTitle: modelData.visitDateChipTitle,
-        onTapUpcoming: {
-          Task { await modelData.toggleUpcoming() }
-        },
-        onTapRegion: {
-          modelData.beginRegionEdit()
-          isRegionSheetPresented = true
-        },
-        onTapFee: { isFeeSheetPresented = true },
-        onTapVisitDate: { isVisitDateSheetPresented = true }
-      )
-
-      countAndSortRow()
-    }
-    .background(Asset.Colors.neutralWhite.color)
-  }
-
-  /// 홈 정렬 줄(AuctionSortView) 과 같은 스타일. 예) 모집중 128 (건수는 진하게, 모르면 생략)
-  private func countAndSortRow() -> some View {
-    HStack(spacing: 4) {
-      Text(modelData.listTitle)
-        .fonts(.bodyMicroMedium)
-        .foregroundStyle(Asset.Colors.neutral.color)
-
-      if let totalCount = modelData.totalCount {
-        Text("\(totalCount)")
-          .fonts(.bodyMicroBold)
-          .foregroundStyle(Asset.Colors.neutral.color)
-      }
-
-      Spacer()
-
-      Button {
-        isSortSheetPresented = true
-      } label: {
-        HStack(spacing: 2) {
-          Text(modelData.selectedSort.title)
-            .foregroundStyle(Asset.Colors.neutral.color)
-            .fonts(.bodyMiniMedium)
-
-          Asset.Images.updown.image
-            .resizable()
-            .frame(width: 16, height: 16)
-        }
-      }
-    }
-    .padding(.horizontal, 20)
-    .padding(.vertical, 12)
   }
 }

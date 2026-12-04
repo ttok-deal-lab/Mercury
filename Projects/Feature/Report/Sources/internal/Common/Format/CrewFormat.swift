@@ -216,6 +216,24 @@ enum CrewFormat {
     L10n.reportCrewListRating(String(format: "%.1f", value))
   }
 
+  // MARK: - 지역
+
+  /// 시·도 이름을 약칭으로 줄인다. 예) 서울특별시 → 서울, 충청북도 → 충북
+  static func shortProvinceName(_ name: String) -> String {
+    let doAbbreviations = [
+      "충청북도": "충북", "충청남도": "충남",
+      "전라북도": "전북", "전북특별자치도": "전북", "전라남도": "전남",
+      "경상북도": "경북", "경상남도": "경남"
+    ]
+    if let abbreviation = doAbbreviations[name] {
+      return abbreviation
+    }
+    for suffix in ["특별자치시", "특별자치도", "특별시", "광역시", "도"] where name.hasSuffix(suffix) && name.count > suffix.count {
+      return String(name.dropLast(suffix.count))
+    }
+    return name
+  }
+
   // MARK: - private method
 
   private static func formatter(_ format: String) -> DateFormatter {

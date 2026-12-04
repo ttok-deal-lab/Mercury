@@ -139,10 +139,14 @@ struct ReportCrewItemView: View {
     }
   }
 
-  /// 모집예정은 정원만, 그 밖에는 크루원 n/정원과 모집 막대
+  /// 모집예정은 정원만, 모집이 끝난 크루(검색 결과의 성사 크루)는 '모집 마감', 그 밖에는 크루원 n/정원과 모집 막대
   private func seatInfo() -> some View {
     HStack(spacing: 8) {
-      if item.status == .upcoming {
+      if item.status == .success {
+        Text(L10n.crewStatusRecruitClosed)
+          .fonts(.bodyMicroRegular)
+          .foregroundStyle(Asset.Colors.neutralSubtle.color)
+      } else if item.status == .upcoming {
         Text(CrewFormat.capacity(item.capacity))
           .fonts(.bodyMicroRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
@@ -159,7 +163,8 @@ struct ReportCrewItemView: View {
   private func seatBar() -> some View {
     CrewSeatBarView(
       filledRatio: item.status == .upcoming ? nil : item.filledRatio,
-      isCritical: item.isSeatCritical
+      isCritical: item.isSeatCritical,
+      isClosed: item.status == .success && footer == .leader
     )
   }
 }

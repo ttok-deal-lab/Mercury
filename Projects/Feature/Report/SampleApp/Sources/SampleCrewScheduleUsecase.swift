@@ -96,8 +96,34 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     filtered(condition).count
   }
   
+  /// 지역은 동 이름, 크루는 제목, 크루장은 이름에 검색어가 들어간 것을 묶음마다 5개까지 돌려준다.
   func fetchSuggestions(keyword: String) async throws -> CrewSearchSuggestions {
-    CrewSearchSuggestions(regions: [], schedules: [], leaders: [])
+    var seenRegions = Set<String>()
+    let regions = publicSchedules
+      .filter { $0.district.contains(keyword) || $0.city.contains(keyword) }
+      .filter { seenRegions.insert($0.city + $0.district).inserted }
+      .map { schedule in
+        CrewSearchSuggestion(
+          type: .region,
+          label: [schedule.province, schedule.city, schedule.district].joined(separator: " "),
+          region: CrewScheduleRegion(province: schedule.province, city: schedule.city, district: schedule.district),
+          scheduleId: nil,
+          crewLeaderUserId: nil
+        )
+      }
+    let schedules = publicSchedules
+      .filter { $0.title.contains(keyword) }
+      .map { CrewSearchSuggestion(type: .schedule, label: $0.title, region: nil, scheduleId: $0.id, crewLeaderUserId: nil) }
+    var seenLeaders = Set<Int>()
+    let leaders = publicSchedules
+      .compactMap(\.leader)
+      .filter { $0.leaderName.contains(keyword) && seenLeaders.insert($0.crewLeaderUserId).inserted }
+      .map { CrewSearchSuggestion(type: .leader, label: $0.leaderName, region: nil, scheduleId: nil, crewLeaderUserId: $0.crewLeaderUserId) }
+    return CrewSearchSuggestions(
+      regions: Array(regions.prefix(5)),
+      schedules: Array(schedules.prefix(5)),
+      leaders: Array(leaders.prefix(5))
+    )
   }
   
   func fetchSchedules(salesId: Int) async throws -> [CrewSchedule] {
@@ -119,7 +145,9 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
       }
       if !condition.regions.isEmpty {
         let isInRegion = condition.regions.contains { region in
-          region.province == schedule.province && (region.city == nil || region.city == schedule.city)
+          region.province == schedule.province
+            && (region.city == nil || region.city == schedule.city)
+            && (region.district == nil || region.district == schedule.district)
         }
         guard isInRegion else { return false }
       }
@@ -138,8 +166,15 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   
   private func sorted(_ schedules: [CrewSchedule], by order: CrewScheduleOrderType) -> [CrewSchedule] {
     switch order {
-    case .recruitEndAsc, .relevance:
+    case .recruitEndAsc:
       return schedules.sorted { ($0.recruitEndAt ?? .distantFuture) < ($1.recruitEndAt ?? .distantFuture) }
+    case .relevance:
+      // 서버의 정확도 계산은 흉내 낼 수 없어 와이어프레임(A9)처럼 모집이 끝난 크루를 뒤에 둔다.
+      return schedules.sorted {
+        let isClosed = ($0.status == .closed, $1.status == .closed)
+        if isClosed.0 != isClosed.1 { return !isClosed.0 }
+        return ($0.recruitEndAt ?? .distantFuture) < ($1.recruitEndAt ?? .distantFuture)
+      }
     case .recruitEndDesc:
       return schedules.sorted { ($0.recruitEndAt ?? .distantPast) > ($1.recruitEndAt ?? .distantPast) }
     case .priceAsc:

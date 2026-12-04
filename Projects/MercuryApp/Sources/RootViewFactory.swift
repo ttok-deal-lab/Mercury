@@ -77,7 +77,8 @@ struct RootViewFactory: ViewFactory {
         auctionSearchFilterUsecase: AuctionSearchFilterUsecase(repository: AuctionSearchFilterRepository()),
         addressSearchUsecase: AddressSearchUsecase(repository: AddressSearchRepository()),
         crewLeaderUsecase: CrewLeaderUsecase(repository: CrewLeaderRepository()),
-        crewScheduleUsecase: CrewScheduleUsecase(repository: CrewScheduleRepository())
+        crewScheduleUsecase: CrewScheduleUsecase(repository: CrewScheduleRepository()),
+        localStorageUsecase: LocalStorageUsecase(repository: UserDefaultsStoreRepository())
       )
         .makeView(reportStep)
     }

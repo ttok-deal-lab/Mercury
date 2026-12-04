@@ -26,7 +26,8 @@ struct ReportSampleApp: App {
                   auctionSearchFilterUsecase: SampleAuctionSearchFilterUsecase(),
                   addressSearchUsecase: SampleAddressSearchUsecase(),
                   crewLeaderUsecase: SampleCrewLeaderUsecase(),
-                  crewScheduleUsecase: SampleCrewScheduleUsecase.shared
+                  crewScheduleUsecase: SampleCrewScheduleUsecase.shared,
+                  localStorageUsecase: SampleLocalStorageUsecase.shared
                 )
                 .makeView(reportRoute)
               } else {
