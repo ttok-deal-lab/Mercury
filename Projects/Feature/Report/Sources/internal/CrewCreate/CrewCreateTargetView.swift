@@ -257,11 +257,11 @@ struct CrewCreateTargetView<LocationPicker: LocationPickerMapViewable>: View {
     )
   }
 
-  /// 3/3 에서 마치면 크루 만들기 화면을 모두 닫는다. 모집을 시작했으면 그 크루로 간다.
+  /// 3/3 에서 마치면 크루 만들기 화면을 모두 닫는다. 모집을 시작했으면 그 크루의 모집 관리(E6-1)로 간다.
   private func finish(_ result: CrewCreateResultType) {
     coordinator.pop()
     if case .published(let scheduleID) = result {
-      coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: scheduleID))))
+      coordinator.push(.report(ReportRoute(route: .crewManage(scheduleID: scheduleID))))
     }
   }
 }

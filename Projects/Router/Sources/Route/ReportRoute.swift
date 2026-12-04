@@ -69,6 +69,15 @@ public struct ReportRoute: Hashable {
     case crewReviewWrite(scheduleID: Int, matchID: Int)
     /// 임장 리뷰 수정 (C9-1). 쓴 값으로 채워 연다
     case crewReviewEdit(scheduleID: Int, reviewID: Int)
+    /// 모집 관리 (E6-1 모집예정·모집중, E6-2 성사·임장 완료, E6-8 크루 취소·미성사). 크루장 센터 카드(D4), 운영 카드(D3-1),
+    /// 크루장 알림, 모집 시작 직후(E4)에서 연다.
+    case crewManage(scheduleID: Int)
+    /// 크루원 전체 (E6-5)
+    case crewManageMembers(scheduleID: Int)
+    /// 크루장 공지 작성 (E6-4). noticeID 와 content 를 주면 그 공지를 고친다.
+    case crewNoticeWrite(scheduleID: Int, noticeID: Int? = nil, content: String? = nil)
+    /// 모집 글 수정 (E6-6). 모집예정은 모든 항목, 모집 중은 임장일·시간·모임 장소·준비사항만
+    case crewPostEdit(scheduleID: Int)
   }
   
   public func hash(into hasher: inout Hasher) {

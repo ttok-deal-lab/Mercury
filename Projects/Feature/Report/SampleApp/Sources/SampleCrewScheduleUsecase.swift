@@ -87,6 +87,10 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func fetchSchedule(id: Int) async throws -> CrewSchedule {
+    // 모집 관리(E6) 샘플 크루와 크루장이 모집 관리에서 고치거나 취소, 완료한 크루
+    if let schedule = SampleCrewManageStore.shared.schedule(id: id) {
+      return schedule
+    }
     // 임장이 끝난 크루(크루장 프로필 B2-1, 리뷰 C9)는 따로 둔 샘플에서 찾는다.
     if let schedule = SampleCrewCompletedFixture.schedule(id: id) {
       return schedule

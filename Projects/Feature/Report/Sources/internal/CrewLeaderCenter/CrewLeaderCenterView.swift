@@ -149,7 +149,7 @@ struct CrewLeaderCenterView: View {
     .padding(.top, 24)
     .padding(.bottom, 16)
 
-    // 모집 관리(E6) 화면이 생기면 카드에서 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
+    // 작성 중은 이어서 작성, 임장 완료는 크루장 보고서(없으면 등록 E7), 그 밖은 모집 관리(E6-1, E6-2, E6-8)로 간다.
     ForEach(modelData.items) { item in
       Group {
         if item.status == .draft {
@@ -171,7 +171,15 @@ struct CrewLeaderCenterView: View {
             }
         } else {
           Button {
-            push(.crewDetail(scheduleID: item.id))
+            if item.status == .completed {
+              Task {
+                // 보고서를 이미 올렸으면 크루의 보고서 탭, 아직이면 등록(E7)
+                let hasReport = await modelData.hasLeaderReport(scheduleID: item.id)
+                push(hasReport ? .crewDetailReport(scheduleID: item.id) : .crewLeaderReportRegister(scheduleID: item.id))
+              }
+            } else {
+              push(.crewManage(scheduleID: item.id))
+            }
           } label: {
             ReportCrewItemView(item: item, footer: .crewMember)
           }
