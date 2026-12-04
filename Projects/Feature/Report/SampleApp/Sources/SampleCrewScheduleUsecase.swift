@@ -93,6 +93,7 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     }
     if let schedule = SampleCrewMemberFixture.schedule(id: id)
       ?? SampleCrewJoinFixture.schedule(id: id)
+      ?? SampleCrewReportSectionFixture.schedule(id: id)
       ?? SampleCrewDetailFixture.schedule(id: id) {
       return applyingOpenAlarm(schedule)
     }

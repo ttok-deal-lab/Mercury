@@ -165,6 +165,12 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         crewScheduleUsecase: crewScheduleUsecase,
         reviewUsecase: crewUsecases.review
       )
+    case .crewReportSubmit(let scheduleID):
+      CrewMemberReportSubmitView(
+        scheduleID: scheduleID,
+        crewScheduleUsecase: crewScheduleUsecase,
+        crewReportUsecase: crewUsecases.report
+      )
     }
   }
 }

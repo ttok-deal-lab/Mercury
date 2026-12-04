@@ -22,6 +22,8 @@ final class CrewDetailModelData {
   var schedule: CrewSchedule?
   /// 취소 기록의 환불 내역. 상세 응답에 없어 참가 상세에서 받는다.
   var refund: CrewMatchRefund?
+  /// 보고서 섹션 (임장 완료 크루만)
+  var reportTab: CrewReportTab?
   var isLoading = false
   var error: Error?
 
@@ -169,6 +171,18 @@ final class CrewDetailModelData {
       return
     }
     await loadRefundIfNeeded()
+    await loadReportTabIfNeeded()
+  }
+
+  /// 보고서는 임장이 끝난 크루에만 있다. 못 받아도 상세는 보여줄 수 있어 오류 팝업을 띄우지 않는다.
+  private func loadReportTabIfNeeded() async {
+    guard schedule?.status == .completed else {
+      reportTab = nil
+      return
+    }
+    if let reportTab = try? await crewUsecases.report.fetchReportTab(scheduleId: scheduleID) {
+      self.reportTab = reportTab
+    }
   }
 
   /// 환불 내역을 못 받아도 크루 정보는 보여줄 수 있어 오류 팝업을 띄우지 않는다.

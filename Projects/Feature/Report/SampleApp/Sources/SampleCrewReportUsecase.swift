@@ -14,7 +14,10 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   static let shared = SampleCrewReportUsecase()
 
   func fetchReportTab(scheduleId: Int) async throws -> CrewReportTab {
-    throw SampleUnavailableError(function: "fetchReportTab")
+    guard let tab = SampleCrewReportSectionFixture.reportTab(scheduleID: scheduleId) else {
+      throw SampleUnavailableError(function: "fetchReportTab")
+    }
+    return tab
   }
 
   func fetchLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewLeaderReport {
@@ -46,7 +49,8 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func uploadMemberReport(_ request: CrewMemberReportUploadRequest) async throws -> CrewReport {
-    throw SampleUnavailableError(function: "uploadMemberReport")
+    try await Task.sleep(for: .milliseconds(400))
+    return try SampleCrewReportSectionFixture.upload(request)
   }
 
   func uploadLeaderReport(_ request: CrewLeaderReportUploadRequest) async throws -> CrewReport {
