@@ -9,28 +9,19 @@ import Foundation
 
 import Domain
 
-/// 크루장, 크루원 보고서 샘플 (C7, C7-1, C7-2, C8, C8-1, C8-3, C2-5, C2-6). 구매, 좋아요 상태는 SampleCrewReportStore 가 바꾼다.
+/// 크루장, 크루원 보고서 샘플 (C7, C7-1, C7-2, C8, C8-1, C8-3). 구매, 좋아요 상태는 SampleCrewReportStore 가 바꾼다.
 /// 크루장 보고서: 81 구매 완료(C8), 77 구매 완료(정가), 82 결제 전 주문만 있음, 91 크루원 할인가(C7), 92 정가(C7-1),
-/// 93 내가 올린 보고서(C7-2), 94 크루원 할인가(C2-6 둘째 카드), 901 방금 등록(E7 뒤 C7-2, 판매 0)
-/// 크루원 보고서: 501 내가 올린 보고서(C2-5, C8-3), 512 볼 수 없는 보고서(REPORT_LOCKED)
+/// 93 내가 올린 보고서(C7-2), 901 방금 등록(E7 뒤 C7-2, 판매 0)
+/// 크루원 보고서: 512 볼 수 없는 보고서(REPORT_LOCKED). 내 크루 목록(C2-5, C2-6)과 상세 보고서 섹션의 보고서는 member 샘플에 있다.
 enum SampleCrewReportFixture {
   static let purchasedID = 81
   static let memberPriceID = 91
   static let listPriceID = 92
   static let uploaderID = 93
-  static let myMemberReportID = 501
   static let lockedMemberReportID = 512
 
   /// 처음부터 산 보고서 (구매 내역 C8-2 의 결제 완료 주문과 같다)
   static let initiallyPurchasedIDs: Set<Int> = [81, 77]
-
-  /// 내 크루 > 크루장 보고서 (C2-6)
-  static let joinedLeaderReportIDs = [81, 94]
-
-  /// 내 크루 > 올린 보고서 (C2-5)
-  static var myMemberReports: [CrewReport] {
-    memberReports.filter { $0.userId == SampleSignInInformation.myUserID }
-  }
 
   static func leaderReport(id: Int) -> CrewLeaderReport? {
     switch id {
@@ -54,14 +45,6 @@ enum SampleCrewReportFixture {
         likeCount: 0,
         createdAt: Date(),
         sales: CrewReportSales(salesAmount: 0, memberPriceCount: 0, listPriceCount: 0, expectedPayout: 0)
-      )
-    case 94:
-      report(
-        id: 94, scheduleID: 99, scheduleTitle: "신림 소형 아파트와 빌라 임장", leaderUserID: 12, leaderName: "신림임장러",
-        targetName: "관악 푸르지오 2단지", title: "신축 대비 시세와 입찰가 정리",
-        previewText: "1. 신축 대비 시세 차이\n2. 빌라 밀집 지역 동선\n3. 입찰가 범위 정리",
-        likeCount: 18, applicablePrice: 9_900, createdAt: SampleCrewDate.kst("2026-09-29 10:00"),
-        fileName: "푸르지오2단지.pdf", fileSize: 3_250_000
       )
     case 77:
       report(
@@ -90,26 +73,6 @@ enum SampleCrewReportFixture {
   // MARK: - private
 
   private static let memberReports: [CrewReport] = [
-    CrewReport(
-      id: 501,
-      crewScheduleId: 99,
-      crewLeaderUserId: 12,
-      userId: SampleSignInInformation.myUserID,
-      authorType: .crewMember,
-      nickname: SampleSignInInformation.myNickname,
-      propertyId: 4_101,
-      targetName: "신림 그린빌라",
-      title: "신림 그린빌라 임장 정리",
-      previewText: nil,
-      description: nil,
-      likeCount: 3,
-      fileName: "그린빌라임장.pdf",
-      fileSize: 1_400_000,
-      status: .uploaded,
-      visibility: .crewOnly,
-      createdAt: SampleCrewDate.kst("2026-09-30 18:00"),
-      scheduleTitle: "신림 소형 아파트와 빌라 임장"
-    ),
     CrewReport(
       id: 512,
       crewScheduleId: 98,

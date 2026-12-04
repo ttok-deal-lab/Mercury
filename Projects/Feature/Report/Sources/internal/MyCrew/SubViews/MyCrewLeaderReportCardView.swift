@@ -10,68 +10,70 @@ import SwiftUI
 import Domain
 import UIComponent
 
-/// 크루장 보고서 카드 (C2-6): 대상, 구매 완료 또는 가격, 제목, 크루, 크루장과 등록일.
-/// 산 보고서는 구매 후(C8), 아니면 사기 전(C7) 화면으로 간다 (같은 크루장 보고서 화면이 처지를 가린다).
+/// 내 크루 '크루장 보고서' 카드 (C2-6): 대상, 산 보고서는 구매 완료 아니면 크루원 할인가, 제목, 크루, 크루장과 등록일.
+/// 누르면 크루장 보고서 화면 (산 보고서는 C8, 아니면 C7)
 struct MyCrewLeaderReportCardView: View {
 
   let report: CrewLeaderReport
-  let action: () -> Void
+  let onTap: () -> Void
 
   var body: some View {
-    Button(action: action) {
+    Button(action: onTap) {
       VStack(alignment: .leading, spacing: .zero) {
         HStack(spacing: 8) {
-          if let targetName = report.targetName?.trimmedOrNil {
+          if let targetName = report.targetName, !targetName.isEmpty {
             CrewStatusLabelView(title: targetName, tone: .neutral)
           }
-
           Spacer(minLength: 0)
-
           priceText()
         }
+        .frame(minHeight: 20)
+        .padding(.bottom, 12)
 
         Text(report.title)
-          .fonts(.bodyMediumBold)
+          .fonts(.bodyLargeBold)
           .foregroundStyle(Asset.Colors.neutral.color)
           .lineLimit(1)
-          .padding(.top, 12)
 
-        if let scheduleTitle = report.scheduleTitle?.trimmedOrNil {
+        if let scheduleTitle = report.scheduleTitle, !scheduleTitle.isEmpty {
           Text(scheduleTitle)
             .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .lineLimit(1)
-            .padding(.top, 8)
+            .padding(.top, 6)
         }
 
-        HStack(spacing: 12) {
-          if let leaderName = report.leaderName {
+        // 정보 구분은 기호 없이 글자 굵기와 간격으로 한다.
+        HStack(spacing: 8) {
+          if let leaderName = report.leaderName, !leaderName.isEmpty {
             Text(leaderName)
+              .fonts(.bodyMiniMedium)
               .foregroundStyle(Asset.Colors.neutral.color)
           }
           if let createdAt = report.createdAt {
             Text(L10n.crewPropertyReportDate(CrewFormat.shortDate(createdAt)))
+              .fonts(.bodyMiniRegular)
               .foregroundStyle(Asset.Colors.neutralSubtler.color)
           }
         }
-        .fonts(.bodyMiniRegular)
-        .lineLimit(1)
         .padding(.top, 4)
       }
-      .padding(16)
       .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(16)
       .background(Asset.Colors.neutralWhite.color)
       .clipShape(RoundedRectangle(cornerRadius: 12))
       .overlay {
         RoundedRectangle(cornerRadius: 12)
-          .stroke(Asset.Colors.gray150.color, lineWidth: 1)
+          .stroke(Asset.Colors.neutralWeak.color, lineWidth: 1)
       }
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
   }
 
-  /// 산 보고서는 '구매 완료', 아니면 '크루원 할인가 9,900원' (크루원이 아니면 정가)
+  // MARK: - private method
+
+  /// 산 보고서는 '구매 완료', 아니면 보는 사람 가격 (크루원 할인가 또는 정가)
   @ViewBuilder
   private func priceText() -> some View {
     if report.isPurchased {
@@ -80,7 +82,7 @@ struct MyCrewLeaderReportCardView: View {
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
     } else {
       HStack(spacing: 4) {
-        Text(report.isMemberPriceApplied ? L10n.crewPurchasePriceMember : L10n.crewPurchasePriceList)
+        Text(report.isMemberPriceApplied ? L10n.crewDetailReportMemberPrice : L10n.crewDetailReportListPrice)
           .fonts(.bodyMiniRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
         Text(CrewFormat.won(report.applicablePrice))

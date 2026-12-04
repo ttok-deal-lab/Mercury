@@ -35,10 +35,9 @@ enum MyCrewCardNavigation {
       }
       return .crewReviewWrite(scheduleID: match.crewScheduleId, matchID: match.id)
     case .submitReport:
-      // 보고서 제출(C6) 화면이 생기기 전까지는 같은 버튼이 있는 상세(C5)로 보낸다.
-      return .crewDetail(scheduleID: match.crewScheduleId)
+      return .crewReportSubmit(scheduleID: match.crewScheduleId)
     case .viewReport, .leaderReport:
-      // 카드(참가)에는 보고서 ID 가 없어 크루 상세의 보고서 탭(C5)을 연다. 거기 카드가 보고서 보기(C8-3), 크루장 보고서(C7)로 간다.
+      // 보고서 보기는 상세 보고서 탭(C5-1). 크루장 보고서는 하나면 내 크루 화면이 그 보고서(C7)로 바로 보내고, 여럿이면 보고서 탭에서 고른다.
       return .crewDetailReport(scheduleID: match.crewScheduleId)
     case .cancelApply:
       return nil

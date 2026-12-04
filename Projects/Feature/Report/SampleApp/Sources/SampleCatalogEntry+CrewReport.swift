@@ -9,7 +9,7 @@ import Foundation
 
 import Router
 
-/// 크루장, 크루원 보고서 화면 (US-016). 내 크루의 보고서 탭(C2-5, C2-6)은 'myCrew' 에서 탭을 눌러 본다.
+/// 크루장, 크루원 보고서 화면 (US-016). 내 크루의 보고서 탭(C2-5, C2-6)은 'myCrew' 에서 탭을 눌러 본다 (member 샘플).
 extension SampleCatalogEntry {
   static let crewReportEntries: [SampleCatalogEntry] = [
     leaderReport("c7", "C7 크루장 보고서 (크루원 할인가)", SampleCrewReportFixture.memberPriceID),
@@ -26,10 +26,11 @@ extension SampleCatalogEntry {
       title: "산 보고서 전체 뷰어",
       destination: .route(.report(ReportRoute(route: .crewReportViewer(scheduleID: 98, reportID: SampleCrewReportFixture.purchasedID, isPreview: false))))
     ),
+    // 상세 보고서 섹션(C5-1) 샘플의 '흑석러버' 크루원만 공개 보고서. 작성자, 대상은 그 크루의 보고서 탭에서 찾는다.
     SampleCatalogEntry(
       id: "report.c8-3",
       title: "C8-3 크루원 보고서 보기",
-      destination: .route(.report(ReportRoute(route: .crewMemberReport(scheduleID: 99, reportID: SampleCrewReportFixture.myMemberReportID))))
+      destination: .route(.report(ReportRoute(route: .crewMemberReport(scheduleID: SampleCrewReportSectionFixture.afterSubmitID, reportID: 2))))
     ),
     SampleCatalogEntry(
       id: "report.locked",

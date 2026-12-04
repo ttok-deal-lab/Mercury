@@ -23,7 +23,7 @@ struct ReportCrewApplyBannerView: View {
           .foregroundStyle(Asset.Colors.neutral.color)
         
         Text(bannerType.description)
-          .fonts(.bodyMicroRegular)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
           .lineLimit(2)
       }

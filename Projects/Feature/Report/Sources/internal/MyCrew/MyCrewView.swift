@@ -12,16 +12,18 @@ import Domain
 import Router
 import UIComponent
 
-/// 내 크루 (C2-1 진행 중, C2-2 완료된 임장, C2-3 취소/환불, C2-5 올린 보고서, C2-6 크루장 보고서).
+/// 내 크루 (C2-1 진행 중, C2-2 완료된 임장, C2-3 취소/환불).
 /// 위에 타일 3개(누르면 그 탭), 아래 탭 3개, 참여한 크루 탭에는 칩 3개와 카드 목록.
 struct MyCrewView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: MyCrewModelData
-  @State private var reportsModelData: MyCrewReportsModelData
 
   init(initialChip: MyCrewChipType, crewMatchUsecase: CrewMatchUsecasable, crewReportUsecase: CrewReportUsecasable) {
-    self.modelData = MyCrewModelData(initialChip: initialChip, crewMatchUsecase: crewMatchUsecase)
-    self.reportsModelData = MyCrewReportsModelData(crewReportUsecase: crewReportUsecase)
+    self.modelData = MyCrewModelData(
+      initialChip: initialChip,
+      crewMatchUsecase: crewMatchUsecase,
+      crewReportUsecase: crewReportUsecase
+    )
   }
 
   var body: some View {
@@ -48,29 +50,18 @@ struct MyCrewView: View {
         }
       }
       .refreshable {
-        let tab = modelData.selectedTab
-        async let matches: Void = modelData.refresh()
-        async let reports: Void = reportsModelData.load(tab)
-        _ = await (matches, reports)
+        await modelData.refresh()
       }
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
-    .alert(error: $reportsModelData.error)
     .onReceive(NotificationCenter.default.publisher(for: .crewMatchDidCancel)) { _ in
       Task { await modelData.showCancelRecords() }
     }
-    .onReceive(NotificationCenter.default.publisher(for: .crewReportDidPurchase)) { _ in
-      Task { await reportsModelData.load(.leaderReport) }
-    }
     .task {
       await modelData.onAppear()
-    }
-    // 탭을 고를 때와 화면에 돌아올 때 다시 받아 산 보고서가 '구매 완료'로 바뀐다.
-    .task(id: modelData.selectedTab) {
-      await reportsModelData.load(modelData.selectedTab)
     }
   }
 
@@ -82,10 +73,10 @@ struct MyCrewView: View {
         Task { await modelData.openCompleted() }
       }
       MyCrewTileView(title: L10n.crewMycrewMyReport, count: modelData.summary?.myReportCount ?? 0) {
-        modelData.select(.myReport)
+        Task { await modelData.select(MyCrewTabType.myReport) }
       }
       MyCrewTileView(title: L10n.crewMycrewLeaderReport, count: modelData.summary?.leaderReportCount ?? 0) {
-        modelData.select(.leaderReport)
+        Task { await modelData.select(MyCrewTabType.leaderReport) }
       }
     }
     .padding(.horizontal, 20)
@@ -99,7 +90,7 @@ struct MyCrewView: View {
         tabs: MyCrewTabType.allCases,
         selected: Binding(
           get: { modelData.selectedTab },
-          set: { modelData.select($0) }
+          set: { tab in Task { await modelData.select(tab) } }
         ),
         title: { $0.title }
       )
@@ -139,43 +130,41 @@ struct MyCrewView: View {
         }
       }
     case .myReport:
-      reportListTopSpacing()
-      if reportsModelData.hasLoadedMyReports, reportsModelData.myReports.isEmpty {
+      if modelData.hasLoadedMyReports, modelData.myReports.isEmpty {
         emptyText(L10n.crewMycrewEmptyMyReport)
       }
-      ForEach(reportsModelData.myReports, id: \.id) { report in
-        MyCrewMyReportCardView(report: report) {
+      ForEach(modelData.myReports) { report in
+        MyCrewMemberReportCardView(report: report, showsReward: modelData.rewardedReportIDs.contains(report.id)) {
           push(.crewMemberReport(scheduleID: report.crewScheduleId, reportID: report.id))
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .task {
-          await reportsModelData.loadMoreMyReportsIfNeeded(current: report)
+          await modelData.loadMoreMyReportsIfNeeded(current: report)
         }
       }
+      .padding(.top, reportListTopPadding)
     case .leaderReport:
-      reportListTopSpacing()
-      if reportsModelData.hasLoadedLeaderReports, reportsModelData.leaderReports.isEmpty {
+      if modelData.hasLoadedLeaderReports, modelData.leaderReports.isEmpty {
         emptyText(L10n.crewMycrewEmptyLeaderReport)
       }
-      ForEach(reportsModelData.leaderReports, id: \.id) { report in
+      ForEach(modelData.leaderReports) { report in
+        // 산 보고서는 구매 후(C8), 아니면 크루원 할인가(C7)를 같은 화면이 보여준다.
         MyCrewLeaderReportCardView(report: report) {
           push(.crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .task {
-          await reportsModelData.loadMoreLeaderReportsIfNeeded(current: report)
+          await modelData.loadMoreLeaderReportsIfNeeded(current: report)
         }
       }
+      .padding(.top, reportListTopPadding)
     }
   }
 
-  /// 보고서 탭에는 칩 줄이 없어 탭과 첫 카드 사이를 띄운다.
-  private func reportListTopSpacing() -> some View {
-    Color.clear
-      .frame(height: 16)
-  }
+  /// 보고서 탭에는 칩이 없어 탭 줄 아래 16 을 띄운다.
+  private var reportListTopPadding: CGFloat { 16 }
 
   private func emptyText(_ text: String) -> some View {
     Text(text)
@@ -190,8 +179,23 @@ struct MyCrewView: View {
       confirmCancelApply(item)
       return
     }
+    if action == .leaderReport {
+      openLeaderReport(item)
+      return
+    }
     guard let route = MyCrewCardNavigation.route(for: action, item: item, isInMyCrew: true) else { return }
     push(route)
+  }
+
+  /// 크루장 보고서가 하나면 바로 그 보고서(C7, 산 뒤 C8)로, 여럿이면 상세 보고서 탭에서 고르게 한다.
+  private func openLeaderReport(_ item: MyCrewCardItem) {
+    Task {
+      if let report = await modelData.singleLeaderReport(scheduleID: item.match.crewScheduleId) {
+        push(.crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))
+      } else if let route = MyCrewCardNavigation.route(for: .leaderReport, item: item, isInMyCrew: true) {
+        push(route)
+      }
+    }
   }
 
   /// C4-2 신청 취소: 결제 전이라 바로 취소되고, 취소/환불 칩으로 바꿔 '내가 취소' 카드를 보여준다.

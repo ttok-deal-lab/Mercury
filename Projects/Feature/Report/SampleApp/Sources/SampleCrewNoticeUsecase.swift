@@ -19,7 +19,9 @@ final class SampleCrewNoticeUsecase: CrewNoticeUsecasable, @unchecked Sendable {
       throw CrewServerError(code: .unknown, statusCode: 403)
     }
     try await Task.sleep(for: .milliseconds(300))
-    let notices = SampleCrewMemberFixture.notices(scheduleID: scheduleId)
+    // 모집 관리(E6) 샘플 크루와 크루장이 공지를 쓰거나 고친 크루는 그 공지로
+    let notices = SampleCrewManageStore.shared.notices(scheduleID: scheduleId)
+      ?? SampleCrewMemberFixture.notices(scheduleID: scheduleId)
     let start = min(cursor ?? 0, notices.count)
     let end = min(start + Self.pageSize, notices.count)
     let hasNext = end < notices.count
@@ -28,15 +30,33 @@ final class SampleCrewNoticeUsecase: CrewNoticeUsecasable, @unchecked Sendable {
 
   private static let pageSize = 10
 
+  /// 서버처럼 앞뒤 공백을 지운 1~500자만 받는다.
   func createNotice(scheduleId: Int, content: String) async throws -> CrewScheduleNotice {
-    throw SampleUnavailableError(function: "createNotice")
+    try await Task.sleep(for: .milliseconds(300))
+    return SampleCrewManageStore.shared.createNotice(
+      scheduleID: scheduleId,
+      content: content.trimmingCharacters(in: .whitespacesAndNewlines),
+      fallback: SampleCrewMemberFixture.notices(scheduleID: scheduleId)
+    )
   }
 
+  /// 자동 공지는 고칠 수 없다 (400).
   func updateNotice(scheduleId: Int, noticeId: Int, content: String) async throws -> CrewScheduleNotice {
-    throw SampleUnavailableError(function: "updateNotice")
+    try await Task.sleep(for: .milliseconds(300))
+    return try SampleCrewManageStore.shared.updateNotice(
+      scheduleID: scheduleId,
+      noticeID: noticeId,
+      content: content.trimmingCharacters(in: .whitespacesAndNewlines),
+      fallback: SampleCrewMemberFixture.notices(scheduleID: scheduleId)
+    )
   }
 
   func deleteNotice(scheduleId: Int, noticeId: Int) async throws {
-    throw SampleUnavailableError(function: "deleteNotice")
+    try await Task.sleep(for: .milliseconds(300))
+    SampleCrewManageStore.shared.deleteNotice(
+      scheduleID: scheduleId,
+      noticeID: noticeId,
+      fallback: SampleCrewMemberFixture.notices(scheduleID: scheduleId)
+    )
   }
 }

@@ -223,6 +223,34 @@ extension SampleCatalogEntry {
         )
       ]
     ),
+    (
+      "보고서 섹션, 크루원 보고서 제출 (C5, C5-1, B1-8, C6)",
+      [
+        SampleCatalogEntry(id: "report.before", title: "C5 임장 완료, 보고서 내기 전", destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewReportSectionFixture.beforeSubmitID))))),
+        SampleCatalogEntry(id: "report.after", title: "C5-1 보고서 낸 뒤", destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewReportSectionFixture.afterSubmitID))))),
+        SampleCatalogEntry(id: "report.guest", title: "B1-8 임장 완료, 참가하지 않음", destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewReportSectionFixture.guestID))))),
+        SampleCatalogEntry(id: "report.submit", title: "C6 보고서 제출", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.beforeSubmitID))))),
+        SampleCatalogEntry(id: "report.submitExists", title: "C6 이미 낸 대상", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.submitExistsID))))),
+        SampleCatalogEntry(id: "report.submitNotPDF", title: "C6 PDF 아님", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.submitNotPDFID))))),
+        SampleCatalogEntry(id: "report.submitTarget", title: "C6 대상 오류", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.submitTargetInvalidID)))))
+      ]
+    ),
+    (
+      "모집 관리 (E6)",
+      [
+        manage("e6.recruiting", "E6-1 모집중 (결제 대기, 공지 1)", .crewManage(scheduleID: SampleCrewManageFixture.recruitingID)),
+        manage("e6.success", "E6-2 성사, 임장 D-day (임장 완료 처리)", .crewManage(scheduleID: SampleCrewManageFixture.successID)),
+        manage("e6.cancelled", "E6-8 크루장 취소 (전액 환불)", .crewManage(scheduleID: SampleCrewManageFixture.cancelledID)),
+        manage("e6.failed", "E6-8 미성사", .crewManage(scheduleID: SampleCrewManageFixture.failedID)),
+        manage("e6.upcoming", "E6-1 모집예정 (글 수정 전체 항목)", .crewManage(scheduleID: SampleCrewManageFixture.upcomingID)),
+        manage("e6.locked", "E6-3 임장 내일 (수정 잠금 팝업)", .crewManage(scheduleID: SampleCrewManageFixture.lockedID)),
+        manage("e6.members", "E6-5 크루원 전체", .crewManageMembers(scheduleID: SampleCrewManageFixture.recruitingID)),
+        manage("e6.notice", "E6-4 크루장 공지 작성", .crewNoticeWrite(scheduleID: SampleCrewManageFixture.recruitingID)),
+        manage("e6.edit", "E6-6 모집 글 수정 (모집 중)", .crewPostEdit(scheduleID: SampleCrewManageFixture.recruitingID)),
+        manage("e6.editUpcoming", "E6-6 모집 글 수정 (모집예정, 전체 항목. 제목에 '겹침' 이면 409)", .crewPostEdit(scheduleID: SampleCrewManageFixture.upcomingID)),
+        manage("e6.editLocked", "E6-6 모집 글 수정 (임장 내일: 저장하면 잠금 팝업)", .crewPostEdit(scheduleID: SampleCrewManageFixture.lockedID))
+      ]
+    ),
     ("크루장 · 크루원 보고서 (C7, C8, C8-1, C8-3)", crewReportEntries)
   ]
 
@@ -288,5 +316,9 @@ extension SampleCatalogEntry {
 
   static func entry(id: String) -> SampleCatalogEntry? {
     sections.flatMap(\.entries).first { $0.id == id }
+  }
+
+  private static func manage(_ id: String, _ title: String, _ route: ReportRoute.Route) -> SampleCatalogEntry {
+    SampleCatalogEntry(id: id, title: title, destination: .route(.report(ReportRoute(route: route))))
   }
 }

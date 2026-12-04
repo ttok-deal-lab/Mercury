@@ -40,7 +40,9 @@ enum CrewButtonSizeType {
   var font: MercuryFont {
     switch self {
     case .large, .medium: .bodyLargeBold
-    case .regular, .small: .bodySmallMedium
+    case .regular: .bodySmallMedium
+    // 피그마의 카드·배너 안 작은 버튼은 15 Regular (D3, D4)
+    case .small: .bodySmallRegular
     case .mini: .bodyMiniMedium
     }
   }

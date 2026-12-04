@@ -23,8 +23,8 @@ final class SampleCrewReportStore: @unchecked Sendable {
 
   // MARK: - 보고서
 
-  func leaderReport(id: Int) throws -> CrewLeaderReport {
-    guard let base = SampleCrewReportFixture.leaderReport(id: id) else {
+  func leaderReport(scheduleID: Int, id: Int) throws -> CrewLeaderReport {
+    guard let base = Self.baseLeaderReport(scheduleID: scheduleID, id: id) else {
       throw SampleUnavailableError(function: "fetchLeaderReport(\(id))")
     }
     return CrewLeaderReport(
@@ -41,7 +41,7 @@ final class SampleCrewReportStore: @unchecked Sendable {
       price: base.price,
       memberPrice: base.memberPrice,
       applicablePrice: base.applicablePrice,
-      isPurchased: purchasedIDs.contains(id),
+      isPurchased: purchasedIDs.contains(id) || base.isPurchased,
       isLiked: likedIDs.contains(id),
       createdAt: base.createdAt,
       pageCount: base.pageCount,
@@ -52,20 +52,16 @@ final class SampleCrewReportStore: @unchecked Sendable {
     )
   }
 
-  func joinedLeaderReports() throws -> [CrewLeaderReport] {
-    try SampleCrewReportFixture.joinedLeaderReportIDs.map { try leaderReport(id: $0) }
-  }
-
   /// 미리보기는 앞 n쪽만 담은 파일. 전체는 산 보고서, 올린 크루장, 볼 수 있는 크루원 보고서만 연다.
-  func fileURL(reportID: Int, isPreview: Bool) throws -> CrewReportFileURL {
-    if let report = SampleCrewReportFixture.memberReport(id: reportID) {
+  func fileURL(scheduleID: Int, reportID: Int, isPreview: Bool) throws -> CrewReportFileURL {
+    if let report = Self.memberReport(scheduleID: scheduleID, id: reportID) {
       if reportID == SampleCrewReportFixture.lockedMemberReportID {
         throw CrewServerError(code: .reportLocked, statusCode: 403)
       }
       let url = try SampleReportPDF.fileURL(name: "sample-member-report-\(reportID)", title: report.title, pageCount: 8)
       return CrewReportFileURL(url: url, expiresAt: nil, pageCount: 8)
     }
-    let report = try leaderReport(id: reportID)
+    let report = try leaderReport(scheduleID: scheduleID, id: reportID)
     let canViewAll = report.isPurchased || report.sales != nil
     if !isPreview, !canViewAll {
       throw CrewServerError(code: .unknown, statusCode: 402)
@@ -79,8 +75,8 @@ final class SampleCrewReportStore: @unchecked Sendable {
     return CrewReportFileURL(url: url, expiresAt: nil, pageCount: pageCount)
   }
 
-  func download(reportID: Int) throws -> Data {
-    let report = try leaderReport(id: reportID)
+  func download(scheduleID: Int, reportID: Int) throws -> Data {
+    let report = try leaderReport(scheduleID: scheduleID, id: reportID)
     guard report.isPurchased || report.sales != nil else {
       throw CrewServerError(code: .unknown, statusCode: 402)
     }
@@ -88,8 +84,8 @@ final class SampleCrewReportStore: @unchecked Sendable {
   }
 
   /// 좋아요는 산 보고서만 누를 수 있어 응답은 크루원 보고서 모양(CrewReport)으로 개수만 돌려준다.
-  func setLike(reportID: Int, isOn: Bool) throws -> CrewReport {
-    let report = try leaderReport(id: reportID)
+  func setLike(scheduleID: Int, reportID: Int, isOn: Bool) throws -> CrewReport {
+    let report = try leaderReport(scheduleID: scheduleID, id: reportID)
     let wasOn = likedIDs.contains(reportID)
     if isOn != wasOn {
       if isOn { likedIDs.insert(reportID) } else { likedIDs.remove(reportID) }
@@ -120,9 +116,9 @@ final class SampleCrewReportStore: @unchecked Sendable {
   // MARK: - 구매, 결제
 
   /// 구매 요청: 결제할 주문을 만든다. 이미 결제 전 주문이 있으면 그 주문을 돌려준다.
-  func purchase(reportID: Int) async throws -> CrewReportPurchase {
+  func purchase(scheduleID: Int, reportID: Int) async throws -> CrewReportPurchase {
     try await Task.sleep(for: .milliseconds(300))
-    let report = try leaderReport(id: reportID)
+    let report = try leaderReport(scheduleID: scheduleID, id: reportID)
     if report.isPurchased {
       return CrewReportPurchase(purchaseId: 9_000 + reportID, reportId: reportID, orderId: 8_000 + reportID, price: report.applicablePrice, status: .paid, purchasedAt: Date())
     }
@@ -160,10 +156,10 @@ final class SampleCrewReportStore: @unchecked Sendable {
 
   func pay(orderID: Int, usePoint: Int?) async throws -> CrewOrder {
     try await Task.sleep(for: .milliseconds(300))
-    guard let order = order(id: orderID), let reportID = order.reportId else {
+    guard let order = order(id: orderID), let reportID = order.reportId, let scheduleID = order.crewScheduleId else {
       throw SampleUnavailableError(function: "pay(\(orderID))")
     }
-    let report = try leaderReport(id: reportID)
+    let report = try leaderReport(scheduleID: scheduleID, id: reportID)
     let paid = makeOrder(id: orderID, report: report, status: .paid, pointAmount: usePoint ?? preparedPoints[orderID] ?? 0, paidAt: Date())
     orders[orderID] = paid
     purchasedIDs.insert(reportID)
@@ -171,6 +167,19 @@ final class SampleCrewReportStore: @unchecked Sendable {
   }
 
   // MARK: - private
+
+  /// 내 샘플(역할별 보고서)에 없으면 내 크루 목록과 상세 보고서 섹션 샘플에서 찾는다 (그 카드를 눌러 들어온 경우).
+  private static func baseLeaderReport(scheduleID: Int, id: Int) -> CrewLeaderReport? {
+    SampleCrewReportFixture.leaderReport(id: id)
+      ?? SampleCrewMyReportListFixture.joinedLeaderReports.first { $0.id == id }
+      ?? SampleCrewReportSectionFixture.reportTab(scheduleID: scheduleID)?.leaderReports.first { $0.id == id }
+  }
+
+  private static func memberReport(scheduleID: Int, id: Int) -> CrewReport? {
+    SampleCrewReportFixture.memberReport(id: id)
+      ?? SampleCrewMyReportListFixture.myMemberReports.first { $0.id == id }
+      ?? SampleCrewReportSectionFixture.reportTab(scheduleID: scheduleID)?.memberReports.first { $0.id == id }
+  }
 
   private func makeOrder(id: Int, report: CrewLeaderReport, status: CrewOrderStatusType, pointAmount: Int, paidAt: Date?) -> CrewOrder {
     CrewOrder(

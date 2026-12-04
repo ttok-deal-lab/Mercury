@@ -32,71 +32,88 @@ struct CrewIntroTemplateEditView: View {
       }
 
       ScrollView(.vertical) {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: 24) {
           CrewLeaderFormSectionView(title: L10n.crewTemplateName) {
             CrewLeaderTextFieldView(text: nameBinding, placeholder: L10n.crewTemplateNamePlaceholder)
           }
 
+          // 피그마: 편집기 아래 '자동 입력 항목'(13 Regular) 과 칩은 소개 항목에 붙어 있다.
           CrewLeaderFormSectionView(title: L10n.crewLeaderApplyIntro) {
             CrewLeaderIntroEditorView(
               text: $modelData.content,
               placeholder: L10n.crewLeaderApplyIntroPlaceholder,
               maxLength: CrewIntroTemplateEditModelData.contentMaxLength,
-              height: 180
+              height: 150
             )
-          }
 
-          if !modelData.autoFillItems.isEmpty {
-            CrewLeaderFormSectionView(title: L10n.crewTemplateAutoFill) {
-              CrewFlowLayout(spacing: 8, lineSpacing: 8) {
-                ForEach(modelData.autoFillItems, id: \.self) { item in
-                  Button {
-                    modelData.insert(item)
-                  } label: {
-                    Text(item.label)
-                      .fonts(.bodyMiniMedium)
-                      .foregroundStyle(Asset.Colors.neutral.color)
-                      .padding(.horizontal, 12)
-                      .frame(height: 32)
-                      .overlay {
-                        Capsule()
-                          .stroke(Asset.Colors.gray100BorderDefault.color, lineWidth: 1)
-                      }
+            if !modelData.autoFillItems.isEmpty {
+              VStack(alignment: .leading, spacing: 10) {
+                Text(L10n.crewTemplateAutoFill)
+                  .fonts(.bodyMicroRegular)
+                  .foregroundStyle(Asset.Colors.neutralSubtler.color)
+
+                CrewFlowLayout(spacing: 8, lineSpacing: 8) {
+                  ForEach(modelData.autoFillItems, id: \.self) { item in
+                    Button {
+                      modelData.insert(item)
+                    } label: {
+                      Text(item.label)
+                        .fonts(.bodyMiniRegular)
+                        .foregroundStyle(Asset.Colors.neutral.color)
+                        .padding(.horizontal, 14)
+                        .frame(height: 34)
+                        .overlay {
+                          Capsule()
+                            .stroke(Asset.Colors.gray150.color, lineWidth: 1)
+                        }
+                    }
                   }
                 }
               }
+              .padding(.top, 9)
             }
           }
 
           CrewLeaderFormSectionView(title: L10n.crewTemplatePreview) {
             Text(modelData.preview.isEmpty ? " " : modelData.preview)
-              .fonts(.bodyMiniRegular)
+              .fonts(.bodyMediumRegular)
               .foregroundStyle(Asset.Colors.neutral.color)
-              .lineSpacing(4)
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(16)
               .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                  .stroke(Asset.Colors.gray100BorderDefault.color, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 12)
+                  .stroke(Asset.Colors.gray150.color, lineWidth: 1)
               }
           }
 
-          VStack(alignment: .leading, spacing: 4) {
-            Toggle(isOn: $modelData.isRepresentative) {
-              Text(L10n.crewTemplateMakeRepresentative)
-                .fonts(.bodySmallMedium)
-                .foregroundStyle(Asset.Colors.neutral.color)
-            }
-            .tint(Asset.Colors.primary.color)
-            .disabled(modelData.isRepresentativeLocked)
+          // 피그마: 미리보기와 대표 설정 사이 전체 폭 구분선
+          Rectangle()
+            .fill(Asset.Colors.gray150.color)
+            .frame(height: 1)
+            .padding(.horizontal, -20)
+            .padding(.bottom, -4)
 
-            Text(L10n.crewTemplateRepresentativeHelp)
-              .fonts(.bodyMicroRegular)
-              .foregroundStyle(Asset.Colors.neutralSubtler.color)
+          HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+              Text(L10n.crewTemplateMakeRepresentative)
+                .fonts(.bodyMediumRegular)
+                .foregroundStyle(Asset.Colors.neutral.color)
+              Text(L10n.crewTemplateRepresentativeHelp)
+                .fonts(.bodyMicroRegular)
+                .foregroundStyle(Asset.Colors.neutralSubtler.color)
+            }
+
+            Spacer(minLength: 0)
+
+            Toggle("", isOn: $modelData.isRepresentative)
+              .labelsHidden()
+              .tint(Asset.Colors.primary.color)
+              .disabled(modelData.isRepresentativeLocked)
           }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 20)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
       }
       .scrollDismissesKeyboard(.interactively)
 

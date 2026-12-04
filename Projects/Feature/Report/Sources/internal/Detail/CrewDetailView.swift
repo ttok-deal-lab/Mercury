@@ -238,7 +238,17 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
 
     CrewDetailDividerView()
     anchor(.report)
-    CrewDetailReportSectionView()
+    CrewDetailReportSectionView(
+      schedule: schedule,
+      reportTab: modelData.reportTab,
+      // 크루장 보고서(C7, C7-1, C7-2, C8)와 크루원 보고서 보기(C8-3)는 US-016 화면이다.
+      onOpenLeaderReport: { report in
+        coordinator.push(.report(ReportRoute(route: .crewLeaderReport(scheduleID: report.crewScheduleId, reportID: report.id))))
+      },
+      onOpenMemberReport: { reportID in
+        coordinator.push(.report(ReportRoute(route: .crewMemberReport(scheduleID: modelData.scheduleID, reportID: reportID))))
+      }
+    )
 
     CrewDetailDividerView()
     anchor(.comment)
@@ -322,8 +332,8 @@ struct CrewDetailView<LocationPicker: LocationPickerMapViewable>: View {
     case .writeReview, .editReview:
       openReview()
     case .submitReport:
-      // 보고서 제출(C6) 화면이 생기면 연결한다.
-      break
+      // 제출하고 돌아오면 상세를 다시 받아 내 보고서와 리뷰 버튼으로 바뀐다 (C5-1).
+      coordinator.push(.report(ReportRoute(route: .crewReportSubmit(scheduleID: modelData.scheduleID))))
     case .none, .seatFull, .recruitClosed, .blocked:
       break
     }

@@ -18,6 +18,8 @@ struct CrewSeatBarView: View {
   /// 모집이 끝난 크루는 회색으로 꽉 채운다.
   var isClosed: Bool = false
   var width: CGFloat = 48
+  /// 크루장 센터·운영 중 카드는 6 (피그마 D3-1, D4)
+  var height: CGFloat = 4
 
   private var fillColor: Color {
     if isClosed { return Asset.Colors.neutralSubtle.color }
@@ -27,7 +29,7 @@ struct CrewSeatBarView: View {
   var body: some View {
     Capsule()
       .fill(Asset.Colors.neutralWeak.color)
-      .frame(width: width, height: 4)
+      .frame(width: width, height: height)
       .overlay(alignment: .leading) {
         if let filledRatio {
           Capsule()

@@ -26,40 +26,6 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   /// 목록이 짧아도 다음 페이지 로드를 확인할 수 있게 작게 잡는다.
   private let pageSize = 5
   
-  func createSchedule(_ request: CrewScheduleCreateRequest) async throws -> CrewSchedule {
-    try await Task.sleep(for: .milliseconds(300))
-    let schedule = CrewSchedule(
-      id: 100 + mySchedules.count,
-      crewLeaderUserId: 0,
-      title: request.title,
-      description: request.description,
-      status: .draft,
-      province: request.province,
-      city: request.city,
-      district: request.district,
-      meetingStartAt: request.startAt,
-      meetingEndAt: request.endAt,
-      maxParticipants: request.maxParticipants,
-      currentParticipants: 0,
-      requiredParticipants: (request.maxParticipants + 1) / 2,
-      cost: request.cost,
-      recruitEndAt: request.recruitEndAt,
-      propertyIds: request.propertyIds,
-      meetingPlace: request.meetingPlace,
-      operationNotice: request.operationNotice
-    )
-    mySchedules.insert(schedule, at: 0)
-    return schedule
-  }
-  
-  func updateProperties(scheduleId: Int, propertyIds: [Int]) async throws -> CrewSchedule {
-    try await fetchSchedule(id: scheduleId)
-  }
-  
-  func publish(scheduleId: Int) async throws -> CrewSchedule {
-    try await fetchSchedule(id: scheduleId)
-  }
-  
   func searchSchedules(condition: CrewScheduleSearchCondition, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
     let matched = sorted(filtered(condition), by: condition.order ?? (condition.keyword == nil ? .recruitEndAsc : .relevance))
     let offset = cursor ?? 0
@@ -73,10 +39,6 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     )
   }
   
-  func fetchMySchedules(cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
-    CrewCursorPage(items: mySchedules, hasNext: false, cursor: nil)
-  }
-  
   func fetchMyMatches(cursor: Int?) async throws -> CrewCursorPage<CrewMatch> {
     let match = CrewMatch(id: 1, crewScheduleId: 102, crewLeaderUserId: 9, participantCount: 1, status: .confirmed)
     return CrewCursorPage(items: [match], hasNext: false, cursor: nil)
@@ -87,12 +49,17 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
   }
   
   func fetchSchedule(id: Int) async throws -> CrewSchedule {
+    // 모집 관리(E6) 샘플 크루와 크루장이 모집 관리에서 고치거나 취소, 완료한 크루
+    if let schedule = SampleCrewManageStore.shared.schedule(id: id) {
+      return schedule
+    }
     // 임장이 끝난 크루(크루장 프로필 B2-1, 리뷰 C9)는 따로 둔 샘플에서 찾는다.
     if let schedule = SampleCrewCompletedFixture.schedule(id: id) {
       return schedule
     }
     if let schedule = SampleCrewMemberFixture.schedule(id: id)
       ?? SampleCrewJoinFixture.schedule(id: id)
+      ?? SampleCrewReportSectionFixture.schedule(id: id)
       ?? SampleCrewDetailFixture.schedule(id: id) {
       return applyingOpenAlarm(schedule)
     }

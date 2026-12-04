@@ -40,8 +40,8 @@ extension UserNotification {
       default: return .crewLeaderApply
       }
     case .leaderCrew(let scheduleID):
-      // 연결 대기: 크루장 알림은 모집 관리 (E6-1, US-029)
-      return .crewDetail(scheduleID: scheduleID)
+      // 크루장 알림(참가 확정, 취소, 성사, 미성사, 임장 D-1)은 모집 관리 (E6-1)
+      return .crewManage(scheduleID: scheduleID)
     }
   }
 }

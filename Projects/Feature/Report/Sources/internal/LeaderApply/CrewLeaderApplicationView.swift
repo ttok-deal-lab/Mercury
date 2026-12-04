@@ -38,7 +38,8 @@ struct CrewLeaderApplicationView: View {
             rows(info)
           }
           .padding(.horizontal, 20)
-          .padding(.vertical, 20)
+          .padding(.top, 16)
+          .padding(.bottom, 20)
         }
       } else {
         Spacer(minLength: 0)
@@ -57,22 +58,24 @@ struct CrewLeaderApplicationView: View {
 
   /// 심사 중 안내 (D2-1 위쪽 상자)
   private func pendingBox() -> some View {
-    HStack(alignment: .top, spacing: 8) {
-      Asset.Images.clock.image
-        .resizable()
-        .frame(width: 16, height: 16)
-        .padding(.top, 2)
+    HStack(alignment: .top, spacing: 11) {
+      // 피그마: 선 시계 아이콘 12pt (#aeb7bc)
+      Image(systemName: "clock")
+        .font(.system(size: 12))
+        .foregroundStyle(Asset.Colors.neutralSubtle.color)
+        .padding(.top, 4)
 
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: 4) {
         Text(L10n.crewLeaderApplicationPending)
         Text(L10n.crewLeaderBannerPendingDesc)
       }
-      .fonts(.bodyMicroRegular)
-      .foregroundStyle(Asset.Colors.neutralSubtle.color)
+      .fonts(.bodyMiniRegular)
+      .foregroundStyle(Asset.Colors.neutralSubtler.color)
 
       Spacer(minLength: 0)
     }
-    .padding(16)
+    .padding(.horizontal, 19)
+    .padding(.vertical, 12)
     .background(Asset.Colors.neutralLight.color)
     .clipShape(RoundedRectangle(cornerRadius: 8))
   }
@@ -88,11 +91,11 @@ struct CrewLeaderApplicationView: View {
             ForEach(info.links, id: \.self) { link in
               HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(link.name)
-                  .fonts(.bodyMiniMedium)
+                  .fonts(.bodyMediumRegular)
                   .foregroundStyle(Asset.Colors.neutral.color)
                 Text(link.url)
-                  .fonts(.bodyMiniRegular)
-                  .foregroundStyle(Asset.Colors.neutralSubtler.color)
+                  .fonts(.bodyMediumRegular)
+                  .foregroundStyle(Asset.Colors.neutral.color)
                   .lineLimit(1)
                   .truncationMode(.middle)
               }
@@ -110,11 +113,11 @@ struct CrewLeaderApplicationView: View {
       if let appliedAt = info.appliedAt {
         HStack(spacing: 10) {
           Text(L10n.crewLeaderApplicationDate)
-            .foregroundStyle(Asset.Colors.neutralSubtler.color)
+            .foregroundStyle(Asset.Colors.neutral.color)
           Text(CrewFormat.shortDate(appliedAt))
-            .foregroundStyle(Asset.Colors.neutralSubtle.color)
+            .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
-        .fonts(.bodyMicroRegular)
+        .fonts(.bodyMiniRegular)
       }
     }
   }
@@ -125,16 +128,15 @@ struct CrewLeaderApplicationView: View {
     if let value, !value.isEmpty {
       labeled(label) {
         Text(value)
-          .fonts(.bodySmallRegular)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutral.color)
-          .lineSpacing(4)
           .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
 
   private func labeled<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 10) {
       Text(label)
         .fonts(.bodyMiniBold)
         .foregroundStyle(Asset.Colors.neutral.color)

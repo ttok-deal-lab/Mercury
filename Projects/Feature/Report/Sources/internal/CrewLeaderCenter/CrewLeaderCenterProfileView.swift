@@ -57,7 +57,7 @@ struct CrewLeaderCenterProfileView: View {
           .padding(12)
           .background(Asset.Colors.neutralMuted.color)
       }
-      .frame(width: 48, height: 48)
+      .frame(width: 56, height: 56)
       .clipShape(Circle())
 
       VStack(alignment: .leading, spacing: 4) {
@@ -68,10 +68,10 @@ struct CrewLeaderCenterProfileView: View {
 
         HStack(spacing: 10) {
           Text(ratingText)
-            .fonts(.bodyMicroMedium)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutral.color)
           Text(L10n.reportLeaderCenterActiveCount(activeCount))
-            .fonts(.bodyMicroRegular)
+            .fonts(.bodyMiniRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
         }
         .lineLimit(1)

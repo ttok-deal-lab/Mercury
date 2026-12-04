@@ -14,23 +14,26 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   static let shared = SampleCrewReportUsecase()
 
   func fetchReportTab(scheduleId: Int) async throws -> CrewReportTab {
-    throw SampleUnavailableError(function: "fetchReportTab")
+    guard let tab = SampleCrewReportSectionFixture.reportTab(scheduleID: scheduleId) else {
+      throw SampleUnavailableError(function: "fetchReportTab")
+    }
+    return tab
   }
 
   func fetchLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewLeaderReport {
-    try SampleCrewReportStore.shared.leaderReport(id: reportId)
+    try SampleCrewReportStore.shared.leaderReport(scheduleID: scheduleId, id: reportId)
   }
 
   func fetchPreviewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
-    try SampleCrewReportStore.shared.fileURL(reportID: reportId, isPreview: true)
+    try SampleCrewReportStore.shared.fileURL(scheduleID: scheduleId, reportID: reportId, isPreview: true)
   }
 
   func fetchViewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
-    try SampleCrewReportStore.shared.fileURL(reportID: reportId, isPreview: false)
+    try SampleCrewReportStore.shared.fileURL(scheduleID: scheduleId, reportID: reportId, isPreview: false)
   }
 
   func downloadReport(scheduleId: Int, reportId: Int) async throws -> Data {
-    try SampleCrewReportStore.shared.download(reportID: reportId)
+    try SampleCrewReportStore.shared.download(scheduleID: scheduleId, reportID: reportId)
   }
 
   func fetchLeaderReports(salesId: Int) async throws -> [CrewLeaderReport] {
@@ -38,15 +41,18 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func fetchMyMemberReports(cursor: Int?) async throws -> CrewCursorPage<CrewReport> {
-    SampleAccountFixture.page(SampleCrewReportFixture.myMemberReports, cursor: cursor)
+    try await Task.sleep(for: .milliseconds(300))
+    return CrewCursorPage(items: SampleCrewMyReportListFixture.myMemberReports, hasNext: false, cursor: nil)
   }
 
   func fetchJoinedLeaderReports(cursor: Int?) async throws -> CrewCursorPage<CrewLeaderReport> {
-    SampleAccountFixture.page(try SampleCrewReportStore.shared.joinedLeaderReports(), cursor: cursor)
+    try await Task.sleep(for: .milliseconds(300))
+    return CrewCursorPage(items: SampleCrewMyReportListFixture.joinedLeaderReports, hasNext: false, cursor: nil)
   }
 
   func uploadMemberReport(_ request: CrewMemberReportUploadRequest) async throws -> CrewReport {
-    throw SampleUnavailableError(function: "uploadMemberReport")
+    try await Task.sleep(for: .milliseconds(400))
+    return try SampleCrewReportSectionFixture.upload(request)
   }
 
   func uploadLeaderReport(_ request: CrewLeaderReportUploadRequest) async throws -> CrewReport {
@@ -54,10 +60,10 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func setLike(scheduleId: Int, reportId: Int, isOn: Bool) async throws -> CrewReport {
-    try SampleCrewReportStore.shared.setLike(reportID: reportId, isOn: isOn)
+    try SampleCrewReportStore.shared.setLike(scheduleID: scheduleId, reportID: reportId, isOn: isOn)
   }
 
   func purchaseLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewReportPurchase {
-    try await SampleCrewReportStore.shared.purchase(reportID: reportId)
+    try await SampleCrewReportStore.shared.purchase(scheduleID: scheduleId, reportID: reportId)
   }
 }

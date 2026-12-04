@@ -43,7 +43,7 @@ struct CrewLeaderSettlementView: View {
 
             pointInfo()
               .padding(.horizontal, 20)
-              .padding(.top, 12)
+              .padding(.top, 16)
               .padding(.bottom, 24)
 
             Rectangle()
@@ -74,8 +74,10 @@ struct CrewLeaderSettlementView: View {
         Task { await modelData.move(by: -1) }
       } label: {
         Asset.Images.arrowLeftNoShaft.image
+          .renderingMode(.template)
           .resizable()
           .frame(width: 20, height: 20)
+          .foregroundStyle(Asset.Colors.neutralSubtler.color)
       }
 
       Spacer()
@@ -90,9 +92,10 @@ struct CrewLeaderSettlementView: View {
         Task { await modelData.move(by: 1) }
       } label: {
         Asset.Images.arrowRightNoShaft.image
+          .renderingMode(.template)
           .resizable()
           .frame(width: 20, height: 20)
-          .opacity(modelData.canGoNext ? 1 : 0.3)
+          .foregroundStyle(modelData.canGoNext ? Asset.Colors.neutralSubtler.color : Asset.Colors.neutralSubtle.color)
       }
       .disabled(!modelData.canGoNext)
     }
@@ -102,7 +105,7 @@ struct CrewLeaderSettlementView: View {
     VStack(spacing: .zero) {
       HStack {
         Text(L10n.crewSettlementExpected)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodySmallRegular)
           .foregroundStyle(Asset.Colors.neutralSubtler.color)
         Spacer()
         Text(CrewFormat.won(settlement.expectedPayoutAmount))
@@ -113,10 +116,10 @@ struct CrewLeaderSettlementView: View {
 
       VStack(spacing: 12) {
         if let from = settlement.payoutDateFrom, let to = settlement.payoutDateTo {
-          CrewInfoRowView(label: L10n.crewSettlementDate, value: L10n.crewFormatRange(CrewFormat.shortDate(from), CrewFormat.shortDate(to)))
+          summaryRow(L10n.crewSettlementDate, L10n.crewFormatRange(CrewFormat.shortDate(from), CrewFormat.shortDate(to)))
         }
-        CrewInfoRowView(label: L10n.reportCrewListFee, value: CrewFormat.won(settlement.participationPayoutAmount))
-        CrewInfoRowView(label: L10n.crewSettlementReportSales, value: CrewFormat.won(settlement.reportSalesPayoutAmount))
+        summaryRow(L10n.reportCrewListFee, CrewFormat.won(settlement.participationPayoutAmount))
+        summaryRow(L10n.crewSettlementReportSales, CrewFormat.won(settlement.reportSalesPayoutAmount))
       }
       .padding(16)
       .background(Asset.Colors.neutralLight.color)
@@ -124,22 +127,30 @@ struct CrewLeaderSettlementView: View {
     .clipShape(RoundedRectangle(cornerRadius: 8))
     .overlay {
       RoundedRectangle(cornerRadius: 8)
-        .stroke(Asset.Colors.neutralWeak.color, lineWidth: 1)
+        .stroke(Asset.Colors.gray150.color, lineWidth: 1)
     }
+  }
+
+  /// 요약 상자 아래쪽 줄: 이름과 값 모두 15 Regular #6e777c (피그마 D8)
+  private func summaryRow(_ label: String, _ value: String) -> some View {
+    HStack {
+      Text(label)
+      Spacer()
+      Text(value)
+    }
+    .fonts(.bodySmallRegular)
+    .foregroundStyle(Asset.Colors.neutralSubtler.color)
   }
 
   private func pointInfo() -> some View {
     HStack(spacing: 8) {
-      Text("P")
-        .fonts(.captionLargeMedium)
+      // 피그마: 12pt 선 ⓟ 아이콘 (#aeb7bc)
+      Image(systemName: "p.circle")
+        .font(.system(size: 12))
         .foregroundStyle(Asset.Colors.neutralSubtle.color)
-        .frame(width: 16, height: 16)
-        .overlay {
-          Circle().stroke(Asset.Colors.neutralSubtle.color, lineWidth: 1)
-        }
       Text(L10n.crewSettlementPointInfo)
-        .fonts(.bodyMicroRegular)
-        .foregroundStyle(Asset.Colors.neutralSubtle.color)
+        .fonts(.bodyMiniRegular)
+        .foregroundStyle(Asset.Colors.neutralSubtler.color)
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 16)
@@ -150,7 +161,7 @@ struct CrewLeaderSettlementView: View {
 
   @ViewBuilder
   private func items(_ settlement: CrewLeaderSettlement) -> some View {
-    VStack(alignment: .leading, spacing: 20) {
+    VStack(alignment: .leading, spacing: 24) {
       Text(L10n.crewSettlementItems(settlement.items.count))
         .fonts(.titleMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
@@ -164,24 +175,24 @@ struct CrewLeaderSettlementView: View {
       }
 
       ForEach(Array(settlement.items.enumerated()), id: \.offset) { _, item in
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 11) {
           HStack(spacing: 6) {
             CrewStatusLabelView(
               title: item.productType == .reportPurchase ? L10n.crewSettlementReportSales : L10n.reportCrewListFee,
               tone: item.productType == .reportPurchase ? .neutral : .primary
             )
             Text(item.title)
-              .fonts(.bodySmallMedium)
+              .fonts(.bodyMediumRegular)
               .foregroundStyle(Asset.Colors.neutral.color)
               .lineLimit(1)
           }
 
           HStack(spacing: 10) {
             Text(L10n.crewSettlementPaid(CrewFormat.won(item.paidAmount)))
-              .fonts(.bodyMicroMedium)
+              .fonts(.bodyMiniRegular)
               .foregroundStyle(Asset.Colors.neutral.color)
             Text(L10n.crewSettlementFee(CrewFormat.won(item.feeAmount)))
-              .fonts(.bodyMicroRegular)
+              .fonts(.bodyMiniRegular)
               .foregroundStyle(Asset.Colors.neutralSubtler.color)
             Spacer(minLength: 0)
             Text(CrewFormat.won(item.payoutAmount))

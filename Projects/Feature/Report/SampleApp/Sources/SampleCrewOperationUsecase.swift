@@ -185,6 +185,14 @@ final class SampleCrewOperationUsecase: CrewOperationUsecasable, @unchecked Send
 
   func updateSchedule(scheduleId: Int, draft: CrewScheduleDraft, scope: CrewScheduleEditScopeType) async throws -> CrewSchedule {
     try checkConflict(draft, excluding: scheduleId)
+    // 게시한 크루의 모집 글 수정 (E6-6): 크루원 수와 상태는 그대로 두고 고친 항목만 바꾼다.
+    let mine = mySchedules.firstIndex(where: { $0.id == scheduleId })
+    if let updated = try SampleCrewManageStore.shared.update(
+      scheduleID: scheduleId, draft: draft, scope: scope, base: mine.map { mySchedules[$0] }
+    ) {
+      if let mine { mySchedules[mine] = updated }
+      return updated
+    }
     guard let index = mySchedules.firstIndex(where: { $0.id == scheduleId }) else { throw URLError(.fileDoesNotExist) }
     let schedule = Self.draftSchedule(id: scheduleId, draft: draft, status: mySchedules[index].status)
     mySchedules[index] = schedule
@@ -216,11 +224,16 @@ final class SampleCrewOperationUsecase: CrewOperationUsecasable, @unchecked Send
   }
 
   func cancelSchedule(scheduleId: Int, reason: String?) async throws {
-    throw SampleUnavailableError(function: "cancelSchedule")
+    let mine = mySchedules.firstIndex(where: { $0.id == scheduleId })
+    let cancelled = try SampleCrewManageStore.shared.cancel(scheduleID: scheduleId, base: mine.map { mySchedules[$0] })
+    // 크루장 센터 '취소' 칩과 건수에도 바로 보이게 한다.
+    if let mine { mySchedules[mine] = cancelled }
   }
 
   func completeSchedule(scheduleId: Int) async throws {
-    throw SampleUnavailableError(function: "completeSchedule")
+    let mine = mySchedules.firstIndex(where: { $0.id == scheduleId })
+    let completed = try SampleCrewManageStore.shared.complete(scheduleID: scheduleId, base: mine.map { mySchedules[$0] })
+    if let mine { mySchedules[mine] = completed }
   }
 
   func fetchMySchedules(tab: CrewLeaderScheduleTabType?, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
@@ -247,6 +260,11 @@ final class SampleCrewOperationUsecase: CrewOperationUsecasable, @unchecked Send
   }
 
   func fetchCrewMembers(scheduleId: Int, filter: CrewLeaderMatchFilterType?) async throws -> CrewLeaderScheduleMatches {
-    throw SampleUnavailableError(function: "fetchCrewMembers")
+    try await Task.sleep(for: .milliseconds(200))
+    return SampleCrewManageStore.shared.members(
+      scheduleID: scheduleId,
+      filter: filter,
+      base: mySchedules.first { $0.id == scheduleId }
+    )
   }
 }

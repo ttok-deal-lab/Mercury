@@ -29,8 +29,9 @@ struct CrewDetailLeaderSectionView: View {
 
       if let intro, !intro.isEmpty {
         Text(intro)
+          // fonts 가 안쪽에서 줄 간격을 정하므로 그보다 안쪽에 둬야 피그마 줄 간격 24 가 된다.
+          .lineSpacing(7)
           .fonts(.bodyMiniRegular)
-          .lineSpacing(6)
           .foregroundStyle(Asset.Colors.neutral.color)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.top, leader == nil ? 0 : 20)

@@ -60,7 +60,6 @@ struct CrewLeaderCenterView: View {
               push(.crewLeaderProfile(leaderUserID: userID, opensReviews: true))
             }
           }
-          .padding(.vertical, 8)
 
           divider()
 
@@ -73,7 +72,6 @@ struct CrewLeaderCenterView: View {
           push(.crewCreate(scheduleID: nil))
         }
       }
-      .padding(.top, 8)
     }
     .background(Asset.Colors.neutralWhite.color)
     .navigationBarBackButtonHidden()
@@ -115,7 +113,7 @@ struct CrewLeaderCenterView: View {
 
   @ViewBuilder
   private func myCrewSection() -> some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 21) {
       Text(L10n.crewLeaderCenterMyCrews)
         .fonts(.titleMediumBold)
         .foregroundStyle(Asset.Colors.neutral.color)
@@ -127,7 +125,8 @@ struct CrewLeaderCenterView: View {
             ReportCrewFilterChipView(
               title: [filter.title, modelData.count(for: filter).map(String.init)].compactMap { $0 }.joined(separator: " "),
               isSelected: modelData.selectedFilter == filter,
-              showsChevron: false
+              showsChevron: false,
+              titleFont: .bodyMiniRegular
             ) {
               Task { await modelData.select(filter) }
             }
@@ -147,9 +146,10 @@ struct CrewLeaderCenterView: View {
       }
     }
     .padding(.top, 24)
-    .padding(.bottom, 16)
+    // 피그마: 칩과 첫 카드 사이 4
+    .padding(.bottom, 4)
 
-    // 모집 관리(E6) 화면이 생기면 카드에서 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
+    // 작성 중은 이어서 작성, 임장 완료는 크루장 보고서(없으면 등록 E7), 그 밖은 모집 관리(E6-1, E6-2, E6-8)로 간다.
     ForEach(modelData.items) { item in
       Group {
         if item.status == .draft {
@@ -171,7 +171,15 @@ struct CrewLeaderCenterView: View {
             }
         } else {
           Button {
-            push(.crewDetail(scheduleID: item.id))
+            if item.status == .completed {
+              Task {
+                // 보고서를 이미 올렸으면 크루의 보고서 탭, 아직이면 등록(E7)
+                let hasReport = await modelData.hasLeaderReport(scheduleID: item.id)
+                push(hasReport ? .crewDetailReport(scheduleID: item.id) : .crewLeaderReportRegister(scheduleID: item.id))
+              }
+            } else {
+              push(.crewManage(scheduleID: item.id))
+            }
           } label: {
             ReportCrewItemView(item: item, footer: .crewMember)
           }

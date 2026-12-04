@@ -89,7 +89,7 @@ struct CrewMemberReportView: View {
 
       Spacer(minLength: 0)
 
-      CrewStatusLabelView(title: report.visibility.viewerTitle, tone: .neutral)
+      CrewStatusLabelView(title: report.visibility.title, tone: .neutral)
     }
     .padding(.horizontal, 20)
     .padding(.vertical, 12)

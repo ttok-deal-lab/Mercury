@@ -21,14 +21,14 @@ struct CrewLeaderIntroEditorView: View {
     ZStack(alignment: .topLeading) {
       if text.isEmpty {
         Text(placeholder)
-          .fonts(.bodySmallMedium)
+          .fonts(.bodyMediumRegular)
           .foregroundStyle(Asset.Colors.neutralSubtle.color)
           .padding(.horizontal, 16)
           .padding(.vertical, 14)
       }
       
       TextEditor(text: $text)
-        .fonts(.bodySmallMedium)
+        .fonts(.bodyMediumRegular)
         .foregroundStyle(Asset.Colors.neutral.color)
         .scrollContentBackground(.hidden)
         .padding(.horizontal, 11)
@@ -40,7 +40,7 @@ struct CrewLeaderIntroEditorView: View {
         // 숫자에 쉼표를 넣지 않는다 (피그마 86/1000).
         Text(verbatim: "\(text.count)/\(maxLength)")
           .fonts(.bodyMicroRegular)
-          .foregroundStyle(Asset.Colors.neutralMuted.color)
+          .foregroundStyle(Asset.Colors.neutralSubtle.color)
           .monospacedDigit()
           .padding(.trailing, 16)
           .padding(.bottom, 12)
@@ -48,7 +48,7 @@ struct CrewLeaderIntroEditorView: View {
     }
     .frame(height: height)
     .background(Asset.Colors.neutralLight.color)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
+    .clipShape(RoundedRectangle(cornerRadius: 12))
     .onChange(of: text) { _, newValue in
       if let maxLength, newValue.count > maxLength {
         text = String(newValue.prefix(maxLength))

@@ -36,7 +36,7 @@ enum SampleNotificationFixture {
       item(7, .crewScheduleCancelledByOperator, "운영 사정으로 크루가 취소됐어요", "흑석 재개발 구역 임장\u{00A0}\u{00A0}\u{00A0}25,000원(100%) 환불", "/my-crews/cancelled", read: true, date(9, 30)),
       item(8, .crewRewardGranted, "리워드 2,000P가 적립됐어요", "신림 소형 아파트와 빌라 임장", "/points", read: true, date(9, 30)),
       item(9, .crewLeaderApproved, "크루장 신청이 승인됐어요", "이제 크루를 만들 수 있어요.", "/crew-leaders/me", read: true, date(9, 20)),
-      item(10, .crewMatchApplied, "크루원이 참가를 확정했어요", "봉천역 소형 아파트 퇴근길 임장\u{00A0}\u{00A0}\u{00A0}크루원 5/10명", "/crew-leader/crews/9010", read: true, date(9, 18)),
+      item(10, .crewMatchApplied, "크루원이 참가를 확정했어요", "봉천동 아파트 3곳 같이 임장해요\u{00A0}\u{00A0}\u{00A0}크루원 5/10명", "/crew-leader/crews/9601", read: true, date(9, 18)),
       item(11, .crewComment, "새 댓글이 달렸어요", "봉천역 소형 아파트 퇴근길 임장", "/crews/9010/comments", read: true, date(9, 15)),
       item(12, .favoriteSales, "관심 매물의 매각기일이 다가와요", "봉천 두산아파트 104동\u{00A0}\u{00A0}\u{00A0}매각 10.30(금)", nil, read: true, date(9, 12)),
       item(13, .pointExpiring, "포인트가 곧 소멸돼요", "1,000P가 12.01(화)에 소멸돼요.", "/points", read: true, date(9, 10)),
