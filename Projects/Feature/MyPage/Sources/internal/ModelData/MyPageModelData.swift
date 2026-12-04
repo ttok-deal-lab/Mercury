@@ -72,8 +72,7 @@ final class MyPageModelData {
     await summary
   }
 
-  /// 크루장 센터 행의 이동 화면. 크루장 → 센터(D4), 반려 → 신청 폼(D2), 그 밖(미신청, 등록 취소, 심사 중) → 신청 안내(D1).
-  /// 심사 중의 신청 내용 화면(D2-1)은 크루장 신청 story 에서 연결한다.
+  /// 크루장 센터 행의 이동 화면. 크루장 → 센터(D4), 반려 → 신청 폼(D2), 심사 중 → 신청 내용(D2-1), 그 밖(미신청, 등록 취소 등) → 신청 안내(D1).
   func crewLeaderCenterRoute() async throws -> ReportRoute.Route {
     if !hasLoadedCrewLeader {
       try await loadCrewLeader()
