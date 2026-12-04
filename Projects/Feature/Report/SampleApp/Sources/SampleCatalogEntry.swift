@@ -222,6 +222,18 @@ extension SampleCatalogEntry {
           destination: .route(.report(ReportRoute(route: .crewReviewEdit(scheduleID: SampleCrewCompletedFixture.reviewHiddenID, reviewID: 8_413))))
         )
       ]
+    ),
+    (
+      "보고서 섹션, 크루원 보고서 제출 (C5, C5-1, B1-8, C6)",
+      [
+        SampleCatalogEntry(id: "report.before", title: "C5 임장 완료, 보고서 내기 전", destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewReportSectionFixture.beforeSubmitID))))),
+        SampleCatalogEntry(id: "report.after", title: "C5-1 보고서 낸 뒤", destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewReportSectionFixture.afterSubmitID))))),
+        SampleCatalogEntry(id: "report.guest", title: "B1-8 임장 완료, 참가하지 않음", destination: .route(.report(ReportRoute(route: .crewDetail(scheduleID: SampleCrewReportSectionFixture.guestID))))),
+        SampleCatalogEntry(id: "report.submit", title: "C6 보고서 제출", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.beforeSubmitID))))),
+        SampleCatalogEntry(id: "report.submitExists", title: "C6 이미 낸 대상", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.submitExistsID))))),
+        SampleCatalogEntry(id: "report.submitNotPDF", title: "C6 PDF 아님", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.submitNotPDFID))))),
+        SampleCatalogEntry(id: "report.submitTarget", title: "C6 대상 오류", destination: .route(.report(ReportRoute(route: .crewReportSubmit(scheduleID: SampleCrewReportSectionFixture.submitTargetInvalidID)))))
+      ]
     )
   ]
 
