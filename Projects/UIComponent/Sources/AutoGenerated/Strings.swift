@@ -200,22 +200,44 @@ public enum L10n {
   public static let crewActionViewReport = L10n.tr("Localizable", "crew_action_view_report", fallback: "보고서 보기")
   /// 리뷰 작성
   public static let crewActionWriteReview = L10n.tr("Localizable", "crew_action_write_review", fallback: "리뷰 작성")
+  /// 30분 안에 결제하지 않아
+  /// 신청이 취소됐어요.
+  public static let crewCancelReasonExpired = L10n.tr("Localizable", "crew_cancel_reason_expired", fallback: "30분 안에 결제하지 않아\n신청이 취소됐어요.")
+  /// 성사 기준 %@명이 모이지 않아
+  /// 크루가 취소됐어요.
+  public static func crewCancelReasonFailed(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_cancel_reason_failed", String(describing: p1), fallback: "성사 기준 %@명이 모이지 않아\n크루가 취소됐어요.")
+  }
+  /// 크루장 사정으로 크루가 취소됐어요.
+  public static let crewCancelReasonLeader = L10n.tr("Localizable", "crew_cancel_reason_leader", fallback: "크루장 사정으로 크루가 취소됐어요.")
+  /// 취소 사유: %@
+  public static func crewCancelReasonNote(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_cancel_reason_note", String(describing: p1), fallback: "취소 사유: %@")
+  }
+  /// 운영 사정으로 크루가 취소됐어요.
+  public static let crewCancelReasonOperator = L10n.tr("Localizable", "crew_cancel_reason_operator", fallback: "운영 사정으로 크루가 취소됐어요.")
   /// 직접 입력
   public static let crewCardDirectInput = L10n.tr("Localizable", "crew_card_direct_input", fallback: "직접 입력")
   /// %@ 남음
   public static func crewCountdownPayment(_ p1: Any) -> String {
     return L10n.tr("Localizable", "crew_countdown_payment", String(describing: p1), fallback: "%@ 남음")
   }
+  /// 주소를 복사했어요.
+  public static let crewDetailAddressCopied = L10n.tr("Localizable", "crew_detail_address_copied", fallback: "주소를 복사했어요.")
   /// 참가 확정 후 공개
   public static let crewDetailAfterConfirm = L10n.tr("Localizable", "crew_detail_after_confirm", fallback: "참가 확정 후 공개")
   /// 분석할 내용
   public static let crewDetailAnalysis = L10n.tr("Localizable", "crew_detail_analysis", fallback: "분석할 내용")
   /// 댓글을 작성해주세요
   public static let crewDetailCommentPlaceholder = L10n.tr("Localizable", "crew_detail_comment_placeholder", fallback: "댓글을 작성해주세요")
+  /// 주소 복사
+  public static let crewDetailCopyAddress = L10n.tr("Localizable", "crew_detail_copy_address", fallback: "주소 복사")
   /// 크루장
   public static let crewDetailLeader = L10n.tr("Localizable", "crew_detail_leader", fallback: "크루장")
   /// 신건
   public static let crewDetailNewSale = L10n.tr("Localizable", "crew_detail_new_sale", fallback: "신건")
+  /// 공지
+  public static let crewDetailNotice = L10n.tr("Localizable", "crew_detail_notice", fallback: "공지")
   /// 오픈 알림을 취소했어요.
   public static let crewDetailOpenAlarmOff = L10n.tr("Localizable", "crew_detail_open_alarm_off", fallback: "오픈 알림을 취소했어요.")
   /// 모집이 시작되면 알려드릴게요.
@@ -290,6 +312,106 @@ public enum L10n {
   }
   /// 어제
   public static let crewFormatYesterday = L10n.tr("Localizable", "crew_format_yesterday", fallback: "어제")
+  /// 추가
+  public static let crewLeaderApplyAdd = L10n.tr("Localizable", "crew_leader_apply_add", fallback: "추가")
+  /// 투자 경력
+  public static let crewLeaderApplyCareer = L10n.tr("Localizable", "crew_leader_apply_career", fallback: "투자 경력")
+  /// 년
+  public static let crewLeaderApplyCareerUnit = L10n.tr("Localizable", "crew_leader_apply_career_unit", fallback: "년")
+  /// 자격증
+  public static let crewLeaderApplyCertification = L10n.tr("Localizable", "crew_leader_apply_certification", fallback: "자격증")
+  /// 예) 공인중개사
+  public static let crewLeaderApplyCertificationPlaceholder = L10n.tr("Localizable", "crew_leader_apply_certification_placeholder", fallback: "예) 공인중개사")
+  /// 연락처
+  public static let crewLeaderApplyContact = L10n.tr("Localizable", "crew_leader_apply_contact", fallback: "연락처")
+  /// 연락처는 프로필에 공개되지 않아요.
+  public static let crewLeaderApplyContactHelp = L10n.tr("Localizable", "crew_leader_apply_contact_help", fallback: "연락처는 프로필에 공개되지 않아요.")
+  /// 이미 크루장 신청을 했어요.
+  public static let crewLeaderApplyFailDuplicated = L10n.tr("Localizable", "crew_leader_apply_fail_duplicated", fallback: "이미 크루장 신청을 했어요.")
+  /// 파일은 최대 5MB까지 올릴 수 있어요.
+  public static let crewLeaderApplyFailFileSize = L10n.tr("Localizable", "crew_leader_apply_fail_file_size", fallback: "파일은 최대 5MB까지 올릴 수 있어요.")
+  /// 입력한 내용을 다시 확인해주세요.
+  public static let crewLeaderApplyFailInvalid = L10n.tr("Localizable", "crew_leader_apply_fail_invalid", fallback: "입력한 내용을 다시 확인해주세요.")
+  /// 올릴 수 없는 이미지예요.
+  public static let crewLeaderApplyFailNotImage = L10n.tr("Localizable", "crew_leader_apply_fail_not_image", fallback: "올릴 수 없는 이미지예요.")
+  /// 포트폴리오는 PDF 파일만 올릴 수 있어요.
+  public static let crewLeaderApplyFailNotPdf = L10n.tr("Localizable", "crew_leader_apply_fail_not_pdf", fallback: "포트폴리오는 PDF 파일만 올릴 수 있어요.")
+  /// 제출하지 못했어요
+  public static let crewLeaderApplyFailTitle = L10n.tr("Localizable", "crew_leader_apply_fail_title", fallback: "제출하지 못했어요")
+  /// 잠시 후 다시 시도해주세요.
+  public static let crewLeaderApplyFailUnknown = L10n.tr("Localizable", "crew_leader_apply_fail_unknown", fallback: "잠시 후 다시 시도해주세요.")
+  /// 파일은 PDF로 업로드 가능하며 최대 5MB까지 가능합니다.
+  public static let crewLeaderApplyFileRule = L10n.tr("Localizable", "crew_leader_apply_file_rule", fallback: "파일은 PDF로 업로드 가능하며 최대 5MB까지 가능합니다.")
+  /// 파일 선택
+  public static let crewLeaderApplyFileSelect = L10n.tr("Localizable", "crew_leader_apply_file_select", fallback: "파일 선택")
+  /// 소개
+  public static let crewLeaderApplyIntro = L10n.tr("Localizable", "crew_leader_apply_intro", fallback: "소개")
+  /// 승인되면 대표 소개 템플릿으로 저장돼요.
+  public static let crewLeaderApplyIntroHelp = L10n.tr("Localizable", "crew_leader_apply_intro_help", fallback: "승인되면 대표 소개 템플릿으로 저장돼요.")
+  /// 크루원에게 보여줄 소개를 입력해주세요
+  public static let crewLeaderApplyIntroPlaceholder = L10n.tr("Localizable", "crew_leader_apply_intro_placeholder", fallback: "크루원에게 보여줄 소개를 입력해주세요")
+  /// 크루장 이름
+  public static let crewLeaderApplyName = L10n.tr("Localizable", "crew_leader_apply_name", fallback: "크루장 이름")
+  /// 크루장 이름을 입력해주세요
+  public static let crewLeaderApplyNamePlaceholder = L10n.tr("Localizable", "crew_leader_apply_name_placeholder", fallback: "크루장 이름을 입력해주세요")
+  /// (선택)
+  public static let crewLeaderApplyOptional = L10n.tr("Localizable", "crew_leader_apply_optional", fallback: "(선택)")
+  /// 포트폴리오
+  public static let crewLeaderApplyPortfolio = L10n.tr("Localizable", "crew_leader_apply_portfolio", fallback: "포트폴리오")
+  /// 직접 작성한 임장 보고서가 있다면 올려주세요.
+  public static let crewLeaderApplyPortfolioHelp = L10n.tr("Localizable", "crew_leader_apply_portfolio_help", fallback: "직접 작성한 임장 보고서가 있다면 올려주세요.")
+  /// 프로필 이미지
+  public static let crewLeaderApplyProfileImage = L10n.tr("Localizable", "crew_leader_apply_profile_image", fallback: "프로필 이미지")
+  /// 활동 지역
+  public static let crewLeaderApplyRegion = L10n.tr("Localizable", "crew_leader_apply_region", fallback: "활동 지역")
+  /// 선택 완료
+  public static let crewLeaderApplyRegionDone = L10n.tr("Localizable", "crew_leader_apply_region_done", fallback: "선택 완료")
+  /// SNS 링크
+  public static let crewLeaderApplySns = L10n.tr("Localizable", "crew_leader_apply_sns", fallback: "SNS 링크")
+  /// 링크 추가
+  public static let crewLeaderApplySnsAdd = L10n.tr("Localizable", "crew_leader_apply_sns_add", fallback: "링크 추가")
+  /// 블로그
+  public static let crewLeaderApplySnsBlog = L10n.tr("Localizable", "crew_leader_apply_sns_blog", fallback: "블로그")
+  /// 카페
+  public static let crewLeaderApplySnsCafe = L10n.tr("Localizable", "crew_leader_apply_sns_cafe", fallback: "카페")
+  /// 기타
+  public static let crewLeaderApplySnsEtc = L10n.tr("Localizable", "crew_leader_apply_sns_etc", fallback: "기타")
+  /// 인스타그램
+  public static let crewLeaderApplySnsInstagram = L10n.tr("Localizable", "crew_leader_apply_sns_instagram", fallback: "인스타그램")
+  /// http나 https로 시작하는 주소를 입력해주세요.
+  public static let crewLeaderApplySnsInvalid = L10n.tr("Localizable", "crew_leader_apply_sns_invalid", fallback: "http나 https로 시작하는 주소를 입력해주세요.")
+  /// 최대 10개
+  public static let crewLeaderApplySnsMax = L10n.tr("Localizable", "crew_leader_apply_sns_max", fallback: "최대 10개")
+  /// 주소를 입력해주세요
+  public static let crewLeaderApplySnsUrlPlaceholder = L10n.tr("Localizable", "crew_leader_apply_sns_url_placeholder", fallback: "주소를 입력해주세요")
+  /// 유튜브
+  public static let crewLeaderApplySnsYoutube = L10n.tr("Localizable", "crew_leader_apply_sns_youtube", fallback: "유튜브")
+  /// 제출하기
+  public static let crewLeaderApplySubmit = L10n.tr("Localizable", "crew_leader_apply_submit", fallback: "제출하기")
+  /// 크루장 신청
+  public static let crewLeaderApplyTitle = L10n.tr("Localizable", "crew_leader_apply_title", fallback: "크루장 신청")
+  /// 자동 공지
+  public static let crewNoticeAuto = L10n.tr("Localizable", "crew_notice_auto", fallback: "자동 공지")
+  /// 아직 공지가 없어요.
+  public static let crewNoticeEmpty = L10n.tr("Localizable", "crew_notice_empty", fallback: "아직 공지가 없어요.")
+  /// 참가를 확정한 크루원만 볼 수 있어요.
+  public static let crewNoticeForbiddenDesc = L10n.tr("Localizable", "crew_notice_forbidden_desc", fallback: "참가를 확정한 크루원만 볼 수 있어요.")
+  /// 공지를 볼 수 없어요
+  public static let crewNoticeForbiddenTitle = L10n.tr("Localizable", "crew_notice_forbidden_title", fallback: "공지를 볼 수 없어요")
+  /// 크루장 공지
+  public static let crewNoticeTitle = L10n.tr("Localizable", "crew_notice_title", fallback: "크루장 공지")
+  /// %@이 환불됐어요.
+  public static func crewRefundAmountDone(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_refund_amount_done", String(describing: p1), fallback: "%@이 환불됐어요.")
+  }
+  /// %@에
+  public static func crewRefundOnDate(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_refund_on_date", String(describing: p1), fallback: "%@에")
+  }
+  /// %@가 환불됐어요.
+  public static func crewRefundPointDone(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_refund_point_done", String(describing: p1), fallback: "%@가 환불됐어요.")
+  }
   /// 지역명이나 크루장 이름으로 검색해보세요.
   public static let crewSearchEmptyDesc = L10n.tr("Localizable", "crew_search_empty_desc", fallback: "지역명이나 크루장 이름으로 검색해보세요.")
   /// 검색 결과가 없어요.
