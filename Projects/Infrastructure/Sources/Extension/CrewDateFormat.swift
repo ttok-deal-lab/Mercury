@@ -35,6 +35,12 @@ enum CrewDateFormat {
     formatter("yyyy-MM-dd HH:mm:ss")
   ]
   
+  /// 응답 Date (예: 2026-10-25). 그날 0시(한국 시간)로 읽는다. 해석 못 하면 nil.
+  static func parseDate(_ string: String?) -> Date? {
+    guard let string, !string.isEmpty else { return nil }
+    return date.date(from: string)
+  }
+  
   /// 응답 DateTime (예: 2026-10-18T23:00:00). 해석 못 하면 nil.
   static func parseDateTime(_ string: String?) -> Date? {
     guard let string, !string.isEmpty else { return nil }
