@@ -95,8 +95,8 @@ public struct ReportView: View {
             ReportLeaderOperatingSectionView(
               summary: summary,
               onCenter: { coordinator.push(.report(ReportRoute(route: .crewLeaderCenter))) },
-              // 모집 관리(E6) 화면이 생기면 그쪽으로 보낸다. 지금은 크루장이 보는 상세로.
-              onSelect: { coordinator.push(.report(ReportRoute(route: .crewDetail(scheduleID: $0.id)))) }
+              // 마감이 가장 가까운 모집 중 크루 → 모집 관리 (E6-1)
+              onSelect: { coordinator.push(.report(ReportRoute(route: .crewManage(scheduleID: $0.id)))) }
             )
 
             Rectangle()

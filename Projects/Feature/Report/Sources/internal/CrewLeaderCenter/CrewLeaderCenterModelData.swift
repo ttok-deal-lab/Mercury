@@ -138,6 +138,14 @@ final class CrewLeaderCenterModelData {
     }
   }
 
+  /// 임장 완료 크루에 크루장 보고서를 올렸는지. 확인하지 못하면 등록(E7)으로 보내도록 false
+  func hasLeaderReport(scheduleID: Int) async -> Bool {
+    isLoading = true
+    defer { isLoading = false }
+    guard let tab = try? await crewUsecases.report.fetchReportTab(scheduleId: scheduleID) else { return false }
+    return !tab.leaderReports.isEmpty
+  }
+
   // MARK: - private method
 
   private func loadFirstPage() async {
