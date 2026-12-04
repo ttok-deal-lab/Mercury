@@ -17,3 +17,4 @@
 "property_type_housing" = "PROPERTY_TYPE";
 "zone_exclusive_residential" = "ZONE";
 "court_seoul_central" = "COURT";
+"crew_status_draft" = "CREW";

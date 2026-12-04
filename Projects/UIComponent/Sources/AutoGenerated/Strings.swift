@@ -162,6 +162,92 @@ public enum L10n {
   public static let courtSeoulSouthern = L10n.tr("Localizable", "court_seoul_southern", fallback: "서울남부지방법원")
   /// 서울서부지방법원
   public static let courtSeoulWestern = L10n.tr("Localizable", "court_seoul_western", fallback: "서울서부지방법원")
+  /// 참가 신청하기
+  public static let crewActionApply = L10n.tr("Localizable", "crew_action_apply", fallback: "참가 신청하기")
+  /// 참가 신청할 수 없는 크루예요
+  public static let crewActionBlocked = L10n.tr("Localizable", "crew_action_blocked", fallback: "참가 신청할 수 없는 크루예요")
+  /// 신청 취소
+  public static let crewActionCancelApply = L10n.tr("Localizable", "crew_action_cancel_apply", fallback: "신청 취소")
+  /// 참가 취소
+  public static let crewActionCancelJoin = L10n.tr("Localizable", "crew_action_cancel_join", fallback: "참가 취소")
+  /// 임장 완료 처리
+  public static let crewActionComplete = L10n.tr("Localizable", "crew_action_complete", fallback: "임장 완료 처리")
+  /// 이어서 작성
+  public static let crewActionContinueDraft = L10n.tr("Localizable", "crew_action_continue_draft", fallback: "이어서 작성")
+  /// 모집 글 수정
+  public static let crewActionEditPost = L10n.tr("Localizable", "crew_action_edit_post", fallback: "모집 글 수정")
+  /// 리뷰 수정
+  public static let crewActionEditReview = L10n.tr("Localizable", "crew_action_edit_review", fallback: "리뷰 수정")
+  /// 크루장 보고서
+  public static let crewActionLeaderReport = L10n.tr("Localizable", "crew_action_leader_report", fallback: "크루장 보고서")
+  /// 오픈 알림 받기
+  public static let crewActionOpenAlarm = L10n.tr("Localizable", "crew_action_open_alarm", fallback: "오픈 알림 받기")
+  /// 결제하기
+  public static let crewActionPay = L10n.tr("Localizable", "crew_action_pay", fallback: "결제하기")
+  /// 모집이 마감됐어요
+  public static let crewActionRecruitClosed = L10n.tr("Localizable", "crew_action_recruit_closed", fallback: "모집이 마감됐어요")
+  /// 크루장 보고서 등록
+  public static let crewActionRegisterReport = L10n.tr("Localizable", "crew_action_register_report", fallback: "크루장 보고서 등록")
+  /// 정원이 다 찼어요
+  public static let crewActionSeatFull = L10n.tr("Localizable", "crew_action_seat_full", fallback: "정원이 다 찼어요")
+  /// 보고서 제출
+  public static let crewActionSubmitReport = L10n.tr("Localizable", "crew_action_submit_report", fallback: "보고서 제출")
+  /// 모임 장소 보기
+  public static let crewActionViewPlace = L10n.tr("Localizable", "crew_action_view_place", fallback: "모임 장소 보기")
+  /// 보고서 보기
+  public static let crewActionViewReport = L10n.tr("Localizable", "crew_action_view_report", fallback: "보고서 보기")
+  /// 리뷰 작성
+  public static let crewActionWriteReview = L10n.tr("Localizable", "crew_action_write_review", fallback: "리뷰 작성")
+  /// 직접 입력
+  public static let crewCardDirectInput = L10n.tr("Localizable", "crew_card_direct_input", fallback: "직접 입력")
+  /// %@ 남음
+  public static func crewCountdownPayment(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_countdown_payment", String(describing: p1), fallback: "%@ 남음")
+  }
+  /// 크루원 %@/%@명
+  public static func crewFormatCrewMember(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_crew_member", String(describing: p1), String(describing: p2), fallback: "크루원 %@/%@명")
+  }
+  /// %@시간 전
+  public static func crewFormatHoursAgo(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_hours_ago", String(describing: p1), fallback: "%@시간 전")
+  }
+  /// 방금
+  public static let crewFormatJustNow = L10n.tr("Localizable", "crew_format_just_now", fallback: "방금")
+  /// %@분 전
+  public static func crewFormatMinutesAgo(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_minutes_ago", String(describing: p1), fallback: "%@분 전")
+  }
+  /// %@명 참여
+  public static func crewFormatParticipated(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_participated", String(describing: p1), fallback: "%@명 참여")
+  }
+  /// %@P
+  public static func crewFormatPoint(_ p1: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_point", String(describing: p1), fallback: "%@P")
+  }
+  /// %@(%@%%)
+  public static func crewFormatRefundRate(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_refund_rate", String(describing: p1), String(describing: p2), fallback: "%@(%@%%)")
+  }
+  /// %@과 %@
+  public static func crewFormatRefundWithPoint(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "crew_format_refund_with_point", String(describing: p1), String(describing: p2), fallback: "%@과 %@")
+  }
+  /// 어제
+  public static let crewFormatYesterday = L10n.tr("Localizable", "crew_format_yesterday", fallback: "어제")
+  /// 내가 취소
+  public static let crewStatusCancelledByMe = L10n.tr("Localizable", "crew_status_cancelled_by_me", fallback: "내가 취소")
+  /// 참가 확정
+  public static let crewStatusConfirmed = L10n.tr("Localizable", "crew_status_confirmed", fallback: "참가 확정")
+  /// 작성 중
+  public static let crewStatusDraft = L10n.tr("Localizable", "crew_status_draft", fallback: "작성 중")
+  /// 결제 만료
+  public static let crewStatusPaymentExpired = L10n.tr("Localizable", "crew_status_payment_expired", fallback: "결제 만료")
+  /// 결제 대기
+  public static let crewStatusPendingPayment = L10n.tr("Localizable", "crew_status_pending_payment", fallback: "결제 대기")
+  /// 모집 마감
+  public static let crewStatusRecruitClosed = L10n.tr("Localizable", "crew_status_recruit_closed", fallback: "모집 마감")
   /// 문제가 발생했습니다.
   /// [error code: %@]
   public static func errorDefault(_ p1: Any) -> String {
