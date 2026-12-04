@@ -151,12 +151,12 @@ final class CrewLeaderCenterModelData {
     }
   }
 
-  /// 임장 완료 크루에 올린 크루장 보고서. 없거나 확인하지 못하면 nil (등록 E7 로 보낸다)
-  func leaderReportID(scheduleID: Int) async -> Int? {
+  /// 임장 완료 크루에 올린 크루장 보고서 ID. 확인하지 못하면 등록(E7)으로 보내도록 빈 목록
+  func leaderReportIDs(scheduleID: Int) async -> [Int] {
     isLoading = true
     defer { isLoading = false }
-    guard let tab = try? await crewUsecases.report.fetchReportTab(scheduleId: scheduleID) else { return nil }
-    return tab.leaderReports.first?.id
+    guard let tab = try? await crewUsecases.report.fetchReportTab(scheduleId: scheduleID) else { return [] }
+    return tab.leaderReports.map(\.id)
   }
 
   // MARK: - private method
