@@ -69,13 +69,6 @@ public final class CrewScheduleRepository: CrewScheduleRepositoriable {
     }
   }
   
-  public func fetchMyMatches(cursor: Int?, size: Int) async throws -> CrewCursorPage<CrewMatch> {
-    let userID = try currentUserID()
-    return try await CrewScheduleAPI.myMatches(userID: userID, cursor: cursor, size: size)
-      .request(CrewCursorPageDTO<CrewMatchDTO>.self)
-      .toPage { $0.toCrewMatch() }
-  }
-  
   public func fetchSchedule(id: Int) async throws -> CrewSchedule {
     let userID = try currentUserID()
     do {

@@ -9,9 +9,6 @@ import Foundation
 
 public protocol CrewScheduleUsecasable {
   func searchSchedules(condition: CrewScheduleSearchCondition, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule>
-  func fetchMyMatches(cursor: Int?) async throws -> CrewCursorPage<CrewMatch>
-  /// 내가 참가한(취소 제외) 크루. 참가 목록 한 페이지를 크루 상세로 바꿔 돌려준다.
-  func fetchJoinedSchedules(cursor: Int?) async throws -> CrewCursorPage<CrewSchedule>
   func fetchSchedule(id: Int) async throws -> CrewSchedule
   /// 조건에 맞는 크루 수 (필터 시트의 'n개 크루 보기')
   func countSchedules(condition: CrewScheduleSearchCondition) async throws -> Int

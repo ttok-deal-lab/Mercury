@@ -12,8 +12,6 @@ import Domain
 import Networking
 
 enum CrewScheduleAPI {
-  /// GET /v1/users/{userId}/matches
-  case myMatches(userID: Int, cursor: Int?, size: Int)
   /// GET /v1/schedules (common)
   case search(userID: Int?, query: [String: Any], cursor: Int?, size: Int)
   /// GET /v1/schedules/count (common)
@@ -33,7 +31,7 @@ extension CrewScheduleAPI: BaseAPI {
     switch self {
     case .search, .count, .suggestions, .detail, .bySales:
       return RestAPIDefine.base(.common)
-    case .myMatches, .openAlarm:
+    case .openAlarm:
       return RestAPIDefine.base(.auth)
     }
   }
@@ -44,8 +42,6 @@ extension CrewScheduleAPI: BaseAPI {
 
   var path: String {
     switch self {
-    case let .myMatches(userID, _, _):
-      return "users/\(userID)/matches"
     case .search:
       return "schedules"
     case .count:
@@ -63,7 +59,7 @@ extension CrewScheduleAPI: BaseAPI {
 
   var method: Networking.HTTPMethod {
     switch self {
-    case .myMatches, .search, .count, .suggestions, .detail, .bySales:
+    case .search, .count, .suggestions, .detail, .bySales:
       return .get
     case let .openAlarm(_, _, isOn):
       return isOn ? .post : .delete
@@ -84,17 +80,13 @@ extension CrewScheduleAPI: BaseAPI {
 
   var requestBody: [String: Any]? {
     switch self {
-    case .myMatches, .search, .count, .suggestions, .detail, .bySales, .openAlarm:
+    case .search, .count, .suggestions, .detail, .bySales, .openAlarm:
       return nil
     }
   }
 
   var queryParam: [String: Any]? {
     switch self {
-    case let .myMatches(_, cursor, size):
-      var params: [String: Any] = ["size": size]
-      params["cursor"] = cursor
-      return params
     case let .search(_, query, cursor, size):
       var params = query
       params["size"] = size
@@ -115,7 +107,7 @@ extension CrewScheduleAPI: BaseAPI {
       return userID
     case let .detail(userID, _):
       return userID
-    case .myMatches, .openAlarm:
+    case .openAlarm:
       return nil
     }
   }

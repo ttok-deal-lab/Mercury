@@ -39,15 +39,6 @@ final class SampleCrewScheduleUsecase: CrewScheduleUsecasable, @unchecked Sendab
     )
   }
   
-  func fetchMyMatches(cursor: Int?) async throws -> CrewCursorPage<CrewMatch> {
-    let match = CrewMatch(id: 1, crewScheduleId: 102, crewLeaderUserId: 9, participantCount: 1, status: .confirmed)
-    return CrewCursorPage(items: [match], hasNext: false, cursor: nil)
-  }
-  
-  func fetchJoinedSchedules(cursor: Int?) async throws -> CrewCursorPage<CrewSchedule> {
-    CrewCursorPage(items: publicSchedules.filter { $0.id == 102 }, hasNext: false, cursor: nil)
-  }
-  
   func fetchSchedule(id: Int) async throws -> CrewSchedule {
     // 모집 관리(E6) 샘플 크루와 크루장이 모집 관리에서 고치거나 취소, 완료한 크루
     if let schedule = SampleCrewManageStore.shared.schedule(id: id) {
