@@ -251,7 +251,8 @@ extension SampleCatalogEntry {
         manage("e6.editLocked", "E6-6 모집 글 수정 (임장 내일: 저장하면 잠금 팝업)", .crewPostEdit(scheduleID: SampleCrewManageFixture.lockedID)),
         manage("e6.noticeList", "C3-1 크루장이 보는 공지 전체 (크루장 공지만 ⋯ 수정, 삭제)", .crewNoticeList(scheduleID: SampleCrewManageFixture.successID))
       ]
-    )
+    ),
+    ("크루장 · 크루원 보고서 (C7, C8, C8-1, C8-3)", crewReportEntries)
   ]
 
   private static func cancelJoin(_ id: String, _ title: String, _ matchID: Int) -> SampleCatalogEntry {

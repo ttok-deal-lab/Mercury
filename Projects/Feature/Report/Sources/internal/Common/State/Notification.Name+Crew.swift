@@ -10,4 +10,6 @@ import Foundation
 extension Notification.Name {
   /// 참가나 신청을 취소함. 내 크루가 목록을 다시 받고 취소/환불 칩으로 바꾼다.
   static let crewMatchDidCancel = Notification.Name("crewMatchDidCancel")
+  /// 크루장 보고서 결제를 마침 (object: 보고서 ID). 미리보기에서 결제로 바꿔 끼우면 아래 화면이 다시 나타나는 신호가 빠질 수 있어 따로 알린다.
+  static let crewReportDidPurchase = Notification.Name("crewReportDidPurchase")
 }

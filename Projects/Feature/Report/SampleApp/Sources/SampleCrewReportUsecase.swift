@@ -21,19 +21,19 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func fetchLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewLeaderReport {
-    throw SampleUnavailableError(function: "fetchLeaderReport")
+    try SampleCrewReportStore.shared.leaderReport(scheduleID: scheduleId, id: reportId)
   }
 
   func fetchPreviewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
-    throw SampleUnavailableError(function: "fetchPreviewURL")
+    try SampleCrewReportStore.shared.fileURL(scheduleID: scheduleId, reportID: reportId, isPreview: true)
   }
 
   func fetchViewURL(scheduleId: Int, reportId: Int) async throws -> CrewReportFileURL {
-    throw SampleUnavailableError(function: "fetchViewURL")
+    try SampleCrewReportStore.shared.fileURL(scheduleID: scheduleId, reportID: reportId, isPreview: false)
   }
 
   func downloadReport(scheduleId: Int, reportId: Int) async throws -> Data {
-    throw SampleUnavailableError(function: "downloadReport")
+    try SampleCrewReportStore.shared.download(scheduleID: scheduleId, reportID: reportId)
   }
 
   func fetchLeaderReports(salesId: Int) async throws -> [CrewLeaderReport] {
@@ -60,10 +60,10 @@ final class SampleCrewReportUsecase: CrewReportUsecasable, @unchecked Sendable {
   }
 
   func setLike(scheduleId: Int, reportId: Int, isOn: Bool) async throws -> CrewReport {
-    throw SampleUnavailableError(function: "setLike")
+    try SampleCrewReportStore.shared.setLike(scheduleID: scheduleId, reportID: reportId, isOn: isOn)
   }
 
   func purchaseLeaderReport(scheduleId: Int, reportId: Int) async throws -> CrewReportPurchase {
-    throw SampleUnavailableError(function: "purchaseLeaderReport")
+    try await SampleCrewReportStore.shared.purchase(scheduleID: scheduleId, reportID: reportId)
   }
 }

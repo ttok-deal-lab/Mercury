@@ -185,12 +185,25 @@ public struct ReportViewFactory<LocationPicker: LocationPickerMapViewable>: View
         auctionSearchFilterUsecase: auctionSearchFilterUsecase,
         addressSearchUsecase: addressSearchUsecase
       )
-    case .crewLeaderReport:
-      // 연결 대기: 크루장 보고서 화면(C7, C7-1, C7-2, C8)은 crew/community 의 US-016 화면으로 채운다.
-      EmptyView()
-    case .crewMemberReport:
-      // 연결 대기: 크루원 보고서 보기(C8-3)는 crew/community 의 US-016 화면으로 채운다.
-      EmptyView()
+    case .crewLeaderReport(let scheduleID, let reportID):
+      CrewLeaderReportView(scheduleID: scheduleID, reportID: reportID, crewReportUsecase: crewUsecases.report)
+    case .crewMemberReport(let scheduleID, let reportID):
+      CrewMemberReportView(scheduleID: scheduleID, reportID: reportID, crewReportUsecase: crewUsecases.report)
+    case .crewReportViewer(let scheduleID, let reportID, let isPreview):
+      CrewReportViewerView(scheduleID: scheduleID, reportID: reportID, isPreview: isPreview, crewReportUsecase: crewUsecases.report)
+    case .crewReportPayment(let scheduleID, let reportID, let orderID):
+      CrewPaymentView(
+        target: CrewReportPaymentTarget(
+          scheduleID: scheduleID,
+          reportID: reportID,
+          orderID: orderID,
+          crewOrderUsecase: crewUsecases.order,
+          crewReportUsecase: crewUsecases.report
+        ),
+        crewPointUsecase: crewUsecases.point,
+        // 결제 화면만 닫으면 아래 크루장 보고서 화면이 다시 받아 구매 후(C8)로 바뀐다. 같은 화면을 또 쌓지 않는다.
+        completionRoute: { _ in nil }
+      )
     }
   }
 }

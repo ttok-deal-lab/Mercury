@@ -19,17 +19,18 @@ final class SampleCrewOrderUsecase: CrewOrderUsecasable, @unchecked Sendable {
   }
 
   func fetchOrder(id: Int) async throws -> CrewOrder {
-    guard let order = SampleCrewMatchUsecase.shared.order(id: id) else {
+    guard let order = SampleCrewReportStore.shared.order(id: id) ?? SampleCrewMatchUsecase.shared.order(id: id) else {
       throw SampleUnavailableError(function: "fetchOrder")
     }
     return order
   }
 
+  /// 보고서 구매 주문(C7 구매하기)만 결제한다.
   func preparePayment(orderId: Int, usePoint: Int) async throws -> CrewPaymentPreparation {
-    throw SampleUnavailableError(function: "preparePayment")
+    try await SampleCrewReportStore.shared.preparePayment(orderID: orderId, usePoint: usePoint)
   }
 
   func pay(orderId: Int, paymentNo: String?, payToken: String?, usePoint: Int?) async throws -> CrewOrder {
-    throw SampleUnavailableError(function: "pay")
+    try await SampleCrewReportStore.shared.pay(orderID: orderId, usePoint: usePoint)
   }
 }

@@ -20,6 +20,7 @@ final class CrewLeaderReportRegisterModelData {
   static let memberPrice = 9_900
 
   // MARK: - internal property
+  let scheduleID: Int
   private(set) var schedule: CrewSchedule?
   private(set) var targets: [CrewReportTargetOption] = []
   var selectedTargetID: Int? {
@@ -47,7 +48,6 @@ final class CrewLeaderReportRegisterModelData {
   }
 
   // MARK: - private property
-  private let scheduleID: Int
   private let crewScheduleUsecase: CrewScheduleUsecasable
   private let crewReportUsecase: CrewReportUsecasable
 
@@ -97,10 +97,10 @@ final class CrewLeaderReportRegisterModelData {
     fileError = nil
   }
 
-  /// 등록. 성공하면 true. 이미 등록한 대상이면 CrewServerError(reportAlreadyExists)를 던져 화면이 팝업을 띄운다.
-  func submit() async throws -> Bool {
+  /// 등록. 성공하면 올린 보고서 ID (등록 뒤 판매 현황 C7-2 로 간다). 이미 등록한 대상이면 CrewServerError(reportAlreadyExists)를 던져 화면이 팝업을 띄운다.
+  func submit() async throws -> Int? {
     guard canSubmit, let file, let selectedTargetID,
-          let target = targets.first(where: { $0.id == selectedTargetID }) else { return false }
+          let target = targets.first(where: { $0.id == selectedTargetID }) else { return nil }
     isUploading = true
     defer { isUploading = false }
     let intro = intro.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -112,19 +112,18 @@ final class CrewLeaderReportRegisterModelData {
       previewText: intro.isEmpty ? nil : intro
     )
     do {
-      _ = try await crewReportUsecase.uploadLeaderReport(request)
-      return true
+      return try await crewReportUsecase.uploadLeaderReport(request).id
     } catch let error as CrewServerError {
       switch error.code {
       case .fileTooLarge:
         fileError = .fileTooLarge
-        return false
+        return nil
       case .fileNotPDF:
         fileError = .fileNotPDF
-        return false
+        return nil
       case .reportTargetInvalid:
         targetError = .targetInvalid
-        return false
+        return nil
       default:
         throw error
       }
