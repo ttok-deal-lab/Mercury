@@ -79,8 +79,11 @@ struct ReportSampleApp: App {
   private func open(_ entry: SampleCatalogEntry) {
     switch entry.destination {
     case .root(let screen):
+      // 탭에서 밀어 올리는 화면(내 크루, 크루장 신청)까지 같은 역할로 응답하도록 열 때 정한다.
+      SampleViewerFixture.isNeitherLeaderNorMember = screen == .reportTab(isNeitherLeaderNorMember: true)
       rootScreen = screen
     case .route(let route):
+      SampleViewerFixture.isNeitherLeaderNorMember = false
       coordinator.push(route)
     }
   }
@@ -90,6 +93,7 @@ struct ReportSampleApp: App {
     if !isOpenedByLaunchArgument {
       Button("카탈로그") {
         coordinator.popToRoot()
+        SampleViewerFixture.isNeitherLeaderNorMember = false
         rootScreen = .catalog
       }
       .font(.caption)

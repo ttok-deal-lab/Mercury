@@ -28,7 +28,12 @@ extension SampleCatalogEntry {
     (
       "탐색",
       [
-        SampleCatalogEntry(id: "tab", title: "A1 임장크루 탭", destination: .root(.reportTab)),
+        SampleCatalogEntry(id: "tab", title: "A1 임장크루 탭", destination: .root(.reportTab(isNeitherLeaderNorMember: false))),
+        SampleCatalogEntry(
+          id: "tab.noRole",
+          title: "A1 임장크루 탭 (크루장도 크루원도 아님, 신청 배너)",
+          destination: .root(.reportTab(isNeitherLeaderNorMember: true))
+        ),
         SampleCatalogEntry(id: "search", title: "A7 크루 검색", destination: .route(.report(ReportRoute(route: .crewSearch))))
       ]
     ),

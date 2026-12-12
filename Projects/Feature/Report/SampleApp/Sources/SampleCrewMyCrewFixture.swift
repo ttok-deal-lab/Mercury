@@ -11,10 +11,10 @@ import Domain
 
 /// 내 크루(C1, C2-1~C2-3)의 샘플. 와이어프레임의 카드를 그대로 옮겼다.
 /// 카드의 신청 ID 는 결제, 참가 취소, 취소된 크루 상세 샘플과 이어지게 맞췄다.
-/// 실행 인자 `-myCrewEmpty YES` 면 참여한 크루가 없다 (임장크루 탭 참여 전 A1).
+/// 실행 인자 `-myCrewEmpty YES` 거나 크루장도 크루원도 아닌 사용자로 보면 참여한 크루가 없다 (임장크루 탭 참여 전 A1).
 enum SampleCrewMyCrewFixture {
   private static var isEmpty: Bool {
-    UserDefaults.standard.bool(forKey: "myCrewEmpty")
+    UserDefaults.standard.bool(forKey: "myCrewEmpty") || SampleViewerFixture.isNeitherLeaderNorMember
   }
 
   static func matches(tab: CrewMatchTabType?) -> [CrewMatch] {
