@@ -12,9 +12,11 @@ on:
       - stage
       - develop
 
+# App Store 는 2027년 4월부터 iOS 27 SDK 로 빌드한 앱만 받는다 (ITMS-90725).
+# Xcode 27 이미지(macOS 27)의 라벨은 macos-27 이 아니라 xcode-27 이다. Xcode 는 로컬과 같은 버전으로 맞춘다.
 jobs:
   develop_merged:
-    runs-on: macos-latest
+    runs-on: xcode-27
     if: |
       github.event_name == 'push' && github.ref == 'refs/heads/develop' ||
       github.event_name == 'pull_request' && github.base_ref == 'develop'
@@ -45,7 +47,7 @@ jobs:
       - name: Setup xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: 'latest-stable'
+          xcode-version: '27.2'
     
       - name: Install Fastlane
         run: brew install fastlane
@@ -71,7 +73,7 @@ jobs:
         run: fastlane ios discord_alert branch:"Develop"
   
   stage_merged:
-    runs-on: macos-latest
+    runs-on: xcode-27
     if: |
       github.event_name == 'push' && github.ref == 'refs/heads/stage' ||
       github.event_name == 'pull_request' && github.base_ref == 'stage'
@@ -113,7 +115,7 @@ jobs:
       - name: Setup xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: 'latest-stable'
+          xcode-version: '27.2'
     
       - name: Install Fastlane
         run: brew install fastlane
@@ -150,7 +152,7 @@ jobs:
         run: fastlane ios discord_alert branch:"Stage"
 
   main_merged:
-    runs-on: macos-latest
+    runs-on: xcode-27
     if: |
       github.event_name == 'push' && github.ref == 'refs/heads/main' ||
       github.event_name == 'pull_request' && github.base_ref == 'main'
@@ -192,7 +194,7 @@ jobs:
       - name: Setup xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: 'latest-stable'
+          xcode-version: '27.2'
     
       - name: Install Fastlane
         run: brew install fastlane
