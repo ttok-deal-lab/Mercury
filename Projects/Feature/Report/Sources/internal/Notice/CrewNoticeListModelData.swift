@@ -25,6 +25,8 @@ final class CrewNoticeListModelData {
   var isForbidden = false
   /// 보는 사람이 이 크루의 크루장이면 크루장 공지마다 ⋯ (수정, 삭제)
   private(set) var isLeader = false
+  /// 펼친 공지 (아코디언). 들어오면 맨 위 공지만 펼쳐 둔다.
+  private(set) var expandedIDs: Set<Int> = []
   var error: Error?
 
   // MARK: - private property
@@ -52,6 +54,16 @@ final class CrewNoticeListModelData {
     } else if isLeader {
       // 크루장이 공지를 고치고 돌아오면 바뀐 내용을 다시 받는다.
       await reload(showsLoading: false)
+    }
+  }
+
+  func isExpanded(_ notice: CrewScheduleNotice) -> Bool {
+    expandedIDs.contains(notice.id)
+  }
+
+  func toggleExpanded(_ notice: CrewScheduleNotice) {
+    if expandedIDs.remove(notice.id) == nil {
+      expandedIDs.insert(notice.id)
     }
   }
 
@@ -108,6 +120,10 @@ final class CrewNoticeListModelData {
       let page = try await crewNoticeUsecase.fetchNotices(scheduleId: scheduleID, cursor: nil)
       notices = page.items
       apply(page)
+      // 새로고침이나 수정 뒤에는 사용자가 펼쳐 둔 그대로 둔다.
+      if !hasLoaded, let first = page.items.first {
+        expandedIDs = [first.id]
+      }
       hasLoaded = true
     } catch {
       handle(error)

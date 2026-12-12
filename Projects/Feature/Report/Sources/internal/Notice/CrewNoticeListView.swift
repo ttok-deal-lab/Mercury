@@ -70,7 +70,14 @@ struct CrewNoticeListView: View {
     LazyVStack(spacing: .zero) {
       ForEach(modelData.notices) { notice in
         HStack(alignment: .top, spacing: 8) {
-          CrewNoticeRowView(notice: notice)
+          Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+              modelData.toggleExpanded(notice)
+            }
+          } label: {
+            CrewNoticeRowView(notice: notice, isExpanded: modelData.isExpanded(notice))
+          }
+          .buttonStyle(.plain)
 
           if modelData.canManage(notice) {
             noticeMenu(notice)
