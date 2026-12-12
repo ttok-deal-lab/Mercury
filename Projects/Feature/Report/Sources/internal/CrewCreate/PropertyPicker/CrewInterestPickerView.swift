@@ -59,9 +59,10 @@ struct CrewInterestPickerView: View {
       }
 
       CrewBottomButtonBarView {
+        // 이미 1/3 에 있는 물건도 선택으로 보이니 헤더처럼 전체 개수를 센다. 누르면 새로 고른 것만 붙는다.
         CrewButtonView(
-          title: L10n.crewCreateLoadCount(modelData.newItems.count),
-          isEnabled: !modelData.newItems.isEmpty
+          title: L10n.crewCreateLoadCount(modelData.selection.totalCount),
+          isEnabled: modelData.selection.totalCount > 0
         ) {
           onAdd(modelData.newItems)
           dismiss()
