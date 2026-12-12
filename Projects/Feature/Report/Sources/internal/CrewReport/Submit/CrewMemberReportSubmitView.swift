@@ -140,10 +140,16 @@ struct CrewMemberReportSubmitView: View {
         .foregroundStyle(Asset.Colors.primary.color)
         .frame(width: 16, height: 18)
 
-      Text(L10n.crewMycrewRewardPending(CrewFormat.point(Self.rewardPoint)) + "\n" + L10n.crewReportSubmitRewardOnce)
-        .fonts(.bodyMiniRegular)
-        .foregroundStyle(Asset.Colors.neutralSubtler.color)
-        .fixedSize(horizontal: false, vertical: true)
+      // 적립 금액 줄은 진하게, 횟수 안내는 흐리게 (피그마 C6)
+      VStack(alignment: .leading, spacing: 5) {
+        Text(L10n.crewMycrewRewardPending(CrewFormat.point(Self.rewardPoint)))
+          .foregroundStyle(Asset.Colors.neutral.color)
+
+        Text(L10n.crewReportSubmitRewardOnce)
+          .foregroundStyle(Asset.Colors.neutralSubtler.color)
+      }
+      .fonts(.bodyMiniRegular)
+      .fixedSize(horizontal: false, vertical: true)
 
       Spacer(minLength: 0)
     }
