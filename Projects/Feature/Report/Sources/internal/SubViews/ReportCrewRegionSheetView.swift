@@ -23,6 +23,8 @@ struct ReportCrewRegionSheetView: View {
   let onApply: () -> Void
 
   private static let nationwideID = "nationwide"
+  /// 서버 지역 목록(search/filters)에서 시·도 전체를 뜻하는 시·군·구 코드. 이름은 '전체'.
+  private static let wholeProvinceDistrictCode = "UNKNOWN"
 
   private var focusedRegion: RegionSelectItem? {
     regions.first { $0.id == focusedRegionID }
@@ -73,8 +75,8 @@ struct ReportCrewRegionSheetView: View {
   // MARK: - private method
 
   private func districtColumn(_ region: RegionSelectItem) -> some View {
-    // 지역 데이터에는 시·도 전체가 `{시·도 코드}000` 시·군·구로 들어 있다. 이 행은 시·도 전체 선택으로 바꾸고, 없으면 직접 붙인다.
-    let wholeChild = region.children.first { $0.id.hasSuffix("000") }
+    // 지역 데이터에는 시·도 전체가 `UNKNOWN` 시·군·구('전체')로 들어 있다. 이 행은 시·도 전체 선택으로 바꾸고, 없으면 직접 붙인다.
+    let wholeChild = region.children.first { $0.id == Self.wholeProvinceDistrictCode }
     let wholeRegion = ReportCrewRegionSelection(
       provinceID: region.id,
       provinceName: region.title,
