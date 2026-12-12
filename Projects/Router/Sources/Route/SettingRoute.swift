@@ -19,6 +19,8 @@ public struct SettingRoute: Hashable {
     case version
     case signOut
     case license
+    /// 차단한 사용자 (B1-7)
+    case blockedUsers
   }
   
   public func hash(into hasher: inout Hasher) {

@@ -17,6 +17,8 @@ struct UserProfileInfoDTO: Codable {
   let email: String
   let name: String
   let status: String
+  /// 닉네임 (#335). 스펙상 선택 필드라 없어도 응답 전체가 실패하지 않게 옵셔널로 받는다.
+  let nickname: String?
 
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -25,6 +27,7 @@ struct UserProfileInfoDTO: Codable {
     self.email = try container.decode(String.self, forKey: .email)
     self.name = try container.decode(String.self, forKey: .name)
     self.status = try container.decode(String.self, forKey: .status)
+    self.nickname = try container.decodeIfPresent(String.self, forKey: .nickname)
   }
 
   func toUserProfileInfo() -> UserProfileInfo {
@@ -33,7 +36,8 @@ struct UserProfileInfoDTO: Codable {
       provider: self.provider,
       email: self.email,
       name: self.name,
-      status: UserStatus(rawValue: self.status)
+      status: UserStatus(rawValue: self.status),
+      nickname: self.nickname
     )
   }
 }

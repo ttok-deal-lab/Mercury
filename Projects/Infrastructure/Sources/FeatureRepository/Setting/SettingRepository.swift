@@ -21,8 +21,13 @@ public class SettingRepository: SettingRepositoriable {
     guard let userID = signininformationManager.userInfo?.id else {
       throw MercuryError(.notFoundUser)
     }
-    try await AuthAPI.signOut(userID: userID)
-      .request()
+    do {
+      try await AuthAPI.signOut(userID: userID)
+        .request()
+    } catch {
+      // 진행 중 크루가 있으면 409 CREW_IN_PROGRESS(역할, 건수)로 막힌다. 화면이 역할별 팝업을 띄울 수 있게 바꾼다.
+      throw CrewErrorMapper.map(error)
+    }
   }
 
   public func logout() async throws {

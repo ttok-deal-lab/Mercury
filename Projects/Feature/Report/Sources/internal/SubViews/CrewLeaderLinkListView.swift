@@ -1,0 +1,96 @@
+//
+//  CrewLeaderLinkListView.swift
+//  Report
+//
+//  Created by 최수훈 on 10/9/26.
+//
+
+import SwiftUI
+
+import UIComponent
+
+/// SNS 링크 입력: 줄마다 이름(버튼 이름)과 주소. 최대 10줄
+struct CrewLeaderLinkListView: View {
+  
+  static let maxCount = 10
+  
+  @Binding var links: [CrewLeaderLinkInput]
+  let focusedField: FocusState<CrewLeaderApplyFieldType?>.Binding
+  /// 주소 형식이 틀린 줄
+  let invalidLinkIDs: Set<CrewLeaderLinkInput.ID>
+  let onAdd: () -> Void
+  let onRemove: (CrewLeaderLinkInput.ID) -> Void
+  
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach($links) { $link in
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) {
+            nameMenu($link)
+            
+            // 피그마처럼 줄마다 지우기 버튼은 두지 않는다. 입력 중에만 x 로 주소를 지우고, 빈 줄은 저장할 때 빠진다.
+            CrewLeaderTextFieldView(
+              text: $link.url,
+              placeholder: L10n.crewLeaderApplySnsUrlPlaceholder,
+              showsClearButton: focusedField.wrappedValue == .link(link.id)
+            )
+            .formFocusField(focusedField, equals: .link(link.id))
+          }
+          
+          if invalidLinkIDs.contains(link.id) {
+            Text(L10n.crewLeaderApplySnsInvalid)
+              .fonts(.bodyMicroMedium)
+              .foregroundStyle(Asset.Colors.critical.color)
+          }
+        }
+      }
+      
+      if links.count < Self.maxCount {
+        Button(action: onAdd) {
+          HStack(spacing: 6) {
+            Image(systemName: "plus")
+              .font(.system(size: 12, weight: .semibold))
+            Text(L10n.crewLeaderApplySnsAdd)
+              .fonts(.bodySmallRegular)
+          }
+          .foregroundStyle(Asset.Colors.neutral.color)
+          .padding(.horizontal, 16)
+          .frame(height: 36)
+          .background(Asset.Colors.neutralWeak.color)
+          .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+      }
+    }
+  }
+  
+  // MARK: - private method
+  
+  private func nameMenu(_ link: Binding<CrewLeaderLinkInput>) -> some View {
+    Menu {
+      ForEach(CrewSnsNameType.allCases, id: \.self) { name in
+        Button(name.title) {
+          link.wrappedValue.name = name.title
+        }
+      }
+    } label: {
+      HStack(spacing: 4) {
+        Text(link.wrappedValue.name)
+          .fonts(.bodyMediumRegular)
+          .foregroundStyle(Asset.Colors.neutral.color)
+          .lineLimit(1)
+        
+        Spacer(minLength: 0)
+        
+        Asset.Images.arrowDownNoShaft.image
+          .renderingMode(.template)
+          .resizable()
+          .frame(width: 16, height: 16)
+          .foregroundStyle(Asset.Colors.neutralSubtler.color)
+      }
+      .padding(.horizontal, 16)
+      .frame(width: 104, height: 46)
+      .background(Asset.Colors.neutralLight.color)
+      .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+  }
+}

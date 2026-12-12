@@ -13,7 +13,7 @@ import UIComponent
 import Domain
 import Router
 
-struct AuctionDetailMainContentView<MapView: MapViewable>: View {
+struct AuctionDetailMainContentView<MapView: MapViewable, CrewSection: AuctionRelatedCrewSectionViewable>: View {
   @Binding var modelData: AuctionDetailModelData
   
   var body: some View {
@@ -81,6 +81,9 @@ struct AuctionDetailMainContentView<MapView: MapViewable>: View {
             // 목록 상세내역
             AuctionDetailSalesBuildingDetailView(salesItems: auctionDetailItem.salesItemDetails)
           }
+          
+          // 이 물건 임장크루, 크루장 보고서 (A11). 둘 다 없으면 구분 띠까지 그리지 않는다.
+          CrewSection(salesID: modelData.auctionID)
         }
       }
     }

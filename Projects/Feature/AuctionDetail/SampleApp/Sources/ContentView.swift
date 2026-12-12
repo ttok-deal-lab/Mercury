@@ -13,7 +13,7 @@ import Domain
 struct ContentView: View {
 
   var body: some View {
-    AuctionDetailView<SampleMapView>(
+    AuctionDetailView<SampleMapView, SampleCrewSectionView>(
       auctionID: SampleAuctionDetail.auctionID,
       auctionDetailUsecase: AuctionDetailUsecase(
         auctionDetailRepositorable: SampleAuctionDetailRepository()

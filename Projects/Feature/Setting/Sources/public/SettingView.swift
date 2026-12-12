@@ -18,6 +18,7 @@ public struct SettingView: View {
   // MARK: - private property
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   private let items: [SettingItemType] = [
+    .blockedUsers,
     .terms,
     .settingLogout,
     .signOut
@@ -44,41 +45,36 @@ public struct SettingView: View {
         }
         
         ForEach(items, id: \.self) { item in
-          
-          if item == .terms {
-            MercuryMenuItemView(
-              item: item.title,
-              left: .textLabel,
-              rightView: {
-                Asset.Images.arrowRightNoShaftGray.image
-              }) {
-                onTapItem(item)
-              }
-              .padding(.bottom, 10)
-          } else {
-            MercuryMenuItemView(
-              item: item.title,
-              left: .textLabel,
-              rightView: {
-                Asset.Images.arrowRightNoShaftGray.image
-              }) {
-                onTapItem(item)
-              }
-          }
-          
+          // 피그마 B1-6: 행 높이 64, 글자 Regular 17 neutral, 화살표 neutralSubtle.
+          // 공통 행(MercuryMenuItemView)은 약관 화면도 써서 여기서만 맞춘다.
+          MercuryMenuItemView(
+            item: item.title,
+            left: .textLabel,
+            rightView: {
+              Asset.Images.arrowRightNoShaftGray.image
+                .renderingMode(.template)
+                .foregroundStyle(Asset.Colors.neutralSubtle.color)
+            }) {
+              onTapItem(item)
+            }
+            .fonts(.bodyLargeRegular)
+            .foregroundStyle(Asset.Colors.neutral.color)
+            .frame(height: 64)
+            .background(.white)
+            .padding(.bottom, item.hasSectionGapBelow ? 10 : 0)
         }
         
         VStack(alignment: .leading, spacing: 0) {
           HStack() {
             Text("\(L10n.commonAppVersion) \(Bundle.main.appVersion)")
-              .fonts(.bodySmallMedium)
+              .fonts(.bodySmallRegular)
               .foregroundStyle(Asset.Colors.neutralSubtler.color)
             
             // lateste > bundle version 일때 보여주기
             if configService.latestVersion
               .compareVersion(to: Bundle.main.appVersion) == .orderedDescending {
               Text(L10n.settingUpdate)
-                .fonts(.bodySmallMedium)
+                .fonts(.bodySmallRegular)
                 .foregroundStyle(Asset.Colors.neutralSubtler.color)
                 .mercuryUnderLine()
                 .task {
@@ -97,7 +93,7 @@ public struct SettingView: View {
           }
           
           Text("\(L10n.settingOpenLicense)")
-            .fonts(.bodySmallMedium)
+            .fonts(.bodySmallRegular)
             .foregroundStyle(Asset.Colors.neutralSubtler.color)
             .mercuryUnderLine()
             .padding(.top, 16)
@@ -121,6 +117,8 @@ public struct SettingView: View {
       // MARK: - 1차 MVP 이후
       //    case .notification:
       //      navigationStream.send(.push(.setting(.init(route: .notification))))
+    case .blockedUsers:
+      coordinator.push(.setting(SettingRoute(route: .blockedUsers)))
     case .terms:
       coordinator.push(.terms(TermsRoute(route: .termsList)))
     case .settingLogout:

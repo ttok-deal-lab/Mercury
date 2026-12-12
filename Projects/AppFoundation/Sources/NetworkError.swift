@@ -5,6 +5,7 @@
 //  Created by 송하민 on 12/28/25.
 //
 
+import Foundation
 
 public enum NetworkError: Int, Error {
   case unknownError = 400
@@ -25,8 +26,11 @@ public enum NetworkError: Int, Error {
 /// HTTP 응답 실패의 상태 코드를 보존한다. 화면이 404/5xx 등 계약상 의미 있는 실패를 구분할 수 있다.
 public struct HTTPStatusError: Error, Sendable {
   public let statusCode: Int
+  /// 서버가 보낸 오류 본문. errorCode 로 다음 동작을 나누는 API 가 읽는다.
+  public let body: Data?
 
-  public init(statusCode: Int) {
+  public init(statusCode: Int, body: Data? = nil) {
     self.statusCode = statusCode
+    self.body = body
   }
 }

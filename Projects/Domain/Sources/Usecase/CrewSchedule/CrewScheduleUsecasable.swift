@@ -1,0 +1,21 @@
+//
+//  CrewScheduleUsecasable.swift
+//  Domain
+//
+//  Created by 최수훈 on 10/18/26.
+//
+
+import Foundation
+
+public protocol CrewScheduleUsecasable {
+  func searchSchedules(condition: CrewScheduleSearchCondition, cursor: Int?) async throws -> CrewCursorPage<CrewSchedule>
+  func fetchSchedule(id: Int) async throws -> CrewSchedule
+  /// 조건에 맞는 크루 수 (필터 시트의 'n개 크루 보기')
+  func countSchedules(condition: CrewScheduleSearchCondition) async throws -> Int
+  /// 검색 자동완성. 검색어가 비어 있으면 빈 결과
+  func fetchSuggestions(keyword: String) async throws -> CrewSearchSuggestions
+  /// 물건이 대상에 포함된 크루 (모집 중, 성사)
+  func fetchSchedules(salesId: Int) async throws -> [CrewSchedule]
+  /// 모집예정 크루의 오픈 알림 신청, 취소. 바뀐 신청 여부를 돌려준다.
+  func setOpenAlarm(scheduleId: Int, isOn: Bool) async throws -> Bool
+}

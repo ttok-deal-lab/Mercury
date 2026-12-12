@@ -16,5 +16,11 @@ public enum FeatureRoute: Hashable {
   case terms(TermsRoute)
   case notification
   case search(SearchRoute)
+  case report(ReportRoute)
   case networkConsole
+  /// 보고서 구매 내역
+
+  /// 내크루
+  /// 설정 탭(마이페이지) 화면 (닉네임 변경 등)
+  case myPage(MyPageRoute)
 }

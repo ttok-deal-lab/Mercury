@@ -41,5 +41,17 @@ public enum MercuryErrorDefine: Int {
   case nilFromSignIn = 3000
   /// accessToken이 없음
   case noOauthToken
+  
+  
+  // MARK: - Crew
+  
+  /// 이미 크루장 신청·활동 중 (409)
+  case crewLeaderAlreadyApplied = 4000
+  /// 첨부 파일 5MB 초과
+  case crewFileTooLarge
+  /// 같은 날 시간이 겹치는 크루가 있음 (409)
+  case crewScheduleTimeConflict
+  /// 크루 입력값이 서버 정책에 맞지 않음 (400)
+  case crewInvalidRequest
 }
 

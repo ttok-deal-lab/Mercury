@@ -84,7 +84,8 @@ public struct MercuryAlertView: View {
         .padding(.vertical, 24)
       }
       .clipShape(RoundedRectangle(cornerRadius: 16))
-      .padding(.horizontal, 24)
+      // 디자인 규칙 보드 '팝업 335' (375 폭 기준 좌우 20)
+      .padding(.horizontal, 20)
       .fixedSize(horizontal: false, vertical: true)
       .ignoresSafeArea()
       .shadows(.shadowHigh)
