@@ -43,6 +43,8 @@ public struct CrewLeaderApplyView: View {
           }
           .padding(.bottom, 24)
         }
+        // ScrollView 는 내용이 화면보다 좁으면 가운데에 둔다. 폭을 채워 왼쪽에 붙인다.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         
         Rectangle()
@@ -50,6 +52,7 @@ public struct CrewLeaderApplyView: View {
           .frame(height: 10)
         
         applicationInfo()
+          .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.horizontal, 20)
           .padding(.vertical, 24)
       }
