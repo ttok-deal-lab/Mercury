@@ -17,6 +17,9 @@ curl -s -L "$SHEET_URL" -o "$CSV_PATH"
 echo "[INFO] Running binary..."
 "$BIN_PATH" "$CSV_PATH" "$OUTPUT_DIR"
 
+# 시트의 f 열(섹션 라벨)도 언어처럼 f.lproj 로 나온다. 앱에 들어가면 App Store 가 잘못된 로케일로 경고하므로(ITMS-90176) 버린다.
+rm -rf "$OUTPUT_DIR/f.lproj" "$TOOLS_DIR/../Projects/UIComponent/Resources/Localization/f.lproj"
+
 echo "[INFO] Moving generated strings..."
 cp -R "$OUTPUT_DIR"/* "$TOOLS_DIR/../Projects/UIComponent/Resources/Localization/"
 
