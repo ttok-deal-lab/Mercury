@@ -16,6 +16,8 @@ import UIComponent
 struct CrewIntroTemplatesView: View {
   @EnvironmentObject private var coordinator: NavigationCoordinator<FeatureRoute>
   @State private var modelData: CrewIntroTemplatesModelData
+  /// ⋮ 메뉴를 연 템플릿
+  @State private var menuTemplateID: Int?
 
   init(introTemplateUsecase: CrewIntroTemplateUsecasable) {
     self.modelData = CrewIntroTemplatesModelData(introTemplateUsecase: introTemplateUsecase)
@@ -44,7 +46,7 @@ struct CrewIntroTemplatesView: View {
               edit(template.id)
             } label: {
               CrewIntroTemplateCardView(template: template, showsFooter: true) {
-                menu(template)
+                moreButton(template)
               }
             }
           }
@@ -62,6 +64,11 @@ struct CrewIntroTemplatesView: View {
       .padding(.top, 8)
     }
     .background(Asset.Colors.neutralWhite.color)
+    .overlayPreferenceValue(CrewPopupMenuAnchorKey.self) { anchor in
+      if let anchor, let template = modelData.templates.first(where: { $0.id == menuTemplateID }) {
+        popupMenu(template, anchor: anchor)
+      }
+    }
     .navigationBarBackButtonHidden()
     .loading(modelData.isLoading)
     .alert(error: $modelData.error)
@@ -76,33 +83,62 @@ struct CrewIntroTemplatesView: View {
     coordinator.push(.report(ReportRoute(route: .crewIntroTemplateEdit(templateID: templateID))))
   }
 
-  /// ⋯ 메뉴: 대표로 설정, 수정, 복제, 삭제. 대표는 삭제할 수 없다.
-  private func menu(_ template: CrewIntroTemplate) -> some View {
-    Menu {
-      if !template.isRepresentative {
-        Button(L10n.crewTemplateSetRepresentative) {
-          Task { await modelData.setRepresentative(template) }
-        }
-      }
-      Button(L10n.crewTemplateEdit) {
-        edit(template.id)
-      }
-      if modelData.canAddMore {
-        Button(L10n.crewTemplateCopy) {
-          Task { await modelData.copy(template) }
-        }
-      }
-      if !template.isRepresentative {
-        Button(L10n.crewTemplateDelete, role: .destructive) {
-          confirmDelete(template)
-        }
-      }
+  private func moreButton(_ template: CrewIntroTemplate) -> some View {
+    Button {
+      menuTemplateID = menuTemplateID == template.id ? nil : template.id
     } label: {
       Image(systemName: "ellipsis")
         .rotationEffect(.degrees(90))
         .font(.system(size: 14, weight: .semibold))
         .foregroundStyle(Asset.Colors.neutralSubtler.color)
         .frame(width: 24, height: 24)
+        .contentShape(Rectangle())
+    }
+    .anchorPreference(key: CrewPopupMenuAnchorKey.self, value: .bounds) {
+      menuTemplateID == template.id ? $0 : nil
+    }
+  }
+
+  /// 버튼 오른쪽 끝에 맞춰 아래로 연다. 아래 공간이 모자라면 위로 연다. 바깥을 누르면 닫는다.
+  private func popupMenu(_ template: CrewIntroTemplate, anchor: Anchor<CGRect>) -> some View {
+    GeometryReader { proxy in
+      let button = proxy[anchor]
+      let items = menuItems(template)
+      let height = CrewPopupMenuView.height(itemCount: items.count)
+      let fitsBelow = button.maxY + CrewPopupMenuView.gap + height <= proxy.size.height
+      ZStack(alignment: .topLeading) {
+        Color.clear
+          .contentShape(Rectangle())
+          .onTapGesture { menuTemplateID = nil }
+
+        CrewPopupMenuView(items: items)
+          .offset(
+            x: button.maxX - CrewPopupMenuView.width,
+            y: fitsBelow ? button.maxY + CrewPopupMenuView.gap : button.minY - CrewPopupMenuView.gap - height
+          )
+      }
+    }
+  }
+
+  /// 대표로 설정, 수정, 복제, 삭제. 대표는 이미 대표라 설정이 없고, 서버가 대표 삭제를 막아 삭제도 없다.
+  /// 복제는 최대 개수면 서버가 막아 뺀다.
+  private func menuItems(_ template: CrewIntroTemplate) -> [(title: String, action: () -> Void)] {
+    var items: [(title: String, action: () -> Void)] = []
+    if !template.isRepresentative {
+      items.append((L10n.crewTemplateSetRepresentative, { Task { await modelData.setRepresentative(template) } }))
+    }
+    items.append((L10n.crewTemplateEdit, { edit(template.id) }))
+    if modelData.canAddMore {
+      items.append((L10n.crewTemplateCopy, { Task { await modelData.copy(template) } }))
+    }
+    if !template.isRepresentative {
+      items.append((L10n.crewTemplateDelete, { confirmDelete(template) }))
+    }
+    return items.map { item in
+      (item.title, {
+        menuTemplateID = nil
+        item.action()
+      })
     }
   }
 
