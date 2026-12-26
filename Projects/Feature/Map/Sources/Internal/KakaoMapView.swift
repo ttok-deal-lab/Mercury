@@ -44,18 +44,19 @@ public struct KakaoMapView: UIViewRepresentable {
   
   public func updateUIView(_ uiView: KMViewContainer, context: Self.Context) {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: { // 타이밍 이슈로 넣음.
+      // 0.5초 사이에 뷰가 내려갔으면 엔진을 다시 켜지 않는다.
+      guard !context.coordinator.isTornDown else { return }
       if draw {
-        context.coordinator.controller?.activateEngine()
+        context.coordinator.startEngine()
         onMapFullyLoaded(context: context)
       } else {
-        context.coordinator.controller?.resetEngine()
+        context.coordinator.stopEngine()
       }
     })
   }
   
   public static func dismantleUIView(_ uiView: KMViewContainer, coordinator: KakaoMapCoordinator) {
-    coordinator.controller?.pauseEngine()
-    coordinator.controller?.resetEngine()
+    coordinator.tearDown()
   }
   
   
