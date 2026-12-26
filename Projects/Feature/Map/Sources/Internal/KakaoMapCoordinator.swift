@@ -25,6 +25,10 @@ public class KakaoMapCoordinator: NSObject, MapControllerDelegate, KakaoMapEvent
   private var isMapReady: Bool = false
   private var pendingCameraUpdate: (() -> Void)?
   private var kakaoMap: KakaoMap?
+  /// resetEngine 뒤에는 prepareEngine 을 다시 불러야 엔진을 쓸 수 있다 (카카오 가이드).
+  private var needsPrepare: Bool = false
+  /// dismantleUIView 이후. updateUIView 가 0.5초 뒤로 미뤄 둔 작업이 엔진을 다시 켜지 않게 막는다.
+  private(set) var isTornDown: Bool = false
   
   // MARK: - public property
   
@@ -48,6 +52,34 @@ public class KakaoMapCoordinator: NSObject, MapControllerDelegate, KakaoMapEvent
     controller = KMController(viewContainer: view)
     controller?.delegate = self
     controller?.prepareEngine()
+  }
+  
+  /// 지도를 그린다. 앞서 stopEngine 으로 리셋했으면 prepareEngine 부터 다시 해서 addViews 가 다시 불리게 한다.
+  func startEngine() {
+    if needsPrepare {
+      needsPrepare = false
+      controller?.prepareEngine()
+    }
+    controller?.activateEngine()
+  }
+  
+  /// 엔진을 멈추고 리소스를 놓는다.
+  /// resetEngine 은 SDK 가 만든 KakaoMap·POI 를 모두 지우므로 들고 있던 kakaoMap 도 버린다.
+  /// 리셋된 kakaoMap 으로 카메라를 옮기면 SDK 가 "Not initialized" 예외를 던져 앱이 죽는다.
+  func stopEngine() {
+    guard !needsPrepare else { return }
+    controller?.pauseEngine()
+    controller?.resetEngine()
+    needsPrepare = true
+    isMapReady = false
+    kakaoMap = nil
+    pendingCameraUpdate = nil
+  }
+  
+  /// 뷰가 내려갈 때 부른다. 이후로는 엔진을 다시 켜지 않는다.
+  func tearDown() {
+    stopEngine()
+    isTornDown = true
   }
   
   @objc public func addViews() {

@@ -11,6 +11,7 @@ import SwiftData
 import UIComponent
 import AppFoundation
 import Domain
+import Networking
 import Router
 import Onboard
 
@@ -110,6 +111,7 @@ extension AppDelegate { // pre-configure instances
   }
   
   private func configureNetworkLogger() {
+    RequestLogger.formatPulseRequestBodies()
     URLSessionProxyDelegate.enableAutomaticRegistration()
     NetworkLogger.enableProxy()
   }

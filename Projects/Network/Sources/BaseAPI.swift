@@ -82,6 +82,7 @@ extension BaseAPI {
   private func perform() async throws -> (data: Data, url: URL?) {
     do {
       let request = try makeURLRequest()
+      RequestLogger.log(request)
       let (data, response) = try await session.data(for: request)
 
       guard let http = response as? HTTPURLResponse else {
@@ -272,6 +273,9 @@ extension BaseAPI {
     if let additionalHeaders {
       request.allHTTPHeaderFields?.merge(additionalHeaders) { _, new in new }
     }
+
+    // 앱 요청임을 서버에 알린다 (서버의 오리진 검사용). API 마다 headers 를 통째로 덮어써서 기본 headers 가 아니라 여기서 넣는다.
+    request.setValue("ios", forHTTPHeaderField: "X-Sherbet-Client")
 
     return request
   }
